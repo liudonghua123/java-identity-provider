@@ -121,6 +121,21 @@ public class LDAPAuthenticationFactoryBeanTest {
         Assert.assertFalse(response.isSuccess());
     }
 
+    @Test public void testAuthenticatorFreeze() throws Exception {
+        try {
+            authenticator.setAuthenticationHandler(null);
+            Assert.fail("Should have thrown exception");
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), IllegalStateException.class);
+        }
+        try {
+            authenticator.setDnResolver(null);
+            Assert.fail("Should have thrown exception");
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), IllegalStateException.class);
+        }
+    }
+
     private AuthenticationRequest createAuthenticationRequest(final String username, final String password) {
         final UsernamePasswordContext upc = new UsernamePasswordContext();
         upc.setUsername(username);

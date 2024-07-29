@@ -1053,6 +1053,7 @@ public class LDAPAuthenticationFactoryBean extends AbstractFactoryBean<Authentic
             authenticator.setResponseHandlers(new FreeIPAAuthenticationResponseHandler(accountStateExpirationPeriod,
                     accountStateWarningPeriod, accountStateLoginFailures));
         }
+        authenticator.freeze();
         log.debug("Created {} from {}", authenticator, this);
         return authenticator;
     }

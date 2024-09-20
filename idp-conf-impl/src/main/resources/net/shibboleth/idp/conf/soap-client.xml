@@ -38,6 +38,7 @@
             <props>
                 <prop key="SAML2.ArtifactDecoder">SOAPClient.SAML2.Pipeline</prop>
                 <prop key="SAML2.Logout">SOAPClient.SAML2.Pipeline</prop>
+                <prop key="SAML2.AttributeQuery">SOAPClient.SAML2.Pipeline</prop>
             </props>
         </property>
     </bean>
@@ -198,6 +199,9 @@
                 <entry key="SAML2.Logout">
                     <bean class="net.shibboleth.saml.saml2.profile.config.logic.messaging.ClientTLSSOAPLogoutRequestsPredicate" />
                 </entry>
+                <entry key="SAML2.AttributeQuery">
+                    <bean class="net.shibboleth.saml.saml2.profile.config.logic.messaging.ClientTLSSOAPAttributeQueriesPredicate" />
+                </entry>
             </map>
         </constructor-arg>
     </bean>
@@ -211,6 +215,9 @@
                 </entry>
                 <entry key="SAML2.Logout">
                     <bean class="net.shibboleth.saml.saml2.profile.config.logic.messaging.SignSOAPLogoutRequestsPredicate" />
+                </entry>
+                <entry key="SAML2.AttributeQuery">
+                    <bean class="net.shibboleth.saml.saml2.profile.config.logic.messaging.SignSOAPAttributeQueriesPredicate" />
                 </entry>
             </map>
         </constructor-arg>

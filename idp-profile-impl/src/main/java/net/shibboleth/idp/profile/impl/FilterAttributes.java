@@ -39,6 +39,7 @@ import net.shibboleth.idp.authn.context.SubjectContext;
 import net.shibboleth.idp.authn.context.navigate.SubjectContextPrincipalLookupFunction;
 import net.shibboleth.idp.profile.AbstractProfileAction;
 import net.shibboleth.idp.profile.IdPEventIds;
+import net.shibboleth.profile.config.AttributeResolvingProfileConfiguration;
 import net.shibboleth.profile.context.RelyingPartyContext;
 import net.shibboleth.profile.context.navigate.IssuerLookupFunction;
 import net.shibboleth.profile.context.navigate.RelyingPartyIdLookupFunction;
@@ -430,6 +431,12 @@ public class FilterAttributes extends AbstractProfileAction {
             .setProxiedRequesterContextLookupStrategy(proxiesFromFilterLookupStrategy)
             .setProxiedRequesterMetadataContextLookupStrategy(proxiedMetadataFromFilterLookupStrategy);
 
+        // Check for profile config to drive group ID determination.
+        final RelyingPartyContext rpContext = profileRequestContext.getSubcontext(RelyingPartyContext.class);
+        if (rpContext != null && rpContext.getProfileConfig() instanceof AttributeResolvingProfileConfiguration arpc) {
+            filterContext.setAttributeRecipientGroupID(arpc.getAttributeRecipientGroupID(profileRequestContext));
+        }
+        
         // If the filter context doesn't have a set of attributes to filter already
         // then look for them in the AttributeContext.
         if (filterContext.getPrefilteredIdPAttributes().isEmpty()) {

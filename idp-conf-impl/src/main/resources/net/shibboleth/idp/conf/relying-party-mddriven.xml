@@ -260,6 +260,9 @@
                 <constructor-arg value="true" />
             </bean>
         </property>
+        <property name="attributeRecipientGroupIDLookupStrategy">
+            <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
+        </property>
         <property name="ticketValidityPeriodLookupStrategy">
             <bean parent="shibboleth.MDDrivenDurationProperty" p:propertyName="ticketValidityPeriod">
                 <property name="defaultValue">
@@ -295,7 +298,10 @@
                 <constructor-arg value="true" />
             </bean>
         </property>
-        <property name="includeAttributeStatementPredicate">
+        <property name="attributeRecipientGroupIDLookupStrategy">
+            <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
+        </property>
+        <property name="includeAttributeStatementPredicate"> 
             <bean class="net.shibboleth.shared.logic.PredicateSupport" factory-method="fromFunction">
                 <constructor-arg>
                     <bean parent="shibboleth.MDDrivenBoolProperty" p:propertyName="includeAttributeStatement" />
@@ -337,6 +343,9 @@
                     <bean class="org.opensaml.profile.logic.NoIntegrityMessageChannelPredicate" />
                 </constructor-arg>
             </bean>
+        </property>
+        <property name="attributeRecipientGroupIDLookupStrategy">
+            <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
     </bean>
 
@@ -416,6 +425,9 @@
                 </constructor-arg>
                 <constructor-arg value="true" />
             </bean>
+        </property>
+        <property name="attributeRecipientGroupIDLookupStrategy">
+            <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
         <property name="includeAttributeStatementPredicate">
             <bean class="net.shibboleth.shared.logic.PredicateSupport" factory-method="fromFunction">
@@ -685,6 +697,9 @@
                 </constructor-arg>
                 <constructor-arg value="false" />
             </bean>
+        </property>
+        <property name="attributeRecipientGroupIDLookupStrategy">
+            <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
     </bean>
 

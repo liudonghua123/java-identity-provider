@@ -14,6 +14,7 @@
 
 package net.shibboleth.idp.saml.saml2.profile.config.impl;
 
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -25,6 +26,7 @@ import org.opensaml.profile.logic.NoIntegrityMessageChannelPredicate;
 
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.logic.Constraint;
+import net.shibboleth.shared.logic.FunctionSupport;
 import net.shibboleth.shared.logic.PredicateSupport;
 
 /** Configuration support for IdP SAML 2.0 attribute query profile. */
@@ -33,10 +35,13 @@ public class AttributeQueryProfileConfiguration extends AbstractSAML2AssertionPr
     
     /** Name of profile counter. */
     @Nonnull @NotEmpty public static final String PROFILE_COUNTER = "net.shibboleth.idp.profiles.sam2.query.attribute";
-
+    
     /** Whether the FriendlyName attribute should be randomized when encoding Attributes. */
     @Nonnull private Predicate<ProfileRequestContext> randomizeFriendlyNamePredicate;
 
+    /** Lookup strategy for attribute recipient group ID. */
+    @Nonnull private Function<ProfileRequestContext,String> attributeRecipientGroupIDLookupStrategy;
+    
     /** Constructor. */
     public AttributeQueryProfileConfiguration() {
         this(PROFILE_ID);
@@ -52,6 +57,7 @@ public class AttributeQueryProfileConfiguration extends AbstractSAML2AssertionPr
         setSignResponsesPredicate(new NoIntegrityMessageChannelPredicate());
         setEncryptAssertionsPredicate(new NoConfidentialityMessageChannelPredicate());
         randomizeFriendlyNamePredicate = PredicateSupport.alwaysFalse();
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(null);
     }
 
     /** {@inheritDoc} */
@@ -82,5 +88,39 @@ public class AttributeQueryProfileConfiguration extends AbstractSAML2AssertionPr
     public void setRandomizeFriendlyNamePredicate(@Nonnull final Predicate<ProfileRequestContext> condition) {
         randomizeFriendlyNamePredicate = Constraint.isNotNull(condition, "Condition cannot be null");
     }
+
+    /** {@inheritDoc} */
+    public boolean isResolveAttributes(@Nullable final ProfileRequestContext profileRequestContext) {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Nullable public String getAttributeRecipientGroupID(@Nullable final ProfileRequestContext profileRequestContext) {
+        return attributeRecipientGroupIDLookupStrategy.apply(profileRequestContext);
+    }
     
+    /**
+     * Set the group of services for which attributes are being resolved.
+     * 
+     * @param groupID group identifier
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupID(@Nullable final String groupID) {
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(groupID);
+    }
+
+    /**
+     * Set the lookup strategy for the group of services for which attributes are being resolved.
+     * 
+     * @param strategy  lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupIDLookupStrategy(
+            @Nonnull final Function<ProfileRequestContext,String> strategy) {
+        attributeRecipientGroupIDLookupStrategy =
+                Constraint.isNotNull(strategy, "Group ID lookup strategy cannot be null");
+    }
+
 }

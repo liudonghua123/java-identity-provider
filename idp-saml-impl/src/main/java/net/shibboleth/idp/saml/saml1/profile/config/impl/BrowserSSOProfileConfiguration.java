@@ -49,6 +49,9 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
     /** Whether attributes should be resolved in the course of the profile. */
     @Nonnull private Predicate<ProfileRequestContext> resolveAttributesPredicate;
 
+    /** Lookup strategy for attribute recipient group ID. */
+    @Nonnull private Function<ProfileRequestContext,String> attributeRecipientGroupIDLookupStrategy;
+    
     /** Whether responses to the authentication request should include an attribute statement. */
     @Nonnull private Predicate<ProfileRequestContext> includeAttributeStatementPredicate;
     
@@ -85,6 +88,7 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
         super(profileId);
         setSignResponses(true);
         resolveAttributesPredicate = PredicateSupport.alwaysTrue();
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(null);
         includeAttributeStatementPredicate = PredicateSupport.alwaysFalse();
         authenticationFlowsLookupStrategy = FunctionSupport.constant(null);
         postAuthenticationFlowsLookupStrategy = FunctionSupport.constant(null);
@@ -117,6 +121,35 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
         resolveAttributesPredicate = Constraint.isNotNull(condition, "Resolve attributes predicate cannot be null");
     }
 
+    /** {@inheritDoc} */
+    @Nullable public String getAttributeRecipientGroupID(@Nullable final ProfileRequestContext profileRequestContext) {
+        return attributeRecipientGroupIDLookupStrategy.apply(profileRequestContext);
+    }
+    
+    /**
+     * Set the group of services for which attributes are being resolved.
+     * 
+     * @param groupID group identifier
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupID(@Nullable final String groupID) {
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(groupID);
+    }
+
+    /**
+     * Set the lookup strategy for the group of services for which attributes are being resolved.
+     * 
+     * @param strategy  lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupIDLookupStrategy(
+            @Nonnull final Function<ProfileRequestContext,String> strategy) {
+        attributeRecipientGroupIDLookupStrategy =
+                Constraint.isNotNull(strategy, "Group ID lookup strategy cannot be null");
+    }
+    
     /** {@inheritDoc} */
     public boolean isIncludeAttributeStatement(@Nullable final ProfileRequestContext profileRequestContext) {
         return includeAttributeStatementPredicate.test(profileRequestContext);

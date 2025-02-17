@@ -36,6 +36,7 @@ import net.shibboleth.idp.authn.context.navigate.SubjectContextPrincipalLookupFu
 import net.shibboleth.idp.profile.AbstractProfileAction;
 import net.shibboleth.idp.profile.IdPEventIds;
 import net.shibboleth.idp.profile.context.SpringRequestContext;
+import net.shibboleth.profile.config.AttributeResolvingProfileConfiguration;
 import net.shibboleth.profile.context.RelyingPartyContext;
 import net.shibboleth.profile.context.navigate.RelyingPartyIdLookupFunction;
 import net.shibboleth.profile.context.navigate.IssuerLookupFunction;
@@ -333,6 +334,12 @@ public final class ResolveAttributes extends AbstractProfileAction {
         
         if (resolutionContextDecorator != null) {
             resolutionContextDecorator.accept(resolutionContext);
+        }
+        
+        // Check for profile config to drive group ID determination.
+        final RelyingPartyContext rpContext = profileRequestContext.getSubcontext(RelyingPartyContext.class);
+        if (rpContext != null && rpContext.getProfileConfig() instanceof AttributeResolvingProfileConfiguration arpc) {
+            resolutionContext.setAttributeRecipientGroupID(arpc.getAttributeRecipientGroupID(profileRequestContext));
         }
     }
     

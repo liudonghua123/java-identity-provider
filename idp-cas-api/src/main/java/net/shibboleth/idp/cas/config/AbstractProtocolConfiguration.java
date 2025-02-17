@@ -59,6 +59,9 @@ public abstract class AbstractProtocolConfiguration extends AbstractInterceptorA
     /** Whether attributes should be resolved in the course of the profile. */
     @Nonnull private Predicate<ProfileRequestContext> resolveAttributesPredicate;
     
+    /** Lookup strategy for attribute recipient group ID. */
+    @Nonnull private Function<ProfileRequestContext,String> attributeRecipientGroupIDLookupStrategy;
+    
     /** Holds default security config object to use. */
     @Nonnull private final SecurityConfiguration defaultSecurityConfiguration;
 
@@ -71,6 +74,8 @@ public abstract class AbstractProtocolConfiguration extends AbstractInterceptorA
         super(profileId);
         
         resolveAttributesPredicate = PredicateSupport.alwaysTrue();
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(null);
+        
         ticketValidityPeriodLookupStrategy = FunctionSupport.constant(DEFAULT_TICKET_VALIDITY_PERIOD);
         final Duration fiveMins = Duration.ofMinutes(5);
         assert fiveMins!=null;
@@ -150,6 +155,35 @@ public abstract class AbstractProtocolConfiguration extends AbstractInterceptorA
     public void setResolveAttributesPredicate(@Nonnull final Predicate<ProfileRequestContext> condition) {
         resolveAttributesPredicate = Constraint.isNotNull(condition, "Resolve attributes predicate cannot be null");
     }
+    
+    /** {@inheritDoc} */
+    @Nullable public String getAttributeRecipientGroupID(@Nullable final ProfileRequestContext profileRequestContext) {
+        return attributeRecipientGroupIDLookupStrategy.apply(profileRequestContext);
+    }
+    
+    /**
+     * Set the group of services for which attributes are being resolved.
+     * 
+     * @param groupID group identifier
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupID(@Nullable final String groupID) {
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(groupID);
+    }
+
+    /**
+     * Set the lookup strategy for the group of services for which attributes are being resolved.
+     * 
+     * @param strategy  lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupIDLookupStrategy(
+            @Nonnull final Function<ProfileRequestContext,String> strategy) {
+        attributeRecipientGroupIDLookupStrategy =
+                Constraint.isNotNull(strategy, "Group ID lookup strategy cannot be null");
+    }    
 
     /**
      * Get default ticket prefix.

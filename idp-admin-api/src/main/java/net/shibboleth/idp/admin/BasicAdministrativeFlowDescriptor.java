@@ -89,6 +89,9 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
     /** Whether attributes should be resolved in the course of the flow. */
     @Nonnull private Predicate<ProfileRequestContext> resolveAttributesPredicate;
     
+    /** Lookup strategy for attribute recipient group ID. */
+    @Nonnull private Function<ProfileRequestContext,String> attributeRecipientGroupIDLookupStrategy;
+    
     /** Selects, and limits, the authentication flows to use for requests by supported principals. */
     @Nonnull private Function<ProfileRequestContext,Collection<Principal>>
             defaultAuthenticationMethodsLookupStrategy;
@@ -130,8 +133,10 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
         supportsNonBrowserPredicate = PredicateSupport.alwaysTrue();
         authenticatedPredicate = PredicateSupport.alwaysFalse();
         policyNameLookupStrategy = FunctionSupport.constant(null);
-        resolveAttributesPredicate = PredicateSupport.alwaysFalse();
         forceAuthnPredicate = PredicateSupport.alwaysFalse();
+
+        resolveAttributesPredicate = PredicateSupport.alwaysFalse();
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(null);
         
         builderFactory = XMLObjectProviderRegistrySupport.getBuilderFactory();
         uiInfo = ((SAMLObjectBuilder<UIInfo>) builderFactory.<UIInfo>ensureBuilder(
@@ -384,6 +389,35 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
      */
     public void setResolveAttributesPredicate(@Nonnull final Predicate<ProfileRequestContext> condition) {
         resolveAttributesPredicate = Constraint.isNotNull(condition, "Resolve attributes predicate cannot be null");
+    }
+    
+    /** {@inheritDoc} */
+    @Nullable public String getAttributeRecipientGroupID(@Nullable final ProfileRequestContext profileRequestContext) {
+        return attributeRecipientGroupIDLookupStrategy.apply(profileRequestContext);
+    }
+    
+    /**
+     * Set the group of services for which attributes are being resolved.
+     * 
+     * @param groupID group identifier
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupID(@Nullable final String groupID) {
+        attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(groupID);
+    }
+
+    /**
+     * Set the lookup strategy for the group of services for which attributes are being resolved.
+     * 
+     * @param strategy  lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setAttributeRecipientGroupIDLookupStrategy(
+            @Nonnull final Function<ProfileRequestContext,String> strategy) {
+        attributeRecipientGroupIDLookupStrategy =
+                Constraint.isNotNull(strategy, "Group ID lookup strategy cannot be null");
     }
     
     /** {@inheritDoc} */
@@ -691,7 +725,5 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
             return width;
         }
     }
-
-    /** {@inheritDoc} */
 
 }

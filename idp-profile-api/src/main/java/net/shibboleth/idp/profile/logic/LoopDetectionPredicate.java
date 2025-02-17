@@ -14,6 +14,8 @@
 
 package net.shibboleth.idp.profile.logic;
 
+import java.security.NoSuchAlgorithmException;
+
 import net.shibboleth.shared.primitive.DeprecationSupport;
 import net.shibboleth.shared.primitive.DeprecationSupport.ObjectType;
 
@@ -25,9 +27,13 @@ import net.shibboleth.shared.primitive.DeprecationSupport.ObjectType;
 @Deprecated(since="5.0.0", forRemoval=true)
 public class LoopDetectionPredicate extends net.shibboleth.profile.context.logic.LoopDetectionPredicate {
     
-    /** Constructor. */
+    /**
+     * Constructor.
+     * 
+     * @throws NoSuchAlgorithmException if superclass throws
+     */
     @SuppressWarnings("null")
-    public LoopDetectionPredicate() {
+    public LoopDetectionPredicate() throws NoSuchAlgorithmException {
         DeprecationSupport.warn(ObjectType.CLASS, getClass().getName(), null,
                 "Parent bean 'shibboleth.Conditions.LoopDetection'");
     }

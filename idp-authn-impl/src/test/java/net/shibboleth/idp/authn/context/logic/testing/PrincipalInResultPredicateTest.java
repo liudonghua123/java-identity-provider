@@ -12,7 +12,7 @@
  * limitations under the License.
  */
 
-package net.shibboleth.idp.authn.context.logic;
+package net.shibboleth.idp.authn.context.logic.testing;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,6 +27,7 @@ import org.testng.annotations.Test;
 
 import net.shibboleth.idp.authn.AuthenticationResult;
 import net.shibboleth.idp.authn.context.SubjectContext;
+import net.shibboleth.idp.authn.context.logic.PrincipalInResultPredicate;
 import net.shibboleth.idp.authn.principal.AuthenticationResultPrincipal;
 import net.shibboleth.idp.authn.testing.TestPrincipal;
 import net.shibboleth.idp.profile.testing.RequestContextBuilder;

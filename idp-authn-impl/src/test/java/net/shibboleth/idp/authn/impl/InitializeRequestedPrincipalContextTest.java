@@ -66,7 +66,14 @@ public class InitializeRequestedPrincipalContextTest {
      * @throws Exception if something goes wrong
      */
     @Test public void testNoReplace() throws Exception {
+        final Principal method = new TestPrincipal("test");
+        final MockAuthenticationProfileConfiguration mock =
+                new MockAuthenticationProfileConfiguration("mock", CollectionSupport.singletonList(method));
+        src = new RequestContextBuilder().setRelyingPartyProfileConfigurations(
+                CollectionSupport.singleton(mock)).buildRequestContext();
+        prc = new WebflowRequestContextProfileRequestContextLookup().apply(src);
         final AuthenticationContext authCtx = prc.ensureSubcontext(AuthenticationContext.class);
+        
         authCtx.ensureSubcontext(RequestedPrincipalContext.class).setOperator("foo");
 
         final Event event = action.execute(src);

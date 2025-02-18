@@ -105,10 +105,6 @@ public class InitializeRequestedPrincipalContext extends AbstractAuthenticationA
         
         if (!super.doPreExecute(profileRequestContext, authenticationContext)) {
             return false;
-        } else if (authenticationContext.getSubcontext(RequestedPrincipalContext.class) != null
-                && !replaceExistingContext) {
-            log.debug("{} Leaving existing RequestedPrincipalContext in place", getLogPrefix());
-            return false;
         }
         
         final RelyingPartyContext rpCtx = relyingPartyContextLookupStrategy.apply(profileRequestContext);
@@ -147,6 +143,19 @@ public class InitializeRequestedPrincipalContext extends AbstractAuthenticationA
             return;
         }
 
+        if (authenticationContext.getSubcontext(RequestedPrincipalContext.class) != null) {
+            if (replaceExistingContext) {
+                log.info("{} Replacing explicitly requested authentication criteria from relying party",
+                        getLogPrefix());
+                // continue to process profile-driven setting below
+            } else {
+                log.warn("{} Profile config overridden by explicitly requested authentication criteria, " +
+                        "consider disallowing with disallowedFeatures property", getLogPrefix());
+                return;
+            }
+        }
+        
+        
         final RequestedPrincipalContext principalCtx = new RequestedPrincipalContext();
         principalCtx.setOperator("exact");
         principalCtx.setRequestedPrincipals(principals);

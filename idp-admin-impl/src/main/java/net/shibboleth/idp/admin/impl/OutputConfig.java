@@ -32,6 +32,7 @@ import org.opensaml.messaging.context.navigate.ChildContextLookup;
 import org.opensaml.profile.action.ActionSupport;
 import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
+import org.opensaml.saml.saml2.core.AuthnContextComparisonTypeEnumeration;
 import org.opensaml.saml.saml2.metadata.RequestedAttribute;
 import org.slf4j.Logger;
 import org.springframework.core.annotation.AnnotationUtils;
@@ -288,6 +289,8 @@ public class OutputConfig extends AbstractProfileAction {
             }
         } else if (isPrimitive(obj)) {
             settings.put(name, obj);
+        } else if (obj instanceof AuthnContextComparisonTypeEnumeration op) {
+            settings.put(name, op.toString());
         } else {
             settings.put(name, obj.getClass().getName());
         }

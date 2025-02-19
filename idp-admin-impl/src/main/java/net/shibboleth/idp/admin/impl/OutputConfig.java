@@ -32,6 +32,7 @@ import org.opensaml.messaging.context.navigate.ChildContextLookup;
 import org.opensaml.profile.action.ActionSupport;
 import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
+import org.opensaml.saml.saml2.metadata.RequestedAttribute;
 import org.slf4j.Logger;
 import org.springframework.core.annotation.AnnotationUtils;
 
@@ -177,9 +178,10 @@ public class OutputConfig extends AbstractProfileAction {
             
             final ObjectMapper mapper = new ObjectMapper();
             mapper.registerModule(new JavaTimeModule());
-            final SimpleModule principalModule = new SimpleModule();
-            principalModule.addSerializer(new PrincipalSerializer());
-            mapper.registerModule(principalModule);
+            final SimpleModule customlModule = new SimpleModule();
+            customlModule.addSerializer(new PrincipalSerializer());
+            customlModule.addSerializer(new RequestedAttributeSerializer());
+            mapper.registerModule(customlModule);
             
             // These don't do much of anything, except the first one I think.
             mapper.configure(SerializationFeature.WRITE_DURATIONS_AS_TIMESTAMPS, false);
@@ -228,7 +230,6 @@ public class OutputConfig extends AbstractProfileAction {
      * 
      * @return map of settings
      */
-// Checkstyle: CyclomaticComplexity OFF
     @Nonnull @NullableElements @Unmodifiable @NotLive
     private Map<String,Object> getSettings(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final Object target) {
@@ -254,17 +255,7 @@ public class OutputConfig extends AbstractProfileAction {
                     if (ret == null) {
                         continue;
                     }
-                    if (ret instanceof IdentifiableComponent comp) {
-                        settings.put(annotation.name(), comp.getId());
-                    } else if (ret instanceof Collection<?> c) {
-                        if (!c.isEmpty()) {
-                            settings.put(annotation.name(), ret);
-                        }
-                    } else if (isPrimitive(ret)) {
-                        settings.put(annotation.name(), ret);
-                    } else {
-                        settings.put(annotation.name(), ret.getClass().getName());
-                    }
+                    addSetting(settings, annotation.name(), ret);
                 } catch (final IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
                     log.error("{} Error introspecting configuration setting '{}'", getLogPrefix(), annotation.name(),
                             e);
@@ -274,8 +265,34 @@ public class OutputConfig extends AbstractProfileAction {
         
         return settings;
     }
-// Checkstyle: CyclomaticComplexity ON    
 
+    /**
+     * Process a setting by adding it to the map if it's suitable for output.
+     * 
+     * @param settings map of settings to be serialized to caller by Jackson
+     * @param name name of setting
+     * @param obj native/original value of setting
+     */
+    private void addSetting(@Nonnull final Map<String,Object> settings, @Nonnull final String name,
+            @Nonnull final Object obj) {
+        if (obj instanceof IdentifiableComponent comp) {
+            settings.put(name, comp.getId());
+        } else if (obj instanceof Collection<?> c) {
+            if (!c.isEmpty()) {
+                final Object member = c.iterator().next();
+                if (isPrimitive(member)) {
+                    settings.put(name, obj);
+                } else if (member instanceof RequestedAttribute || member instanceof Principal) {
+                    settings.put(name, obj);
+                }
+            }
+        } else if (isPrimitive(obj)) {
+            settings.put(name, obj);
+        } else {
+            settings.put(name, obj.getClass().getName());
+        }
+    }
+    
     /**
      * Check an object for whether it's a boxed primitive type or one of the time wrappers.
      * 
@@ -314,6 +331,36 @@ public class OutputConfig extends AbstractProfileAction {
             gen.writeStartObject();
             gen.writeStringField("type", value.getClass().getName());
             gen.writeStringField("value", value.getName());
+            gen.writeEndObject();
+            
+        }
+    }
+
+    /**
+     * Custom serializer for {@link Principal} objects in config.
+     */
+    private static class RequestedAttributeSerializer extends StdSerializer<RequestedAttribute> {
+
+        /**
+         * Constructor.
+         */
+        protected RequestedAttributeSerializer() {
+            super(RequestedAttribute.class);
+        }
+
+        /** {@inheritDoc} */
+        @Override
+        public void serialize(final RequestedAttribute value, final JsonGenerator gen,
+                final SerializerProvider provider)
+                throws IOException {
+            gen.writeStartObject();
+            gen.writeStringField("type", RequestedAttribute.class.getName());
+            gen.writeStringField("name", value.getName());
+            gen.writeStringField("nameFormat", value.getNameFormat());
+            final Boolean isRequired = value.isRequired();
+            if (isRequired != null) {
+                gen.writeBooleanField("isRequired", isRequired);
+            }
             gen.writeEndObject();
             
         }

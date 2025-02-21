@@ -47,7 +47,7 @@ public class SubjectCanonicalizationFlowDescriptorTest {
     }
 
     @Test public void testInstantation() throws ComponentInitializationException {
-        Assert.assertEquals(descriptor.getId(), "test");
+        Assert.assertEquals(descriptor.getId(), "c14n/test");
         Assert.assertTrue(descriptor.test(prc));
     }
 

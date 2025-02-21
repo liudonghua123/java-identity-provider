@@ -47,9 +47,12 @@ public class PopulateSubjectCanonicalizationContextTest {
 
         c14nFlows = List.of(new SubjectCanonicalizationFlowDescriptor(),
                 new SubjectCanonicalizationFlowDescriptor(), new SubjectCanonicalizationFlowDescriptor());
-        c14nFlows.get(0).setId("test1");
-        c14nFlows.get(1).setId("test2");
-        c14nFlows.get(2).setId("test3");
+        c14nFlows.get(0).setId("c14n/test1");
+        c14nFlows.get(1).setId("c14n/test2");
+        c14nFlows.get(2).setId("c14n/test3");
+        for (final var flow : c14nFlows) {
+            flow.initialize();
+        }
 
         final PopulateSubjectCanonicalizationContext action = new PopulateSubjectCanonicalizationContext();
         action.setAvailableFlows(c14nFlows);
@@ -70,6 +73,6 @@ public class PopulateSubjectCanonicalizationContextTest {
         assert c14nCtx!=null;
 
         Assert.assertEquals(c14nCtx.getPotentialFlows().size(), 3);
-        Assert.assertNotNull(c14nCtx.getPotentialFlows().get("test1"));
+        Assert.assertNotNull(c14nCtx.getPotentialFlows().get("c14n/test1"));
     }
 }

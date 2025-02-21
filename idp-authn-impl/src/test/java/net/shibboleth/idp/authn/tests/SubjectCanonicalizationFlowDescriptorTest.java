@@ -39,7 +39,7 @@ public class SubjectCanonicalizationFlowDescriptorTest {
 
     @BeforeMethod public void setUp() throws ComponentInitializationException {
         descriptor = new SubjectCanonicalizationFlowDescriptor();
-        descriptor.setId("test");
+        descriptor.setId("c14n/test");
         descriptor.initialize();
 
         src = new RequestContextBuilder().buildRequestContext();
@@ -62,17 +62,17 @@ public class SubjectCanonicalizationFlowDescriptorTest {
 
     @Test public void testEquality() {
         final SubjectCanonicalizationFlowDescriptor sameId = new SubjectCanonicalizationFlowDescriptor();
-        sameId.setId("test");
+        sameId.setId("c14n/test");
         Assert.assertTrue(descriptor.equals(sameId));
 
         final SubjectCanonicalizationFlowDescriptor differentId = new SubjectCanonicalizationFlowDescriptor();
-        differentId.setId("differentId");
+        differentId.setId("c14n/differentId");
         Assert.assertFalse(descriptor.equals(differentId));
     }
 
     @Test public void testPredicate() throws ComponentInitializationException {
         descriptor = new SubjectCanonicalizationFlowDescriptor();
-        descriptor.setId("test");
+        descriptor.setId("c14n/test");
         descriptor.setActivationCondition(PredicateSupport.alwaysFalse());
         descriptor.initialize();
 

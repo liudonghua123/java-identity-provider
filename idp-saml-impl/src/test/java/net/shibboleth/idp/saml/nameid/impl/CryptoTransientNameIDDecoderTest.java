@@ -167,7 +167,7 @@ public class CryptoTransientNameIDDecoderTest extends OpenSAMLInitBaseTestCase {
         final NameID nameID = generator.generate(prc, generator.getFormat());
         assert nameID!=null;
         final NameIDCanonicalizationFlowDescriptor desc = new NameIDCanonicalizationFlowDescriptor();
-        desc.setId("C14NDesc");
+        desc.setId("c14n/C14NDesc");
         desc.setFormats(CollectionSupport.singleton(generator.getFormat()));
         desc.initialize();
         

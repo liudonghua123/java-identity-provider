@@ -143,7 +143,7 @@ public class TransientDecoderTest extends OpenSAMLInitBaseTestCase {
 
         final NameIDCanonicalizationFlowDescriptor descriptor = new NameIDCanonicalizationFlowDescriptor();
         descriptor.setFormats(CollectionSupport.singleton(generator.getFormat()));
-        descriptor.setId("NameIdFlowDescriptor");
+        descriptor.setId("c14n/NameIdFlowDescriptor");
         descriptor.initialize();
         final NameIDCanonicalization canon = new NameIDCanonicalization();
        

@@ -69,7 +69,7 @@ public class NameIDCanonicalizationTest extends OpenSAMLInitBaseTestCase {
         prc = new ProfileRequestContext();
         
         flowDescriptor = new NameIDCanonicalizationFlowDescriptor();
-        flowDescriptor.setId("C14NDesc");
+        flowDescriptor.setId("c14n/C14NDesc");
         flowDescriptor.setFormats(formats);
         flowDescriptor.initialize();
         

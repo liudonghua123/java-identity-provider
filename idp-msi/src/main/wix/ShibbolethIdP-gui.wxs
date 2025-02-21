@@ -16,7 +16,7 @@
     <WixVariable Id="WixUILicenseRtf" Value="$(var.ProjectDir)\license.rtf" />
     <WixVariable Id="WixUIBannerBmp" Value="$(var.ProjectDir)\TopBanner.bmp" />
     <WixVariable Id="WixUIDialogBmp" Value="$(var.ProjectDir)\Dialog.bmp" />
-    <WixVariable Id="WixUICostingPopupOptOut" Value="1" />
+<!--    <WixVariable Id="WixUICostingPopupOptOut" Value="1" /> -->
 
     <!-- GUI For Shibboleth installer.  Uses the Wix packages, but linked in
          blindly by looking at documentation (for sizes and dialog names) 

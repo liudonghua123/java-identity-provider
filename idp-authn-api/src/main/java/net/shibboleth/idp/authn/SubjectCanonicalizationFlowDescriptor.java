@@ -17,15 +17,20 @@ package net.shibboleth.idp.authn;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.opensaml.profile.context.ProfileRequestContext;
 
 import com.google.common.base.MoreObjects;
 
+import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.profile.FlowDescriptor;
+import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.component.AbstractIdentifiableInitializableComponent;
+import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.logic.PredicateSupport;
+import net.shibboleth.shared.primitive.StringSupport;
 
 /**
  * A descriptor for a subject canonicalization flow.
@@ -33,14 +38,16 @@ import net.shibboleth.shared.logic.PredicateSupport;
  * <p>
  * A flow models a sequence of profile actions that performs canonicalization of a {@link javax.security.auth.Subject}
  * into a string-form principal name. Flows can do essentially anything, including interact with the subject, but must
- * include an activation predicate to indicate their suitability based on the content of the
- * {@link ProfileRequestContext}, particularly the required
- * {@link net.shibboleth.idp.authn.context.SubjectCanonicalizationContext} child context.
+ * include an activation predicate to indicate their suitability based on the content of the context tree, particularly
+ * the required {@link SubjectCanonicalizationContext} child context.
  * </p>
  */
 public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableInitializableComponent implements
         FlowDescriptor, Predicate<ProfileRequestContext> {
 
+    /** Optional flow ID that may differ from component ID. */
+    @NonnullAfterInit private String flowId;
+    
     /** Predicate that must be true for this flow to be usable for a given request. */
     @Nonnull private Predicate<ProfileRequestContext> activationCondition;
 
@@ -48,7 +55,34 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
     public SubjectCanonicalizationFlowDescriptor() {
         activationCondition = PredicateSupport.alwaysTrue();
     }
+    
+    /**
+     * Gets the flow ID for this descriptor (inclusive of the c14n/ prefix).
+     * 
+     * @return flow ID
+     */
+    @NonnullAfterInit public String getFlowId() {
+        return flowId;
+    }
 
+    /**
+     * Sets the flow ID for this descriptor.
+     * 
+     * <p>This defaults to the component ID, but can be overridden to allow multiple
+     * components to be defined for a given webflow.</p>
+     * 
+     * @param id
+     * 
+     * @since 5.2.0
+     */
+    public void setFlowId(@Nullable final String id) {
+        checkSetterPreconditions();
+        flowId = StringSupport.trimOrNull(id);
+        if (id != null) {
+            Constraint.isFalse(flowId.startsWith("c14n/"), "Flow ID must begin with c14n/ prefix.");
+        }
+    }
+    
     /**
      * Set the activation condition in the form of a {@link Predicate} such that iff the condition evaluates to true
      * should the corresponding flow be allowed/possible.
@@ -59,19 +93,36 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
         checkSetterPreconditions();
         activationCondition = Constraint.isNotNull(condition, "Activation condition predicate cannot be null");
     }
+    
+    /** {@inheritDoc} */
+    @Override
+    protected void doInitialize() throws ComponentInitializationException {
+        super.doInitialize();
+        
+        // Backfill flow ID with component ID.
+        if (flowId == null) {
+            flowId = ensureId();
+            if (!flowId.startsWith("c14n/")) {
+                throw new ComponentInitializationException("Defaulted flow ID must begin with c14n/ prefix.");
+            }
+        }
+    }
 
     /** {@inheritDoc} */
-    @Override public boolean test(final ProfileRequestContext input) {
+    public boolean test(final ProfileRequestContext input) {
+        checkComponentActive();
         return activationCondition.test(input);
     }
     
     /** {@inheritDoc} */
-    @Override public int hashCode() {
+    @Override
+    public int hashCode() {
         return getId().hashCode();
     }
 
     /** {@inheritDoc} */
-    @Override public boolean equals(final Object obj) {
+    @Override
+    public boolean equals(final Object obj) {
         if (obj == null) {
             return false;
         }
@@ -80,15 +131,16 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
             return true;
         }
 
-        if (obj instanceof SubjectCanonicalizationFlowDescriptor) {
-            return getId().equals(((SubjectCanonicalizationFlowDescriptor) obj).getId());
+        if (obj instanceof SubjectCanonicalizationFlowDescriptor scfd) {
+            return getId().equals(scfd.getId());
         }
 
         return false;
     }
 
     /** {@inheritDoc} */
-    @Override public String toString() {
+    @Override
+    public String toString() {
         return MoreObjects.toStringHelper(this).add("flowId", getId()).toString();
     }
 

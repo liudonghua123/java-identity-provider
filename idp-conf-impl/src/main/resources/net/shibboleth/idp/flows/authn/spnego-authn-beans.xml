@@ -54,9 +54,12 @@
         p:cookieManager-ref="shibboleth.UserPrefsCookieManager"
         p:cookieName="%{idp.authn.SPNEGO.cookieName:_idp_spnego_autologin}" />
 
+    <bean id="UsableC14NFlows" parent="shibboleth.CommaDelimStringArray" c:_0="%{idp.authn.SPNEGO.c14n.flows:}" />
+    
     <bean id="PopulateSubjectCanonicalizationContext"
         class="net.shibboleth.idp.authn.impl.PopulateSubjectCanonicalizationContext" scope="prototype"
-        p:availableFlows-ref="shibboleth.PostLoginSubjectCanonicalizationFlows" />
+        p:availableFlows-ref="shibboleth.PostLoginC14NFlowDescriptorManager"
+        p:usableFlows-ref="UsableC14NFlows" />
 
     <!-- Audit logging beans. -->
 

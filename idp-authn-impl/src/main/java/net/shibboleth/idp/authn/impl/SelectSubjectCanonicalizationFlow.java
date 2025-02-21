@@ -41,7 +41,7 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * 
  * @event {@link AuthnEventIds#NO_POTENTIAL_FLOW}
  * @event Selected flow ID to execute
- * @pre <pre>ProfileRequestContext.getSubcontext(SubjectCanonicalizationContext.class, false) != null</pre>
+ * @pre <pre>ProfileRequestContext.getSubcontext(SubjectCanonicalizationContext.class) != null</pre>
  */
 public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicalizationAction {
 
@@ -53,17 +53,20 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
     protected boolean doPreExecute(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final SubjectCanonicalizationContext c14nContext) {
         
-        // Detect a previous attempted flow, and move it to the intermediate collection.
-        // This will prevent re-selecting the same (probably failed) flow again.
-        final SubjectCanonicalizationFlowDescriptor flow = c14nContext.getAttemptedFlow(); 
-        if (flow != null) {
-            log.info("{} Moving incomplete flow {} to intermediate set, reselecting a different one", getLogPrefix(),
-                    flow.getId());
-            c14nContext.getIntermediateFlows().put(
-                    flow.ensureId(), c14nContext.getAttemptedFlow());
+        if (!super.doPreExecute(profileRequestContext, c14nContext)) {
+            return false;
         }
         
-        return super.doPreExecute(profileRequestContext, c14nContext);
+        // Detect a previous attempted flow, and move it to the intermediate collection.
+        // This will prevent re-selecting the same (probably failed) flow again.
+        final SubjectCanonicalizationFlowDescriptor flow = c14nContext.getAttemptedFlow();
+        if (flow != null) {
+            log.info("{} Moving incomplete c14n flow descriptor {} to intermediate set, reselecting different one",
+                    getLogPrefix(), flow.getId());
+            c14nContext.getIntermediateFlows().put(flow.ensureId(), c14nContext.getAttemptedFlow());
+        }
+        
+        return true;
     }
     
     /** {@inheritDoc} */
@@ -73,12 +76,13 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
         
         final SubjectCanonicalizationFlowDescriptor flow = selectUnattemptedFlow(profileRequestContext, c14nContext);
         if (flow == null) {
-            log.error("{} No potential flows left to choose from, canonicalization will fail", getLogPrefix());
+            log.error("{} No potential flows left to choose from, c14n will fail", getLogPrefix());
             ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.NO_POTENTIAL_FLOW);
             return;
         }
-        log.debug("{} Selecting canonicalization flow {}", getLogPrefix(), flow.ensureId());
-        ActionSupport.buildEvent(profileRequestContext, flow.ensureId());
+        log.debug("{} Selecting c14n descriptor {} (WebFlow ID: {})", getLogPrefix(), flow.ensureId(),
+                flow.getFlowId());
+        ActionSupport.buildEvent(profileRequestContext, flow.getFlowId());
     }
 
     /**
@@ -92,18 +96,18 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
     @Nullable private SubjectCanonicalizationFlowDescriptor selectUnattemptedFlow(
             @Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final SubjectCanonicalizationContext c14nContext) {
+        
         for (final SubjectCanonicalizationFlowDescriptor flow : c14nContext.getPotentialFlows().values()) {
             if (!c14nContext.getIntermediateFlows().containsKey(flow.ensureId())) {
-                log.debug("{} Checking canonicalization flow {} for applicability...", getLogPrefix(),
+                log.debug("{} Checking c14n flow descriptor {} for applicability...", getLogPrefix(),
                         flow.getId());
                 c14nContext.setAttemptedFlow(flow);
                 if (flow.test(profileRequestContext)) {
                     return flow;
                 }
                 final Exception ctxException = c14nContext.getException();
-                log.debug("{} Canonicalization flow {} was not applicable: {}", getLogPrefix(), flow.getId(),
-                        ctxException!= null ? ctxException.getMessage()
-                                : "reason unknown");
+                log.debug("{} C14N flow descriptor {} was not applicable: {}", getLogPrefix(), flow.getId(),
+                        ctxException!= null ? ctxException.getMessage() : "reason unknown");
                 c14nContext.setException(null);
                 
                 // Note that we don't exclude this flow from possible future selection, since one flow

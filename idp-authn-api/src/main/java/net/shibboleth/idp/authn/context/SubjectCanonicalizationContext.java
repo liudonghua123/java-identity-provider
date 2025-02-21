@@ -53,10 +53,10 @@ public final class SubjectCanonicalizationContext extends BaseContext {
     @Nullable private String responderId;
 
     /** Flows that could potentially be used. */
-    @Nonnull private final Map<String, SubjectCanonicalizationFlowDescriptor> potentialFlows;
+    @Nonnull private final Map<String,SubjectCanonicalizationFlowDescriptor> potentialFlows;
 
     /** Previously attempted flows (could be failures or intermediate results). */
-    @Nonnull private final Map<String, SubjectCanonicalizationFlowDescriptor> intermediateFlows;
+    @Nonnull private final Map<String,SubjectCanonicalizationFlowDescriptor> intermediateFlows;
     
     /** The last c14 flow attempted. */
     @Nullable private SubjectCanonicalizationFlowDescriptor attemptedFlow;

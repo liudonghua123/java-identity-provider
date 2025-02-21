@@ -37,7 +37,11 @@
         class="net.shibboleth.idp.authn.impl.FinalizeMultiFactorAuthentication.DefaultResultMergingStrategy"
         p:useLatestTimestamp="%{idp.authn.MFA.useLatestTimestamp:false}" />
 
+    <bean id="UsableC14NFlows" parent="shibboleth.CommaDelimStringArray" c:_0="%{idp.authn.MFA.c14n.flows:}" />
+    
     <bean id="PopulateSubjectCanonicalizationContext"
         class="net.shibboleth.idp.authn.impl.PopulateSubjectCanonicalizationContext" scope="prototype"
-        p:availableFlows-ref="shibboleth.PostLoginSubjectCanonicalizationFlows" />
+        p:availableFlows-ref="shibboleth.PostLoginC14NFlowDescriptorManager"
+        p:usableFlows-ref="UsableC14NFlows" />
+
 </beans>

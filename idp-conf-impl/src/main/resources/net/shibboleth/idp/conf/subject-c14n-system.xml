@@ -12,6 +12,12 @@
        default-init-method="initialize"
        default-destroy-method="destroy">
 
+    <!-- Management bean to collect and expose Post-Login Subject C14N flow descriptors. -->
+    
+    <bean id="shibboleth.PostLoginC14NFlowDescriptorManager"
+        class="net.shibboleth.idp.authn.impl.PostLoginSubjectCanonicalizationFlowDescriptorManager"
+        p:components="#{getObject('shibboleth.PostLoginSubjectCanonicalizationFlows')}" />
+
     <!-- Dummy beans expected to be redefined by imported resource. -->
     <bean id="shibboleth.ProxyNameTransformPredicate" parent="shibboleth.Conditions.FALSE" />
     <util:list id="shibboleth.ProxyNameTransformFormats" />
@@ -19,7 +25,7 @@
     <import resource="${idp.home}/conf/c14n/subject-c14n.xml" />
 
     <bean id="shibboleth.PostLoginSubjectCanonicalizationFlow" abstract="true"
-        class="net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor" />
+        class="net.shibboleth.idp.authn.PostLoginSubjectCanonicalizationFlowDescriptor" />
 
     <bean id="c14n/simple" parent="shibboleth.PostLoginSubjectCanonicalizationFlow">
         <property name="activationCondition">

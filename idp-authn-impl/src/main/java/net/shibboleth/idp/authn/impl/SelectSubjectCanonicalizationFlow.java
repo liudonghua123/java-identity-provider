@@ -20,9 +20,11 @@ import javax.annotation.Nullable;
 import net.shibboleth.idp.authn.AbstractSubjectCanonicalizationAction;
 import net.shibboleth.idp.authn.AuthnEventIds;
 import net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor;
+import net.shibboleth.idp.authn.SubjectCanonicalizer;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 
 import org.opensaml.profile.action.ActionSupport;
+import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
 import org.slf4j.Logger;
 import net.shibboleth.shared.primitive.LoggerFactory;
@@ -35,11 +37,17 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * {@link SubjectCanonicalizationContext} has been fully populated. It uses the potential flows,
  * and their associated activation conditions to decide how to proceed.</p>
  * 
- * <p>This is a rare case in that the standard default event,
- * {@link org.opensaml.profile.action.EventIds#PROCEED_EVENT_ID}, cannot be returned,
- * because the action must either dispatch to a flow by name, or signal an error.</p>
- * 
+ * <p>An enhancement added allows use of "inline" functional c14n implementations that
+ * don't require the sophistication of a webflow. When an inline bean is executed,
+ * its resulting events are relayed back as the result of this action in the case
+ * of {@link EventIds#PROCEED_EVENT_ID} or {@link AuthnEventIds#INVALID_SUBJECT},
+ * or transformed into {@link AuthnEventIds#RESELECT_FLOW} for any other event.</p>
+ *
+ * <p>After exhausting all options, {@link AuthnEventIds#NO_POTENTIAL_FLOW} is returned.</p>
+ *
+ * @event {@link EventIds#PROCEED_EVENT_ID}
  * @event {@link AuthnEventIds#NO_POTENTIAL_FLOW}
+ * @event {@link AuthnEventIds#RESELECT_FLOW}
  * @event Selected flow ID to execute
  * @pre <pre>ProfileRequestContext.getSubcontext(SubjectCanonicalizationContext.class) != null</pre>
  */
@@ -80,9 +88,26 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
             ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.NO_POTENTIAL_FLOW);
             return;
         }
-        log.debug("{} Selecting c14n descriptor {} (WebFlow ID: {})", getLogPrefix(), flow.ensureId(),
-                flow.getFlowId());
-        ActionSupport.buildEvent(profileRequestContext, flow.getFlowId());
+        
+        final SubjectCanonicalizer inline = flow.getImplementation();
+        if (inline != null) {
+            log.debug("{} Selecting c14n descriptor {} (Inline implementation)", getLogPrefix(), flow.ensureId());
+            final String event = inline.apply(c14nContext);
+            if (event == EventIds.PROCEED_EVENT_ID || event == AuthnEventIds.INVALID_SUBJECT) {
+                ActionSupport.buildEvent(profileRequestContext, event);
+            } else {
+                log.warn("{} Inline c14n implementation {} failed with event: {}", getLogPrefix(), flow.ensureId(),
+                        event);
+                // As with flow events, we remap anything else to a reselect signal to iterate the loop
+                ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.RESELECT_FLOW);
+            }
+        } else {
+            final String flowId = flow.getFlowId();
+            assert flowId != null;
+            log.debug("{} Selecting c14n descriptor {} (WebFlow ID: {})", getLogPrefix(), flow.ensureId(),
+                    flow.getFlowId());
+            ActionSupport.buildEvent(profileRequestContext, flowId);
+        }
     }
 
     /**
@@ -106,7 +131,7 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
                     return flow;
                 }
                 final Exception ctxException = c14nContext.getException();
-                log.debug("{} C14N flow descriptor {} was not applicable: {}", getLogPrefix(), flow.getId(),
+                log.debug("{} C14N flow descriptor {} was not applicable: {}", getLogPrefix(), flow.ensureId(),
                         ctxException!= null ? ctxException.getMessage() : "reason unknown");
                 c14nContext.setException(null);
                 

@@ -1,0 +1,209 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package net.shibboleth.idp.authn;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import org.slf4j.Logger;
+
+import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
+import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
+import net.shibboleth.shared.annotation.constraint.NotEmpty;
+import net.shibboleth.shared.collection.CollectionSupport;
+import net.shibboleth.shared.collection.Pair;
+import net.shibboleth.shared.component.AbstractIdentifiableInitializableComponent;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.logic.Constraint;
+import net.shibboleth.shared.primitive.LoggerFactory;
+import net.shibboleth.shared.primitive.StringSupport;
+
+/**
+ * A base class for "stand-alone" subject c14n implementations.
+ */
+public abstract class AbstractSubjectCanonicalizer extends AbstractIdentifiableInitializableComponent
+        implements SubjectCanonicalizer {
+
+    /** Class logger. */
+    @Nonnull private final Logger log = LoggerFactory.getLogger(AbstractSubjectCanonicalizer.class);
+    
+    /** Cached log prefix. */
+    @NonnullAfterInit private String logPrefix;
+    
+    /** Match patterns and replacement strings to apply. */
+    @Nonnull private List<Pair<Pattern,String>> transforms;
+
+    /** Convert to uppercase prior to transforms? */
+    private boolean uppercase;
+    
+    /** Convert to lowercase prior to transforms? */
+    private boolean lowercase;
+    
+    /** Trim prior to transforms? */
+    private boolean trim;
+    
+    /** Constructor. */
+    public AbstractSubjectCanonicalizer() {
+        transforms = CollectionSupport.emptyList();
+
+        uppercase = false;
+        lowercase = false;
+        trim = false;
+    }
+
+    /**
+     * A collection of regular expression and replacement pairs.
+     * 
+     * @param newTransforms collection of replacement transforms
+     */
+    public void setTransforms(@Nullable final Collection<Pair<String, String>> newTransforms) {
+        checkSetterPreconditions();
+        if (newTransforms != null) {
+            transforms = new ArrayList<>();
+            for (final Pair<String,String> p : newTransforms) {
+                final Pattern pattern = Pattern.compile(StringSupport.trimOrNull(p.getFirst()));
+                transforms.add(new Pair<>(pattern, Constraint.isNotNull(
+                        StringSupport.trimOrNull(p.getSecond()), "Replacement expression cannot be null")));
+            }
+        } else {
+            transforms = CollectionSupport.emptyList();
+        }
+    }
+
+    /**
+     * Controls conversion to uppercase prior to applying any transforms.
+     * 
+     * @param flag  uppercase flag
+     */
+    public void setUppercase(final boolean flag) {
+        checkSetterPreconditions();
+        uppercase = flag;
+    }
+
+    /**
+     * Controls conversion to lowercase prior to applying any transforms.
+     * 
+     * @param flag lowercase flag
+     */
+    public void setLowercase(final boolean flag) {
+        checkSetterPreconditions();
+        lowercase = flag;
+    }
+    
+    /**
+     * Controls whitespace trimming prior to applying any transforms.
+     * 
+     * @param flag trim flag
+     */
+    public void setTrim(final boolean flag) {
+        checkSetterPreconditions();
+        trim = flag;
+    }
+    
+    /** {@inheritDoc} */
+    @Override
+    protected void doInitialize() throws ComponentInitializationException {
+        super.doInitialize();
+        
+        logPrefix = "SubjectCanonicalizer " + ensureId() + ":";
+    }
+    
+    /**
+     * Performs this c14n action's pre-execute step. Default implementation just returns true iff a subject
+     * is set.
+     * 
+     * @param c14nContext the current subject canonicalization context
+     * 
+     * @return event indicating result of function
+     */
+    @Nullable public String apply(@Nullable final SubjectCanonicalizationContext c14nContext) {
+        checkComponentActive();
+        
+        if (c14nContext == null) {
+            return AuthnEventIds.INVALID_SUBJECT_C14N_CTX;
+        }
+        
+        if (c14nContext.getSubject() == null) {
+            c14nContext.setException(new SubjectCanonicalizationException("No Subject found in context"));
+            return AuthnEventIds.INVALID_SUBJECT;
+        }
+        
+        return doApply(c14nContext);
+    }
+    
+    /**
+     * Performs c14n if possible.
+     * 
+     * @param c14nContext the current subject canonicalization context
+     * 
+     * @return event indicating result of function
+     */
+    @Nonnull protected abstract String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext);
+    
+    
+    /**
+     * Apply any configured regular expression replacements to an input value and return the result.
+     * 
+     * @param input the input string
+     * 
+     * @return  the result of applying the expressions
+     */
+    @Nonnull @NotEmpty protected String applyTransforms(@Nonnull @NotEmpty final String input) {
+        
+        String s = input;
+        
+        if (trim) {
+            log.debug("{} trimming whitespace of input string '{}'", getLogPrefix(), s);
+            s = s.trim();
+        }
+        
+        if (lowercase) {
+            log.debug("{} converting input string '{}' to lowercase", getLogPrefix(), s);
+            s = s.toLowerCase();
+        } else if (uppercase) {
+            log.debug("{} converting input string '{}' to uppercase", getLogPrefix(), s);
+            s = s.toUpperCase();
+        }
+
+        for (final Pair<Pattern,String> p : transforms) {
+            final Pattern pattern = p.getFirst();
+            if (pattern != null) {
+                final Matcher m = pattern.matcher(s);
+                log.debug("{} applying replacement expression '{}' against input '{}'", getLogPrefix(),
+                        pattern.pattern(), s);
+                s = m.replaceAll(p.getSecond());
+                log.debug("{} result of replacement is '{}'", getLogPrefix(), s);
+            }
+        }
+        
+        assert s != null;
+        return s;
+    }
+    
+    /**
+     * Return a prefix for logging messages for this component.
+     * 
+     * @return a string for insertion at the beginning of any log messages
+     */
+    @NonnullAfterInit protected String getLogPrefix() {
+        return logPrefix;
+    }
+
+}

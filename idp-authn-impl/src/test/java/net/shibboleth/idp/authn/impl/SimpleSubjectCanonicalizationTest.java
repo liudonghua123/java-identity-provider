@@ -22,11 +22,10 @@ import net.shibboleth.idp.authn.AuthnEventIds;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.authn.impl.testing.BaseAuthenticationContextTest;
 import net.shibboleth.idp.authn.principal.UsernamePrincipal;
-import net.shibboleth.idp.profile.testing.ActionTestingSupport;
 import net.shibboleth.shared.collection.Pair;
 import net.shibboleth.shared.component.ComponentInitializationException;
 
-import org.springframework.webflow.execution.Event;
+import org.opensaml.profile.action.EventIds;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -41,37 +40,37 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
         super.setUp();
         
         action = new SimpleSubjectCanonicalization();
+        action.setId("c14n/simple");
         action.setTransforms(Arrays.asList(new Pair<>("^(.+)@osu\\.edu$", "$1")));
         action.initialize();
     }
     
     @Test public void testNoContext() {
-        final Event event = action.execute(src);
-        
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
+        final String event = action.apply(null);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
     }
 
     @Test public void testNoPrincipal() {
-        Subject subject = new Subject();
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final Subject subject = new Subject();
+        final var c14n = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(c14n);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
         final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
         assert scc != null;
         Assert.assertNotNull(scc.getException());
     }
 
     @Test public void testMultiPrincipals() {
-        Subject subject = new Subject();
+        final Subject subject = new Subject();
         subject.getPrincipals().add(new UsernamePrincipal("foo"));
         subject.getPrincipals().add(new UsernamePrincipal("bar"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var c14n = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(c14n);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
         final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
         assert scc != null;
         Assert.assertNotNull(scc.getException());
@@ -80,11 +79,11 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
     @Test public void testSuccess() {
         Subject subject = new Subject();
         subject.getPrincipals().add(new UsernamePrincipal("foo"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var c14n = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(c14n);
         
-        ActionTestingSupport.assertProceedEvent(event);
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
         SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
         assert sc != null;
         Assert.assertEquals(sc.getPrincipalName(), "foo");
@@ -93,11 +92,11 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
     @Test public void testTransform() {
         Subject subject = new Subject();
         subject.getPrincipals().add(new UsernamePrincipal("foo@osu.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var c14n = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(c14n);
         
-        ActionTestingSupport.assertProceedEvent(event);
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
         SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
         assert sc != null;
         Assert.assertEquals(sc.getPrincipalName(), "foo");

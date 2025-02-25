@@ -51,6 +51,9 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
     /** Predicate that must be true for this flow to be usable for a given request. */
     @Nonnull private Predicate<ProfileRequestContext> activationCondition;
 
+    /** Optional "inline" c14n implementation to execute without running a subflow. */
+    @Nullable private SubjectCanonicalizer subjectCanonicalizer;
+    
     /** Constructor. */
     public SubjectCanonicalizationFlowDescriptor() {
         activationCondition = PredicateSupport.alwaysTrue();
@@ -61,7 +64,7 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
      * 
      * @return flow ID
      */
-    @NonnullAfterInit public String getFlowId() {
+    @Nullable public String getFlowId() {
         return flowId;
     }
 
@@ -94,13 +97,40 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
         activationCondition = Constraint.isNotNull(condition, "Activation condition predicate cannot be null");
     }
     
+    /**
+     * Get an "inline" implementation of subject c14n that does not require use of a Spring WebFlow.
+     * 
+     * @return implementation of {@link SubjectCanonicalizer} interface to use
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public SubjectCanonicalizer getImplementation() {
+        return subjectCanonicalizer;
+    }
+    
+    /**
+     * Set an "inline" implementation of subject c14n that does not require use of a Spring WebFlow.
+     * 
+     * @param impl implementation of {@link SubjectCanonicalizer} interface to use
+     * 
+     * @since 5.2.0
+     */
+    public void setImplementation(@Nullable final SubjectCanonicalizer impl) {
+        checkSetterPreconditions();
+        subjectCanonicalizer = impl;
+    }
+    
     /** {@inheritDoc} */
     @Override
     protected void doInitialize() throws ComponentInitializationException {
         super.doInitialize();
         
-        // Backfill flow ID with component ID.
-        if (flowId == null) {
+        if (subjectCanonicalizer != null) {
+            if (flowId != null) {
+                throw new ComponentInitializationException("Implementation object and flow ID are mutually exclusive.");
+            }
+        } else if (flowId == null) {
+            // Backfill flow ID with component ID.
             flowId = ensureId();
             if (!flowId.startsWith("c14n/")) {
                 throw new ComponentInitializationException("Defaulted flow ID must begin with c14n/ prefix.");

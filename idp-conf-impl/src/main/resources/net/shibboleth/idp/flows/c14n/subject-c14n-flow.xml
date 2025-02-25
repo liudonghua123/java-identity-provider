@@ -15,11 +15,17 @@
     <action-state id="SelectSubjectCanonicalizationFlow">
         <evaluate expression="SelectSubjectCanonicalizationFlow" />
 
+        <!-- Indicates an inline implementation succeeded. -->
+        <transition on="proceed" to="proceed" />
+
         <!-- Call a subflow with the same ID as the event. -->
         <transition on="#{currentEvent.id.startsWith('c14n/')}" to="CallSubjectCanonicalizationFlow" />
         
         <!-- Remap the case of no flows to run into a more recognizeable fatal error. -->
         <transition on="NoPotentialFlow" to="SubjectCanonicalizationError" />
+        
+        <!-- Signals us to loop back for another flow. -->
+        <transition on="ReselectFlow" to="SelectSubjectCanonicalizationFlow" />
     </action-state>
 
     <!--

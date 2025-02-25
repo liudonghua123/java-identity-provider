@@ -16,6 +16,8 @@ package net.shibboleth.idp.authn;
 
 import java.util.function.Function;
 
+import javax.annotation.concurrent.ThreadSafe;
+
 import org.opensaml.profile.action.EventIds;
 
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
@@ -33,6 +35,7 @@ import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
  * 
  * @since 5.2.0
  */
+@ThreadSafe
 public interface SubjectCanonicalizer extends Function<SubjectCanonicalizationContext,String> {
 
 }

@@ -14,19 +14,17 @@
 
 package net.shibboleth.idp.authn.impl;
 
-import java.util.Arrays;
-
 import javax.security.auth.Subject;
 import javax.security.auth.x500.X500Principal;
 
 import net.shibboleth.idp.authn.AuthnEventIds;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.authn.impl.testing.BaseAuthenticationContextTest;
-import net.shibboleth.idp.profile.testing.ActionTestingSupport;
+import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.collection.Pair;
 import net.shibboleth.shared.component.ComponentInitializationException;
 
-import org.springframework.webflow.execution.Event;
+import org.opensaml.profile.action.EventIds;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -41,24 +39,25 @@ public class X500SubjectCanonicalizationTest extends BaseAuthenticationContextTe
         super.setUp();
         
         action = new X500SubjectCanonicalization();
-        action.setTransforms(Arrays.asList(new Pair<>("^(.+)@osu\\.edu$", "$1")));
-        action.setObjectIds(Arrays.asList("1.2.840.113549.1.9.1", "0.9.2342.19200300.100.1.1"));
+        action.setId("c14n/x500");
+        action.setTransforms(CollectionSupport.singletonList(new Pair<>("^(.+)@osu\\.edu$", "$1")));
+        action.setObjectIds(CollectionSupport.listOf("1.2.840.113549.1.9.1", "0.9.2342.19200300.100.1.1"));
         action.initialize();
     }
     
     @Test public void testNoContext() {
-        final Event event = action.execute(src);
+        final String event = action.apply(null);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
     }
 
     @Test public void testNoPrincipal() {
         final Subject subject = new Subject();
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
         final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
         assert scc != null;
         Assert.assertNotNull(scc.getException());
@@ -68,11 +67,11 @@ public class X500SubjectCanonicalizationTest extends BaseAuthenticationContextTe
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("CN=foo"));
         subject.getPrincipals().add(new X500Principal("CN=bar"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
         final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
         assert scc != null;
         Assert.assertNotNull(scc.getException());
@@ -81,90 +80,77 @@ public class X500SubjectCanonicalizationTest extends BaseAuthenticationContextTe
     @Test public void testNone() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("CN=foo@example.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc!= null && sc.getPrincipalName() ==null;
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertNull(ctx.getPrincipalName());
     }
     
     @Test public void testSuccess() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("EMAILADDRESS=foo@example.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        final SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo@example.edu");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(ctx.getPrincipalName(), "foo@example.edu");
     }
 
     @Test public void testComplex() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("EMAILADDRESS=foo@example.edu\\, EMAILADDRESS=bar@example.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        final SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo@example.edu, EMAILADDRESS=bar@example.edu");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(ctx.getPrincipalName(), "foo@example.edu, EMAILADDRESS=bar@example.edu");
     }
     
     @Test public void testTransform() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("EMAILADDRESS=foo@osu.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        final SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(ctx.getPrincipalName(), "foo");
     }
     
     @Test public void testMultipleTypes() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("EMAILADDRESS=foo@example.edu, 0.9.2342.19200300.100.1.1=bar@example.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        final SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo@example.edu");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(ctx.getPrincipalName(), "foo@example.edu");
     }
 
     @Test public void testMultipleValues() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("EMAILADDRESS=foo@example.edu, EMAILADDRESS=bar@example.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        final SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo@example.edu");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(ctx.getPrincipalName(), "foo@example.edu");
     }
 
     @Test public void testSecondary() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new X500Principal("0.9.2342.19200300.100.1.1=bar@example.edu"));
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(ctx);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null;
-        Assert.assertEquals(scc.getPrincipalName(), "bar@example.edu");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(ctx.getPrincipalName(), "bar@example.edu");
     }
 }

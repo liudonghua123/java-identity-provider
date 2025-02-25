@@ -28,16 +28,16 @@ import org.cryptacular.x509.dn.Attribute;
 import org.cryptacular.x509.dn.NameReader;
 import org.cryptacular.x509.dn.RDN;
 import org.cryptacular.x509.dn.RDNSequence;
-import org.opensaml.profile.action.ActionSupport;
+import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
 import org.opensaml.security.x509.X509Support;
 import org.slf4j.Logger;
 
-import net.shibboleth.idp.authn.AbstractSubjectCanonicalizationAction;
+import net.shibboleth.idp.authn.AbstractSubjectCanonicalizer;
 import net.shibboleth.idp.authn.AuthnEventIds;
 import net.shibboleth.idp.authn.SubjectCanonicalizationException;
+import net.shibboleth.idp.authn.SubjectCanonicalizer;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
-import net.shibboleth.shared.annotation.constraint.NonnullBeforeExec;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.primitive.LoggerFactory;
@@ -45,8 +45,7 @@ import net.shibboleth.shared.primitive.StringSupport;
 
 
 /**
- * An action that operates on a {@link SubjectCanonicalizationContext} child of the current
- * {@link ProfileRequestContext}, and transforms the input {@link javax.security.auth.Subject}
+ * A {@link SubjectCanonicalizer} that transforms the input {@link javax.security.auth.Subject}
  * into a principal name by searching for one and only one {@link X509Certificate} public credential,
  * or in its absence one and only one {@link X500Principal}.
  * 
@@ -55,17 +54,11 @@ import net.shibboleth.shared.primitive.StringSupport;
  * 
  * <p>Alternatively, a list of subjectAltName extension types may be specified, which takes precedence
  * over the subject, if a match is found.</p>
- * 
- * @event {@link org.opensaml.profile.action.EventIds#PROCEED_EVENT_ID}
- * @event {@link AuthnEventIds#INVALID_SUBJECT}
- * @pre <pre>ProfileRequestContext.getSubcontext(SubjectCanonicalizationContext.class) != null</pre>
- * @post <pre>SubjectCanonicalizationContext.getPrincipalName() != null
- *  || SubjectCanonicalizationContext.getException() != null</pre>
  */
-public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizationAction {
+public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
 
     /** Common Name (CN) OID. */
-    private static final String CN_OID = "2.5.4.3";
+    @Nonnull @NotEmpty private static final String CN_OID = "2.5.4.3";
 
     /** Class logger. */
     @Nonnull private final Logger log = LoggerFactory.getLogger(X500SubjectCanonicalization.class);
@@ -75,13 +68,7 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalization
     
     /** OIDs to search for. */
     @Nonnull private List<String> objectIds;
-    
-    /** The certificate to operate on. */
-    @Nullable private X509Certificate certificate;
-    
-    /** The subject DN to operate on. */
-    @NonnullBeforeExec private X500Principal x500Principal;
-    
+        
     /** Constructor. */
     public X500SubjectCanonicalization() {
         subjectAltNameTypes = CollectionSupport.emptyList();
@@ -114,50 +101,33 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalization
     
     /** {@inheritDoc} */
     @Override
-    protected boolean doPreExecute(@Nonnull final ProfileRequestContext profileRequestContext, 
-            @Nonnull final SubjectCanonicalizationContext c14nContext) {
+    @Nonnull protected String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext) {
 
-        final Subject subject = c14nContext.getSubject();
-        assert subject != null;
-        final Set<X509Certificate> certificates =
-                subject.getPublicCredentials(X509Certificate.class);
-        if (certificates != null && certificates.size() == 1) {
-            certificate = certificates.iterator().next();
-            assert certificate != null;
+
+        final X500Principal x500Principal;
+        final X509Certificate certificate = getCertificate(c14nContext);
+        if (certificate != null) {
             x500Principal = certificate.getSubjectX500Principal();
         } else {
-            final Set<X500Principal> principals = subject.getPrincipals(X500Principal.class);
-            if (principals != null && principals.size() == 1) {
-                x500Principal = principals.iterator().next();
-            }
+            x500Principal = getX500Principal(c14nContext);
         }
         
-        if (x500Principal != null) {
-            return super.doPreExecute(profileRequestContext, c14nContext);
+        if (x500Principal == null) {
+            c14nContext.setException(new SubjectCanonicalizationException(
+                    "Neither a single X509Certificate nor X500Principal were found"));
+            return AuthnEventIds.INVALID_SUBJECT;
         }
         
-        c14nContext.setException(new SubjectCanonicalizationException(
-                "Neither a single X509Certificate nor X500Principal were found"));
-        ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.INVALID_SUBJECT);
-        return false;
-    }
-    
-    /** {@inheritDoc} */
- // Checkstyle: ReturnCount OFF
-    @Override
-    protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext, 
-            @Nonnull final SubjectCanonicalizationContext c14nContext) {
-
-        final X509Certificate localCopy = certificate;
-        if (localCopy != null && !subjectAltNameTypes.isEmpty()) {
+        
+        if (certificate != null && !subjectAltNameTypes.isEmpty()) {
             log.debug("{} Searching for subjectAltName types ({})", getLogPrefix(), subjectAltNameTypes);
-            final List<?> altnames = X509Support.getAltNames(localCopy, subjectAltNameTypes.toArray(new Integer[0]));
+            final List<?> altnames = X509Support.getAltNames(certificate, subjectAltNameTypes.toArray(new Integer[0]));
             assert altnames != null;
             for (final Object altname : altnames) {
                 if (altname instanceof String) {
                     log.debug("{} Extracted String-valued subjectAltName: {}", getLogPrefix(), altname);
                     c14nContext.setPrincipalName(applyTransforms((String) altname));
-                    return;
+                    return EventIds.PROCEED_EVENT_ID;
                 }
             }
             log.debug("{} No suitable subjectAltName extension");
@@ -174,20 +144,18 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalization
                 if (rdn != null) {
                     log.debug("{} Extracted RDN with OID {}: {}", getLogPrefix(), oid, rdn);
                     c14nContext.setPrincipalName(applyTransforms(rdn));
-                    return;
+                    return EventIds.PROCEED_EVENT_ID;
                 }
             }
             
             log.warn("{} Unable to extract a suitable RDN from DN: {}", getLogPrefix(), x509PrincipalName);
-            ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.INVALID_SUBJECT);
+            return AuthnEventIds.INVALID_SUBJECT;
             
         } catch (final IllegalArgumentException e) {
             log.warn("{} Unable to parse subject DN: {}", getLogPrefix(),  x509PrincipalName, e);
-            ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.INVALID_SUBJECT);
-            return;
+            return AuthnEventIds.INVALID_SUBJECT;
         }
     }
- // Checkstyle: ReturnCount ON
     
     /**
      * Find an RDN with the specified OID.
@@ -211,6 +179,47 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalization
         return null;
     }
      
+    /**
+     * Helper method that returns the first and only {@link X500Principal}, returning null otherwise.
+     * 
+     * @param c14nContext input context
+     * 
+     * @return the only matching principal or null
+     */
+    @Nullable private static X500Principal getX500Principal(@Nonnull final SubjectCanonicalizationContext c14nContext) {
+        
+        final Subject subject = c14nContext.getSubject();
+        if (subject != null) {
+            final Set<X500Principal> prins = subject.getPrincipals(X500Principal.class);
+            if (prins != null && prins.size() == 1) {
+                return prins.iterator().next();
+            }
+        }
+        
+        return null;
+    }
+
+    /**
+     * Helper method that returns the first and only {@link X509Certificate}, returning null otherwise.
+     * 
+     * @param c14nContext input context
+     * 
+     * @return the only certificate or null
+     */
+    @Nullable private static X509Certificate getCertificate(
+            @Nonnull final SubjectCanonicalizationContext c14nContext) {
+        
+        final Subject subject = c14nContext.getSubject();
+        if (subject != null) {
+            final Set<X509Certificate> certificates = subject.getPublicCredentials(X509Certificate.class);
+            if (certificates != null && certificates.size() == 1) {
+                return certificates.iterator().next();
+            }
+        }
+        
+        return null;
+    }
+
     /** A predicate that determines if this action can run or not. */
     public static class ActivationCondition implements Predicate<ProfileRequestContext> {
 
@@ -221,49 +230,17 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalization
                 final SubjectCanonicalizationContext c14nContext =
                         input.getSubcontext(SubjectCanonicalizationContext.class);
                 if (c14nContext != null) {
-                    return apply(input, c14nContext, false);
+                    if (getCertificate(c14nContext) != null || getX500Principal(c14nContext) != null) {
+                        return true;
+                    }
+                    
+                    c14nContext.setException(new SubjectCanonicalizationException(
+                            "Neither a single X509Certificate nor X500Principal were found"));
                 }
             }
             
             return false;
-        }
-
-        /**
-         * Helper method that runs either as part of the {@link Predicate} or directly from
-         * the {@link X500SubjectCanonicalization#doPreExecute(ProfileRequestContext, SubjectCanonicalizationContext)}
-         * method above.
-         * 
-         * @param profileRequestContext the current profile request context
-         * @param c14nContext   the current c14n context
-         * @param duringAction  true iff the method is run from the action above
-         * @return true iff the action can operate successfully on the candidate contexts
-         */
-        public boolean apply(@Nonnull final ProfileRequestContext profileRequestContext,
-                @Nonnull final SubjectCanonicalizationContext c14nContext, final boolean duringAction) {
-
-            final Subject subject = c14nContext.getSubject();
-            if (subject != null) {
-                final Set<X509Certificate> certificates =
-                        subject.getPublicCredentials(X509Certificate.class);
-                if (certificates != null && certificates.size() == 1) {
-                    return true;
-                }
-                
-                final Set<X500Principal> principals = subject.getPrincipals(X500Principal.class);
-                if (principals != null && principals.size() == 1) {
-                    return true;
-                }
-            }
-            
-            c14nContext.setException(new SubjectCanonicalizationException(
-                    "Neither a single X509Certificate nor X500Principal were found"));
-            if (duringAction) {
-                ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.INVALID_SUBJECT);
-            }
-            
-            return false;
-        }
-        
+        }        
     }
 
 }

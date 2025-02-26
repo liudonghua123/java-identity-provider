@@ -69,8 +69,6 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
         // This will prevent re-selecting the same (probably failed) flow again.
         final SubjectCanonicalizationFlowDescriptor flow = c14nContext.getAttemptedFlow();
         if (flow != null) {
-            log.info("{} Moving incomplete c14n flow descriptor {} to intermediate set, reselecting different one",
-                    getLogPrefix(), flow.getId());
             c14nContext.getIntermediateFlows().put(flow.ensureId(), c14nContext.getAttemptedFlow());
         }
         
@@ -93,12 +91,17 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
         if (inline != null) {
             log.debug("{} Selecting c14n descriptor {} (Inline implementation)", getLogPrefix(), flow.ensureId());
             final String event = inline.apply(c14nContext);
-            if (event == EventIds.PROCEED_EVENT_ID || event == AuthnEventIds.INVALID_SUBJECT) {
-                ActionSupport.buildEvent(profileRequestContext, event);
-            } else {
+            if (EventIds.PROCEED_EVENT_ID.equals(event)) {
+                // This event has to be remapped because of our poor choice of using an empty string to signal proceed.
+                log.debug("{} Inline c14n implementation {} completed successfully", getLogPrefix(), flow.ensureId());
+                ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.SUBJECT_C14N_COMPLETED);
+            } else if (event != null) {
                 log.warn("{} Inline c14n implementation {} failed with event: {}", getLogPrefix(), flow.ensureId(),
                         event);
-                // As with flow events, we remap anything else to a reselect signal to iterate the loop
+                // As with flow events, we echo anything else back for transition.
+                ActionSupport.buildEvent(profileRequestContext, event);
+            } else {
+                log.debug("{} Inline c14n implementation {} was not applicable", getLogPrefix(), flow.ensureId());
                 ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.RESELECT_FLOW);
             }
         } else {
@@ -124,16 +127,13 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
         
         for (final SubjectCanonicalizationFlowDescriptor flow : c14nContext.getPotentialFlows().values()) {
             if (!c14nContext.getIntermediateFlows().containsKey(flow.ensureId())) {
-                log.debug("{} Checking c14n flow descriptor {} for applicability...", getLogPrefix(),
-                        flow.getId());
                 c14nContext.setAttemptedFlow(flow);
                 if (flow.test(profileRequestContext)) {
+                    c14nContext.setException(null);
                     return flow;
+                } else {
+                    log.info("{} Flow descriptor {} was not active", getLogPrefix(), flow.getId());
                 }
-                final Exception ctxException = c14nContext.getException();
-                log.debug("{} C14N flow descriptor {} was not applicable: {}", getLogPrefix(), flow.ensureId(),
-                        ctxException!= null ? ctxException.getMessage() : "reason unknown");
-                c14nContext.setException(null);
                 
                 // Note that we don't exclude this flow from possible future selection, since one flow
                 // could in theory do partial work and change the context such that this flow then applies.

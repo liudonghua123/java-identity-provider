@@ -34,25 +34,32 @@
     <import resource="conditional:%{idp.home}/conf/c14n/simple-subject-c14n-config.xml" />
     <import resource="conditional:%{idp.home}/conf/c14n/x500-subject-c14n-config.xml" />
 
+    <!-- Parent beans for defining flows of the three typical types. -->
+
     <bean id="shibboleth.PostLoginSubjectCanonicalizationFlow" abstract="true"
         class="net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor" />
 
+    <bean id="shibboleth.AbstractSAML1C14NFlowBean" abstract="true"
+            class="net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor" />
+
+    <bean id="shibboleth.AbstractSAML2C14NFlowBean" abstract="true"
+            class="net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor" />
+
+    <!-- Basic definitioms of post-login c14n flows with property and legacy bean config support. -->
+
     <bean id="c14n/simple" parent="shibboleth.PostLoginSubjectCanonicalizationFlow">
         <property name="implementation">
-            <bean class="net.shibboleth.idp.authn.impl.SimpleSubjectCanonicalization"
+            <bean id="SimpleSubjectCanonicalization" class="net.shibboleth.idp.authn.impl.SimpleSubjectCanonicalization"
                 p:lowercase="#{getObject('shibboleth.c14n.simple.Lowercase') ?: %{idp.c14n.simple.lowercase:false}}"
                 p:uppercase="#{getObject('shibboleth.c14n.simple.Uppercase') ?: %{idp.c14n.simple.uppercase:false}}"
                 p:trim="#{getObject('shibboleth.c14n.simple.Trim') ?: %{idp.c14n.simple.trim:true}}"
                 p:transforms="#{getObject('shibboleth.c14n.simple.Transforms')}" />
         </property>
-        <property name="activationCondition">
-            <bean class="net.shibboleth.idp.authn.impl.SimpleSubjectCanonicalization.ActivationCondition" />
-        </property>
     </bean>
 
     <bean id="c14n/x500" parent="shibboleth.PostLoginSubjectCanonicalizationFlow">
         <property name="implementation">
-            <bean class="net.shibboleth.idp.authn.impl.X500SubjectCanonicalization"
+            <bean id="X500SubjectCanonicalization" class="net.shibboleth.idp.authn.impl.X500SubjectCanonicalization"
                 p:subjectAltNameTypes-ref="shibboleth.c14n.x500.SubjectAltNameTypes"
                 p:objectIds-ref="shibboleth.c14n.x500.ObjectIDs"
                 p:lowercase="#{getObject('shibboleth.c14n.x500.Lowercase') ?: %{idp.c14n.x500.lowercase:false}}"
@@ -60,80 +67,114 @@
                 p:trim="#{getObject('shibboleth.c14n.x500.Trim') ?: %{idp.c14n.x500.trim:true}}"
                 p:transforms="#{getObject('shibboleth.c14n.x500.Transforms')}" />
         </property>
-        <property name="activationCondition">
-            <bean class="net.shibboleth.idp.authn.impl.X500SubjectCanonicalization.ActivationCondition" />
-        </property>
     </bean>
 
-    <bean id="shibboleth.AbstractSAML1C14NFlowBean" abstract="true"
-            class="net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor">
-        <property name="activationCondition">
-            <bean class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization.ActivationCondition" />
-        </property>
-    </bean>
-
-    <bean id="shibboleth.AbstractSAML2C14NFlowBean" abstract="true"
-            class="net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor">
-        <property name="activationCondition">
-            <bean class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization.ActivationCondition" />
-        </property>
-    </bean>
+    <!-- The rest are machinery for handling NameIDs, mostly in protocol requests, also for proxying. -->
 
     <bean id="c14n/SAML2Persistent" parent="shibboleth.AbstractSAML2C14NFlowBean"
-        p:formats="#{ {'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent'} }" />
-
-    <bean id="c14n/SAML2Transient" parent="shibboleth.AbstractSAML2C14NFlowBean"
-        p:formats="#{ {'urn:oasis:names:tc:SAML:2.0:nameid-format:transient'} }" />
-    
-    <bean id="c14n/SAML2CryptoTransient" parent="shibboleth.AbstractSAML2C14NFlowBean"
-        p:formats="#{ {'urn:oasis:names:tc:SAML:2.0:nameid-format:transient'} }" />
-
-    <bean id="c14n/SAML1Transient" parent="shibboleth.AbstractSAML1C14NFlowBean"
-        p:formats="#{ {'urn:mace:shibboleth:1.0:nameIdentifier'} }" /> 
-
-    <bean id="c14n/SAML1CryptoTransient" parent="shibboleth.AbstractSAML1C14NFlowBean" 
-        p:formats="#{ {'urn:mace:shibboleth:1.0:nameIdentifier'} }" /> 
-
-    <bean id="c14n/SAML2Transform" parent="shibboleth.AbstractSAML2C14NFlowBean"
-            p:formats-ref="shibboleth.NameTransformFormats">
-        <property name="activationCondition">
-            <bean parent="shibboleth.Conditions.AND">
-                <constructor-arg>
-                    <list>
-                        <bean class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization.ActivationCondition" />
-                        <ref bean="shibboleth.NameTransformPredicate" />
-                    </list>
-                </constructor-arg>
+            p:formats="#{ {'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent'} }">
+        <property name="implementation">
+            <bean id="NameIDCanonicalization/SAML2Persistent" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization">
+                <property name="decoder">
+                    <bean class="net.shibboleth.idp.saml.nameid.impl.StoredPersistentIdDecoder"
+                        p:persistentIdStore="#{getObject('%{idp.persistentId.store:undefined}'.trim())}"
+                        p:dataSource="#{getObject('%{idp.persistentId.dataSource:undefined}'.trim())}" />
+                </property>
             </bean>
         </property>
     </bean>
 
-    <bean id="c14n/SAML2ProxyTransform" parent="shibboleth.AbstractSAML2C14NFlowBean"
-            p:formats-ref="shibboleth.ProxyNameTransformFormats">
-        <property name="activationCondition">
-            <bean parent="shibboleth.Conditions.AND">
-                <constructor-arg>
-                    <list>
-                        <bean class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization.ActivationCondition" />
-                        <ref bean="shibboleth.ProxyNameTransformPredicate" />
-                    </list>
-                </constructor-arg>
+    <bean id="c14n/SAML2Transient" parent="shibboleth.AbstractSAML2C14NFlowBean" 
+            p:formats="#{ {'urn:oasis:names:tc:SAML:2.0:nameid-format:transient'} }">
+        <property name="implementation">
+            <bean id="NameIDCanonicalization/SAML2Transient" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization">
+                <property name="decoder">
+                    <bean class="net.shibboleth.idp.saml.nameid.impl.TransientNameIDDecoder"
+                        p:idStore-ref="shibboleth.StorageService" />
+                </property>
             </bean>
+        </property>
+    </bean>
+    
+    <bean id="c14n/SAML2CryptoTransient" parent="shibboleth.AbstractSAML2C14NFlowBean"
+            p:formats="#{ {'urn:oasis:names:tc:SAML:2.0:nameid-format:transient'} }">
+        <property name="implementation">
+            <bean id="NameIDCanonicalization/SAML2CryptoTransient" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization">
+                <property name="decoder">
+                    <bean class="net.shibboleth.idp.saml.nameid.impl.CryptoTransientNameIDDecoder"
+                        p:dataSealer="#{(environment.containsProperty('idp.sealer.storeResource') or environment.containsProperty('idp.sealer.keyStrategy')) ? getObject('shibboleth.DataSealer') : null}" />
+                </property>
+            </bean>
+        </property>
+    </bean>
+
+    <bean id="c14n/SAML1Transient" parent="shibboleth.AbstractSAML1C14NFlowBean"
+            p:formats="#{ {'urn:mace:shibboleth:1.0:nameIdentifier'} }"> 
+        <property name="implementation">
+            <bean id="NameIdentifierCanonicalization/SAML1Transient" class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization">
+                <property name="decoder">
+                    <bean class="net.shibboleth.idp.saml.nameid.impl.TransientNameIdentifierDecoder"
+                        p:idStore-ref="shibboleth.StorageService" />
+                </property>
+            </bean>
+        </property>
+    </bean>
+
+    <bean id="c14n/SAML1CryptoTransient" parent="shibboleth.AbstractSAML1C14NFlowBean"
+            p:formats="#{ {'urn:mace:shibboleth:1.0:nameIdentifier'} }">
+        <property name="implementation">
+            <bean id="NameIdentifierCanonicalization/SAML1CryptoTransient" class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization">
+                <property name="decoder">
+                    <bean class="net.shibboleth.idp.saml.nameid.impl.CryptoTransientNameIdentifierDecoder"
+                        p:dataSealer="#{(environment.containsProperty('idp.sealer.storeResource') or environment.containsProperty('idp.sealer.keyStrategy')) ? getObject('shibboleth.DataSealer') : null}" />
+                </property>
+            </bean>
+        </property>
+    </bean>
+
+    <bean id="TransformingNameIDDecoder" lazy-init="true"
+        class="net.shibboleth.idp.saml.nameid.impl.TransformingNameIDDecoder"
+        p:lowercase="%{idp.c14n.saml.lowercase:false}"
+        p:uppercase="%{idp.c14n.saml.uppercase:false}"
+        p:transforms-ref="shibboleth.NameTransforms" />
+
+    <bean id="c14n/SAML2Transform" parent="shibboleth.AbstractSAML2C14NFlowBean"
+            p:activationCondition-ref="shibboleth.NameTransformPredicate"
+            p:formats-ref="shibboleth.NameTransformFormats">
+        <property name="implementation">
+            <bean id="NameIDCanonicalization/SAML2Transform" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization"
+                p:decoder="#{getObject('shibboleth.SAML2Transform.NameIDDecoder') ?: getObject('TransformingNameIDDecoder')}" />
+        </property>
+    </bean>
+
+    <bean id="ProxyTransformingNameIDDecoder" lazy-init="true"
+        class="net.shibboleth.idp.saml.nameid.impl.TransformingNameIDDecoder"
+        p:lowercase="%{idp.c14n.saml.proxy.lowercase:false}"
+        p:uppercase="%{idp.c14n.saml.proxy.uppercase:false}"
+        p:transforms-ref="shibboleth.ProxyNameTransforms" />
+
+    <bean id="c14n/SAML2ProxyTransform" parent="shibboleth.AbstractSAML2C14NFlowBean"
+            p:activationCondition-ref="shibboleth.ProxyNameTransformPredicate"
+            p:formats-ref="shibboleth.ProxyNameTransformFormats">
+        <property name="implementation">
+            <bean id="NameIDCanonicalization/SAML2ProxyTransform" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization"
+                p:decoder="#{getObject('shibboleth.SAML2ProxyTransform.NameIDDecoder') ?: getObject('ProxyTransformingNameIDDecoder')}" />
         </property>
     </bean>
                
+    <bean id="TransformingNameIdentifierDecoder" lazy-init="true"
+        class="net.shibboleth.idp.saml.nameid.impl.TransformingNameIdentifierDecoder"
+        p:lowercase="%{idp.c14n.saml.lowercase:false}"
+        p:uppercase="%{idp.c14n.saml.uppercase:false}"
+        p:transforms-ref="shibboleth.NameTransforms" />
+
     <bean id="c14n/SAML1Transform" parent="shibboleth.AbstractSAML1C14NFlowBean"
-            p:formats-ref="shibboleth.NameTransformFormats"> 
-        <property name="activationCondition">
-            <bean parent="shibboleth.Conditions.AND">
-                <constructor-arg>
-                    <list>
-                        <bean class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization.ActivationCondition" />
-                        <ref bean="shibboleth.NameTransformPredicate" />
-                    </list>
-                </constructor-arg>
-            </bean>
+            p:activationCondition-ref="shibboleth.NameTransformPredicate"
+            p:formats-ref="shibboleth.NameTransformFormats">
+        <property name="implementation">
+            <bean id="NameIdentifierCanonicalization/SAML1Transform" class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization"
+                p:decoder="#{getObject('shibboleth.SAML1Transform.NameIdentifierDecoder') ?: getObject('TransformingNameIdentifierDecoder')}" />
         </property>
     </bean>
-            
+     
 </beans>

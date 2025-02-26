@@ -16,12 +16,14 @@ package net.shibboleth.idp.saml.nameid;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import javax.annotation.concurrent.ThreadSafe;
 
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 
 import org.opensaml.saml.saml2.core.NameID;
 
 /** Interface for converting a {@link NameID} back into a principal name. */
+@ThreadSafe
 public interface NameIDDecoder {
 
     /**

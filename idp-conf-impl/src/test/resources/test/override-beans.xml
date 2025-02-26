@@ -9,34 +9,15 @@
 
     default-init-method="initialize" default-destroy-method="destroy">
 
-    <!-- Override beans from system/conf/subject-c14n-system.xml. -->
+    <!-- Override beans from conf/subject-c14n.xml. -->
 
-    <bean id="c14n/SAML2Transform" parent="shibboleth.AbstractSAML2C14NFlowBean"
-            p:formats-ref="shibboleth.NameTransformFormats">
-        <property name="activationCondition">
-            <bean class="net.shibboleth.shared.logic.PredicateSupport" factory-method="and">
-                <constructor-arg>
-                    <list>
-                        <bean class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization.ActivationCondition" />
-                        <bean parent="shibboleth.Conditions.RelyingPartyId" c:candidates="#{{'https://sp.example.org'}}"  />
-                    </list>
-                </constructor-arg>
-            </bean>
-        </property>
+    <bean id="shibboleth.NameTransformPredicate" parent="shibboleth.Conditions.RelyingPartyId">
+        <constructor-arg name="candidates">
+            <list>
+                <value>https://sp.example.org</value>
+            </list>
+        </constructor-arg>
     </bean>
-               
-    <bean id="c14n/SAML1Transform" parent="shibboleth.AbstractSAML1C14NFlowBean"
-            p:formats-ref="shibboleth.NameTransformFormats"> 
-        <property name="activationCondition">
-            <bean class="net.shibboleth.shared.logic.PredicateSupport" factory-method="and">
-                <constructor-arg>
-                    <list>
-                        <bean class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization.ActivationCondition" />
-                        <bean parent="shibboleth.Conditions.RelyingPartyId" c:candidates="#{{'https://sp.example.org'}}"  />
-                    </list>
-                </constructor-arg>
-            </bean>
-        </property>
-    </bean>
+
 
 </beans>

@@ -22,8 +22,8 @@ import javax.security.auth.Subject;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
 import org.opensaml.core.xml.config.XMLObjectProviderRegistrySupport;
+import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
-import org.opensaml.profile.testing.ActionTestingSupport;
 import org.opensaml.saml.common.SAMLObjectBuilder;
 import org.opensaml.saml.saml1.core.NameIdentifier;
 import org.testng.Assert;
@@ -76,6 +76,7 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
         flowDescriptor.initialize();
         
         action = new NameIdentifierCanonicalization();
+        action.setId("test");
         action.setDecoder(new NameIdentifierDecoder() {
             public String decode(@Nonnull SubjectCanonicalizationContext scc, @Nonnull NameIdentifier nameIdentifier) {
                 if (RESPONDER.equals(scc.getResponderId()) && REQUESTER.equals(scc.getRequesterId())) {
@@ -87,7 +88,8 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
         action.initialize();
     }
 
-    private void setSubContext(@Nullable Subject subject, @Nullable String responder, @Nullable String requester) {
+    @Nonnull private SubjectCanonicalizationContext setSubContext(@Nullable Subject subject, @Nullable String responder,
+            @Nullable String requester) {
         final SubjectCanonicalizationContext scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
         if (subject != null) {
             scc.setSubject(subject);
@@ -98,13 +100,11 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
         if (responder != null) {
             scc.setResponderId(responder);
         }
-        scc.setAttemptedFlow(flowDescriptor);
+        return scc.setAttemptedFlow(flowDescriptor);
     }
 
     @Nonnull private NameIdentifier nameId(String value, String format, String nameQualifier) {
-
         final NameIdentifier id = builder.buildObject();
-
         id.setValue(value);
         id.setFormat(format);
         id.setNameQualifier(nameQualifier);
@@ -112,29 +112,22 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
     }
     
     @Nonnull private NameIdentifier nameId(String value, String format) {
-
         return nameId(value, format, RESPONDER);
     }
 
     @Test public void testNoContext() {
-        assert prc!=null;
-        action.execute(prc);
-
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
+        final String event = action.apply(null);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
     }
 
     @Test public void testNoPrincipal() {
         final Subject subject = new Subject();
-        setSubContext(subject, null, null);
+        final var scc = setSubContext(subject, null, null);
 
-        assert prc!=null;
-        action.execute(prc);
+        final String event = action.apply(scc);
 
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc!=null && scc.getException()!=null;
+        Assert.assertNull(event);
+        Assert.assertNull(scc.getPrincipalName());
     }
 
     @Test public void testMultiPrincipals() {
@@ -142,66 +135,51 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("value", NameIdentifier.WIN_DOMAIN_QUALIFIED)));
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("value2", NameIdentifier.X509_SUBJECT)));
 
-        setSubContext(subject, null, null);
+        final var scc = setSubContext(subject, null, null);
 
-        assert prc!=null;
-        action.execute(prc);
+        final String event = action.apply(scc);
 
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc!=null && scc.getException()!=null;
+        Assert.assertNull(event);
+        Assert.assertNull(scc.getPrincipalName());
     }
 
     @Test public void testWrongFormat() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("value", NameIdentifier.WIN_DOMAIN_QUALIFIED)));
 
-        setSubContext(subject, RESPONDER, REQUESTER);
+        final var scc = setSubContext(subject, RESPONDER, REQUESTER);
 
-        assert prc!=null;
-        action.execute(prc);
+        final String event = action.apply(scc);
 
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc!=null && scc.getException()!=null;
+        Assert.assertNull(event);
+        Assert.assertNull(scc.getPrincipalName());
     }
 
     @Test public void testWrongRequester() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("value", NameIdentifier.EMAIL)));
-        setSubContext(subject, RESPONDER, RESPONDER);
+        final var scc = setSubContext(subject, RESPONDER, RESPONDER);
 
-        assert prc!=null;
-        action.execute(prc);
-
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT);
+        final String event = action.apply(scc);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
     }
 
     @Test public void testWrongResponderNameId() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("value", NameIdentifier.EMAIL)));
-        setSubContext(subject, REQUESTER, REQUESTER);
+        final var scc = setSubContext(subject, REQUESTER, REQUESTER);
 
-        assert prc!=null;
-        action.execute(prc);
-
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT);
+        final String event = action.apply(scc);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
     }
     
     @Test public void testWrongResponder() {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("value", NameIdentifier.EMAIL, REQUESTER)));
-        setSubContext(subject, REQUESTER, REQUESTER);
+        final var scc = setSubContext(subject, REQUESTER, REQUESTER);
 
-        assert prc!=null;
-        action.execute(prc);
-
-        assert prc!=null;
-        ActionTestingSupport.assertEvent(prc, AuthnEventIds.INVALID_SUBJECT);
+        final String event = action.apply(scc);
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
     }
 
 
@@ -209,16 +187,11 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
         final Subject subject = new Subject();
         subject.getPrincipals().add(new UsernamePrincipal("foo@osu.edu"));
         subject.getPrincipals().add(new NameIdentifierPrincipal(nameId("works", NameIdentifier.EMAIL)));
-        setSubContext(subject, RESPONDER, REQUESTER);
+        final var scc = setSubContext(subject, RESPONDER, REQUESTER);
 
-        assert prc!=null;
-        action.execute(prc);
-
-        assert prc!=null;
-        ActionTestingSupport.assertProceedEvent(prc);
-        SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc!=null;
-        Assert.assertEquals(sc.getPrincipalName(), VALUE_PREFIX+"works");
+        final String event = action.apply(scc);
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), VALUE_PREFIX+"works");
     }
 
 }

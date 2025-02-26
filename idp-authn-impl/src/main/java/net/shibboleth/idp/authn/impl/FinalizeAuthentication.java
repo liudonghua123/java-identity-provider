@@ -185,14 +185,18 @@ public class FinalizeAuthentication extends AbstractAuthenticationAction {
     protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final AuthenticationContext authenticationContext) {
     
-        final String canonicalPrincipalName = this.canonicalPrincipalName;
-        if (canonicalPrincipalName != null) {
-            if (authenticationContext.getRequiredName() != null &&
-                    !canonicalPrincipalName.equals(authenticationContext.getRequiredName())) {
-                log.warn("{} Result of authentication ({}) does not match existing subject in context ({})",
-                        getLogPrefix(), canonicalPrincipalName, authenticationContext.getRequiredName());
-                ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.INVALID_SUBJECT);
-                return;
+        final String localCanonicalPrincipalName = canonicalPrincipalName;
+        if (localCanonicalPrincipalName != null) {
+            if (authenticationContext.getRequiredName() != null) {
+                if (localCanonicalPrincipalName.equals(authenticationContext.getRequiredName())) {
+                    log.debug("{} Result of authentication ({}) matched existing subject in context", getLogPrefix(),
+                            canonicalPrincipalName);
+                } else {
+                    log.warn("{} Result of authentication ({}) does not match existing subject in context ({})",
+                            getLogPrefix(), localCanonicalPrincipalName, authenticationContext.getRequiredName());
+                    ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.INVALID_SUBJECT);
+                    return;
+                }
             }
             
             final SubjectContext sc = profileRequestContext.ensureSubcontext(SubjectContext.class);

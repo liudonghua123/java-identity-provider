@@ -21,8 +21,6 @@ import org.slf4j.Logger;
 
 import com.google.common.base.Strings;
 
-import net.shibboleth.idp.saml.nameid.NameDecoderException;
-import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.AbstractIdentifiableInitializableComponent;
 import net.shibboleth.shared.component.ComponentInitializationException;
@@ -42,7 +40,7 @@ public abstract class BaseCryptoTransientDecoder extends AbstractIdentifiableIni
     @Nonnull private final Logger log = LoggerFactory.getLogger(BaseCryptoTransientDecoder.class);
     
     /** Object used to protect and encrypt the data. */
-    @NonnullAfterInit private DataSealer dataSealer;
+    @Nullable private DataSealer dataSealer;
 
     /** cache for the log prefix - to save multiple recalculations. */
     @Nullable private String logPrefix;
@@ -52,7 +50,7 @@ public abstract class BaseCryptoTransientDecoder extends AbstractIdentifiableIni
      * 
      * @return the Data Sealer we are using.
      */
-    @NonnullAfterInit public DataSealer getDataSealer() {
+    @Nullable public DataSealer getDataSealer() {
         return dataSealer;
     }
 
@@ -61,11 +59,21 @@ public abstract class BaseCryptoTransientDecoder extends AbstractIdentifiableIni
      * 
      * @param sealer the Data Sealer to use.
      */
-    public void setDataSealer(@Nonnull final DataSealer sealer) {
+    public void setDataSealer(@Nullable final DataSealer sealer) {
         checkSetterPreconditions();
         dataSealer = Constraint.isNotNull(sealer, "DataSealer cannot be null");
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected void doInitialize() throws ComponentInitializationException {
+        super.doInitialize();
+
+        if (null == dataSealer) {
+            log.debug("{} No DataSealer available, decoder will be non-functional", getLogPrefix());
+        }
+    }
+    
     /**
      * Convert the transient Id into the principal.
      * 
@@ -73,20 +81,26 @@ public abstract class BaseCryptoTransientDecoder extends AbstractIdentifiableIni
      * @param requesterId the requester ID
      * 
      * @return the decoded entity.
-     * @throws NameDecoderException if a decode error occurs.
      */
     @Nullable @NotEmpty protected String decode(@Nonnull final String transientId,
-            @Nonnull @NotEmpty final String requesterId) throws NameDecoderException {
+            @Nonnull @NotEmpty final String requesterId) {
         checkComponentActive();
 
+        if (dataSealer == null) {
+            log.error("{} DataSealer is not configured", getLogPrefix());
+            return null;
+        }
+        
         final String decodedId;
         try {
+            assert dataSealer != null;
             decodedId = dataSealer.unwrap(transientId);
         } catch (final DataExpiredException e) {
-            throw new NameDecoderException(getLogPrefix() + " Principal identifier has expired");
+            log.info("{} Principal identifier has expired", getLogPrefix());
+            return null;
         } catch (final DataSealerException e) {
-            throw new NameDecoderException(getLogPrefix() + " Caught exception unwrapping sealed transient identifier",
-                    e);
+            log.info("{} Caught exception unwrapping sealed transient identifier", getLogPrefix(), e);
+            return null;
         }
 
         if (Strings.isNullOrEmpty(decodedId)) {
@@ -107,16 +121,6 @@ public abstract class BaseCryptoTransientDecoder extends AbstractIdentifiableIni
         }
 
         return parts[1];
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected void doInitialize() throws ComponentInitializationException {
-        super.doInitialize();
-
-        if (null == dataSealer) {
-            throw new ComponentInitializationException(getLogPrefix() + " no data sealer set");
-        }
     }
 
     /**

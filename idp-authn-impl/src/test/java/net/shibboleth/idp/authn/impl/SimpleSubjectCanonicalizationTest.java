@@ -56,10 +56,8 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
         
         final String event = action.apply(c14n);
         
-        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null;
-        Assert.assertNotNull(scc.getException());
+        Assert.assertNull(event);
+        Assert.assertNull(c14n.getPrincipalName());
     }
 
     @Test public void testMultiPrincipals() {
@@ -70,10 +68,8 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
         
         final String event = action.apply(c14n);
         
-        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null;
-        Assert.assertNotNull(scc.getException());
+        Assert.assertNull(event);
+        Assert.assertNull(c14n.getPrincipalName());
     }
 
     @Test public void testSuccess() {
@@ -84,9 +80,7 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
         final String event = action.apply(c14n);
         
         Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
-        SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(c14n.getPrincipalName(), "foo");
     }
 
     @Test public void testTransform() {
@@ -97,9 +91,7 @@ public class SimpleSubjectCanonicalizationTest extends BaseAuthenticationContext
         final String event = action.apply(c14n);
         
         Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
-        SubjectCanonicalizationContext sc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert sc != null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(c14n.getPrincipalName(), "foo");
     }
     
 }

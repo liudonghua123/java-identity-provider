@@ -30,8 +30,8 @@ import net.shibboleth.shared.security.impl.BasicKeystoreKeyStrategy;
 import net.shibboleth.shared.spring.resource.ResourceHelper;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
+import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
-import org.opensaml.profile.testing.ActionTestingSupport;
 import org.opensaml.saml.saml1.core.NameIdentifier;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -108,6 +108,7 @@ public class CryptoTransientNameIdentifierDecoderTest extends OpenSAMLInitBaseTe
         desc.initialize();
         
         final NameIdentifierCanonicalization canon = new NameIdentifierCanonicalization();
+        canon.setId("test");
         assert decoder!=null;
         canon.setDecoder(decoder);
         canon.initialize();
@@ -123,10 +124,7 @@ public class CryptoTransientNameIdentifierDecoderTest extends OpenSAMLInitBaseTe
         scc.setRequesterId(TestSources.SP_ENTITY_ID);
         scc.setResponderId(TestSources.IDP_ENTITY_ID);
 
-        canon.execute(prc);
-
-        ActionTestingSupport.assertProceedEvent(prc);
-
+        Assert.assertEquals(canon.apply(scc), EventIds.PROCEED_EVENT_ID);
         Assert.assertEquals(scc.getPrincipalName(), TestSources.PRINCIPAL_ID);
 
     }

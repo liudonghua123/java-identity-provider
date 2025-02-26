@@ -18,7 +18,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
-import net.shibboleth.idp.saml.nameid.NameDecoderException;
 import net.shibboleth.idp.saml.nameid.NameIdentifierDecoder;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 
@@ -34,7 +33,7 @@ public class CryptoTransientNameIdentifierDecoder extends BaseCryptoTransientDec
     /** {@inheritDoc} */
     @Override
     @Nullable @NotEmpty public String decode(@Nonnull final SubjectCanonicalizationContext c14nContext,
-            @Nonnull final NameIdentifier nameIdentifier) throws NameDecoderException {
+            @Nonnull final NameIdentifier nameIdentifier){
 
         final String val = nameIdentifier.getValue();
         final String id = c14nContext.getRequesterId();

@@ -31,7 +31,8 @@ import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
  * it for code modularity or reuse reasons.</p>
  * 
  * <p>The output of this function is a SWF event string ({@link EventIds#PROCEED_EVENT_ID}
- * on success).</p>
+ * on success), an event string on failure, or null to indicate this implementaton
+ * is inapplicable to the input and so did not run.</p>
  * 
  * @since 5.2.0
  */

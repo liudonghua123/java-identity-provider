@@ -17,7 +17,6 @@ package net.shibboleth.idp.authn.impl;
 import java.security.cert.X509Certificate;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -29,13 +28,11 @@ import org.cryptacular.x509.dn.NameReader;
 import org.cryptacular.x509.dn.RDN;
 import org.cryptacular.x509.dn.RDNSequence;
 import org.opensaml.profile.action.EventIds;
-import org.opensaml.profile.context.ProfileRequestContext;
 import org.opensaml.security.x509.X509Support;
 import org.slf4j.Logger;
 
 import net.shibboleth.idp.authn.AbstractSubjectCanonicalizer;
 import net.shibboleth.idp.authn.AuthnEventIds;
-import net.shibboleth.idp.authn.SubjectCanonicalizationException;
 import net.shibboleth.idp.authn.SubjectCanonicalizer;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
@@ -56,7 +53,7 @@ import net.shibboleth.shared.primitive.StringSupport;
  * over the subject, if a match is found.</p>
  */
 public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
-
+   
     /** Common Name (CN) OID. */
     @Nonnull @NotEmpty private static final String CN_OID = "2.5.4.3";
 
@@ -101,8 +98,7 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
     
     /** {@inheritDoc} */
     @Override
-    @Nonnull protected String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext) {
-
+    @Nullable protected String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext) {
 
         final X500Principal x500Principal;
         final X509Certificate certificate = getCertificate(c14nContext);
@@ -113,9 +109,8 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
         }
         
         if (x500Principal == null) {
-            c14nContext.setException(new SubjectCanonicalizationException(
-                    "Neither a single X509Certificate nor X500Principal were found"));
-            return AuthnEventIds.INVALID_SUBJECT;
+            log.debug("{} Neither a single X509Certificate nor X500Principal were found", getLogPrefix());
+            return null;
         }
         
         
@@ -186,7 +181,7 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
      * 
      * @return the only matching principal or null
      */
-    @Nullable private static X500Principal getX500Principal(@Nonnull final SubjectCanonicalizationContext c14nContext) {
+    @Nullable private X500Principal getX500Principal(@Nonnull final SubjectCanonicalizationContext c14nContext) {
         
         final Subject subject = c14nContext.getSubject();
         if (subject != null) {
@@ -206,7 +201,7 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
      * 
      * @return the only certificate or null
      */
-    @Nullable private static X509Certificate getCertificate(
+    @Nullable private X509Certificate getCertificate(
             @Nonnull final SubjectCanonicalizationContext c14nContext) {
         
         final Subject subject = c14nContext.getSubject();
@@ -218,29 +213,6 @@ public class X500SubjectCanonicalization extends AbstractSubjectCanonicalizer {
         }
         
         return null;
-    }
-
-    /** A predicate that determines if this action can run or not. */
-    public static class ActivationCondition implements Predicate<ProfileRequestContext> {
-
-        /** {@inheritDoc} */
-        public boolean test(@Nullable final ProfileRequestContext input) {
-            
-            if (input != null) {
-                final SubjectCanonicalizationContext c14nContext =
-                        input.getSubcontext(SubjectCanonicalizationContext.class);
-                if (c14nContext != null) {
-                    if (getCertificate(c14nContext) != null || getX500Principal(c14nContext) != null) {
-                        return true;
-                    }
-                    
-                    c14nContext.setException(new SubjectCanonicalizationException(
-                            "Neither a single X509Certificate nor X500Principal were found"));
-                }
-            }
-            
-            return false;
-        }        
     }
 
 }

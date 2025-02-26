@@ -47,7 +47,6 @@ public class X500SubjectCanonicalizationTest extends BaseAuthenticationContextTe
     
     @Test public void testNoContext() {
         final String event = action.apply(null);
-        
         Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
     }
 
@@ -57,10 +56,8 @@ public class X500SubjectCanonicalizationTest extends BaseAuthenticationContextTe
         
         final String event = action.apply(ctx);
         
-        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null;
-        Assert.assertNotNull(scc.getException());
+        Assert.assertNull(event);
+        Assert.assertNull(ctx.getPrincipalName());
     }
 
     @Test public void testMultiPrincipals() {
@@ -70,11 +67,9 @@ public class X500SubjectCanonicalizationTest extends BaseAuthenticationContextTe
         final var ctx = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
         final String event = action.apply(ctx);
-        
-        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
-        final SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null;
-        Assert.assertNotNull(scc.getException());
+
+        Assert.assertNull(event);
+        Assert.assertNull(ctx.getPrincipalName());
     }
 
     @Test public void testNone() {

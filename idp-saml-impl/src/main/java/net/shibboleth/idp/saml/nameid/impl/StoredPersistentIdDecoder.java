@@ -29,14 +29,13 @@ import net.shibboleth.idp.attribute.impl.JDBCPairwiseIdStore;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.saml.nameid.NameDecoderException;
 import net.shibboleth.idp.saml.nameid.NameIDDecoder;
-import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.AbstractIdentifiableInitializableComponent;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.primitive.LoggerFactory;
 
 /**
- * An abstract decoder which contains the logic to decode SAML persistent IDs that are managed with a
+ * A decoder which contains the logic to decode SAML persistent IDs that are managed with a
  * {@link DurablePairwiseIdStore}.
  */
 public class StoredPersistentIdDecoder extends AbstractIdentifiableInitializableComponent implements NameIDDecoder {
@@ -45,7 +44,7 @@ public class StoredPersistentIdDecoder extends AbstractIdentifiableInitializable
     @Nonnull private final Logger log = LoggerFactory.getLogger(StoredPersistentIdDecoder.class);
 
     /** Updated version of persistent identifier data store layer. */
-    @NonnullAfterInit private DurablePairwiseIdStore pidStore;
+    @Nullable private DurablePairwiseIdStore pidStore;
 
     /** A DataSource to auto-provision a {@link JDBCPairwiseIdStore} instance. */
     @Nullable private DataSource dataSource;
@@ -88,7 +87,7 @@ public class StoredPersistentIdDecoder extends AbstractIdentifiableInitializable
             }
             
             if (null == pidStore) {
-                throw new ComponentInitializationException("PairwiseIdStore cannot be null");
+                log.debug("PairwiseIdStore is null, decoder will be non-functional");
             }
         }
     }
@@ -98,6 +97,10 @@ public class StoredPersistentIdDecoder extends AbstractIdentifiableInitializable
             @Nonnull final NameID nameID) throws NameDecoderException {
         checkComponentActive();
 
+        if (pidStore == null) {
+            throw new NameDecoderException("A PairwiseIdStore is not configured");
+        }
+        
         if (nameID.getValue() == null) {
             throw new NameDecoderException("Persistent NameID was empty");
         }
@@ -123,6 +126,8 @@ public class StoredPersistentIdDecoder extends AbstractIdentifiableInitializable
             pid.setIssuerEntityID(issuerID);
             pid.setRecipientEntityID(recipientID);
             pid.setPairwiseId(nameID.getValue());
+            // Enforced above.
+            assert pidStore != null;
             pid = pidStore.getByIssuedValue(pid);
             if (pid == null || pid.getPrincipalName() == null) {
                 log.info("No entry found for persistent ID {}", nameID.getValue());

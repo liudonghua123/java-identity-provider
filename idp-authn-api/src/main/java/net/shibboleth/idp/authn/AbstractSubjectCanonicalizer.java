@@ -141,8 +141,8 @@ public abstract class AbstractSubjectCanonicalizer extends AbstractIdentifiableI
         }
         
         if (c14nContext.getSubject() == null) {
-            c14nContext.setException(new SubjectCanonicalizationException("No Subject found in context"));
-            return AuthnEventIds.INVALID_SUBJECT;
+            log.error("{} No Subject found in context", getLogPrefix());
+            return AuthnEventIds.INVALID_SUBJECT_C14N_CTX;
         }
         
         return doApply(c14nContext);
@@ -155,7 +155,7 @@ public abstract class AbstractSubjectCanonicalizer extends AbstractIdentifiableI
      * 
      * @return event indicating result of function
      */
-    @Nonnull protected abstract String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext);
+    protected abstract @Nullable String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext);
     
     
     /**

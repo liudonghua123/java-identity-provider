@@ -16,6 +16,8 @@ package net.shibboleth.idp.authn;
 
 import javax.annotation.Nonnull;
 
+import net.shibboleth.idp.authn.context.AuthenticationContext;
+import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 
 /**
@@ -26,7 +28,7 @@ import net.shibboleth.shared.annotation.constraint.NotEmpty;
 public final class AuthnEventIds {
 
     /**
-     * ID of event returned if the {@link net.shibboleth.idp.authn.context.AuthenticationContext} is missing or invalid.
+     * ID of event returned if the {@link AuthenticationContext} is missing or invalid.
      */
     @Nonnull @NotEmpty public static final String INVALID_AUTHN_CTX = "InvalidAuthenticationContext";
     
@@ -64,8 +66,7 @@ public final class AuthnEventIds {
     @Nonnull @NotEmpty public static final String RESTART_AUTHN = "RestartAuthentication";
 
     /**
-     * ID of event returned if the {@link net.shibboleth.idp.authn.context.SubjectCanonicalizationContext}
-     * is missing or invalid.
+     * ID of event returned if the {@link SubjectCanonicalizationContext} is missing or invalid.
      */
     @Nonnull @NotEmpty public static final String INVALID_SUBJECT_C14N_CTX = "InvalidSubjectCanonicalizationContext";
 
@@ -74,6 +75,9 @@ public final class AuthnEventIds {
 
     /** ID of event returned if an error occurs canonicalizing a Subject. */
     @Nonnull @NotEmpty public static final String SUBJECT_C14N_ERROR = "SubjectCanonicalizationError";
+
+    /** ID of event returned to signal the completion of subject c14n. */
+    @Nonnull @NotEmpty public static final String SUBJECT_C14N_COMPLETED = "SubjectCanonicalizationCompleted";
 
     /** ID of event returned if an authenticated subject doesn't match the identity in an existing session. */
     @Nonnull @NotEmpty public static final String IDENTITY_SWITCH = "IdentitySwitch";

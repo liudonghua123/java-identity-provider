@@ -15,21 +15,19 @@
 package net.shibboleth.idp.authn.impl;
 
 import java.util.Set;
-import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.security.auth.Subject;
 
 import org.opensaml.profile.action.EventIds;
-import org.opensaml.profile.context.ProfileRequestContext;
+import org.slf4j.Logger;
 
 import net.shibboleth.idp.authn.AbstractSubjectCanonicalizer;
-import net.shibboleth.idp.authn.AuthnEventIds;
-import net.shibboleth.idp.authn.SubjectCanonicalizationException;
 import net.shibboleth.idp.authn.SubjectCanonicalizer;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.authn.principal.UsernamePrincipal;
+import net.shibboleth.shared.primitive.LoggerFactory;
 
 /**
  * A {@link SubjectCanonicalizer} that transforms the input {@link javax.security.auth.Subject}
@@ -37,12 +35,15 @@ import net.shibboleth.idp.authn.principal.UsernamePrincipal;
  */
 public class SimpleSubjectCanonicalization extends AbstractSubjectCanonicalizer {
     
+    /** Class logger. */
+    @Nonnull private final Logger log = LoggerFactory.getLogger(SimpleSubjectCanonicalization.class);
+    
     /** {@inheritDoc} */
-    @Nonnull public String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext) {
+    @Nullable public String doApply(@Nonnull final SubjectCanonicalizationContext c14nContext) {
 
         final UsernamePrincipal usernamePrincipal = getUsernamePrincipal(c14nContext);
         if (usernamePrincipal == null) {
-            return AuthnEventIds.INVALID_SUBJECT;
+            return null;
         }
         
         c14nContext.setPrincipalName(applyTransforms(usernamePrincipal.getName()));
@@ -57,41 +58,22 @@ public class SimpleSubjectCanonicalization extends AbstractSubjectCanonicalizer 
      * 
      * @return the only matching principal or null
      */
-    @Nullable private static UsernamePrincipal getUsernamePrincipal(
+    @Nullable private UsernamePrincipal getUsernamePrincipal(
             @Nonnull final SubjectCanonicalizationContext c14nContext) {
         
         final Subject subject = c14nContext.getSubject();
         if (subject != null) {
             final Set<UsernamePrincipal> prins = subject.getPrincipals(UsernamePrincipal.class);
             if (prins == null || prins.isEmpty()) {
-                c14nContext.setException(new SubjectCanonicalizationException("No UsernamePrincipals were found"));
+                log.debug("{} No UsernamePrincipals were found", getLogPrefix());
             } else if (prins.size() > 1) {
-                c14nContext.setException(
-                        new SubjectCanonicalizationException("Multiple UsernamePrincipals were found"));
+                log.debug("{} Multiple UsernamePrincipals were found", getLogPrefix());
             } else {
                 return prins.iterator().next();
             }
         }
         
         return null;
-    }
-     
-    /** A predicate that determines if this action can run or not. */
-    public static class ActivationCondition implements Predicate<ProfileRequestContext> {
-
-        /** {@inheritDoc} */
-        public boolean test(@Nullable final ProfileRequestContext input) {
-            
-            if (input != null) {
-                final SubjectCanonicalizationContext c14nContext =
-                        input.getSubcontext(SubjectCanonicalizationContext.class);
-                if (c14nContext != null) {
-                    return getUsernamePrincipal(c14nContext) != null;
-                }
-            }
-            
-            return false;
-        }
     }
 
 }

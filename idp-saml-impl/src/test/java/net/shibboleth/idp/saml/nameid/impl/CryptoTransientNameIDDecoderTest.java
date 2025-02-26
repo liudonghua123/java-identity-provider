@@ -36,8 +36,8 @@ import net.shibboleth.shared.security.impl.BasicKeystoreKeyStrategy;
 import net.shibboleth.shared.spring.resource.ResourceHelper;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
+import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
-import org.opensaml.profile.testing.ActionTestingSupport;
 import org.opensaml.saml.saml2.core.NameID;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -116,19 +116,19 @@ public class CryptoTransientNameIDDecoderTest extends OpenSAMLInitBaseTestCase {
         Assert.assertEquals(decoder.decode(ct, RECIPIENT), PRINCIPAL);
     }
 
-    @Test(expectedExceptions = NameDecoderException.class)
+    @Test
     public void timeout()
             throws SubjectCanonicalizationException, DataSealerException, NameDecoderException {
         final String ct = code(PRINCIPAL, RECIPIENT, Duration.ofMillis(-5));
 
-        decoder.decode(ct, RECIPIENT);
+        Assert.assertNull(decoder.decode(ct, RECIPIENT));
     }
 
-    @Test(expectedExceptions = NameDecoderException.class)
+    @Test
     public void baddata() throws DataSealerException, NameDecoderException {
         final String ct = code(PRINCIPAL, ISSUER, RECIPIENT);
 
-        decoder.decode(ct.toUpperCase(), RECIPIENT);
+        Assert.assertNull(decoder.decode(ct.toUpperCase(), RECIPIENT));
     }
 
     @Test public void baddata2() throws DataSealerException, NameDecoderException {
@@ -172,6 +172,7 @@ public class CryptoTransientNameIDDecoderTest extends OpenSAMLInitBaseTestCase {
         desc.initialize();
         
         final NameIDCanonicalization canon = new NameIDCanonicalization();
+        canon.setId("test");
         canon.setDecoder(decoder);
         canon.initialize();
 
@@ -186,12 +187,8 @@ public class CryptoTransientNameIDDecoderTest extends OpenSAMLInitBaseTestCase {
         scc.setRequesterId(TestSources.SP_ENTITY_ID);
         scc.setResponderId(TestSources.IDP_ENTITY_ID);
 
-        canon.execute(prc);
-
-        ActionTestingSupport.assertProceedEvent(prc);
-
+        Assert.assertEquals(EventIds.PROCEED_EVENT_ID, canon.apply(scc));
         Assert.assertEquals(scc.getPrincipalName(), TestSources.PRINCIPAL_ID);
-
     }
 
 }

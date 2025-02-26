@@ -27,8 +27,8 @@ import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
+import org.opensaml.profile.action.EventIds;
 import org.opensaml.profile.context.ProfileRequestContext;
-import org.opensaml.profile.testing.ActionTestingSupport;
 import org.opensaml.saml.saml2.core.NameID;
 import org.opensaml.storage.impl.MemoryStorageService;
 import org.testng.Assert;
@@ -151,6 +151,7 @@ public class TransientDecoderTest extends OpenSAMLInitBaseTestCase {
         decoder.setId("decoder");
         decoder.setIdStore(store);
         decoder.initialize();
+        canon.setId("c14n/test");
         canon.setDecoder(decoder);
         canon.initialize();
         
@@ -164,10 +165,7 @@ public class TransientDecoderTest extends OpenSAMLInitBaseTestCase {
         scc.setRequesterId(TestSources.SP_ENTITY_ID);
         scc.setResponderId(TestSources.IDP_ENTITY_ID);
         
-        canon.execute(prc);
-        
-        ActionTestingSupport.assertProceedEvent(prc);
-        
+        Assert.assertEquals(canon.apply(scc), EventIds.PROCEED_EVENT_ID);
         Assert.assertEquals(scc.getPrincipalName(), TestSources.PRINCIPAL_ID);
     }
 

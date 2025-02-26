@@ -20,16 +20,16 @@ import javax.annotation.Nullable;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import net.shibboleth.idp.authn.PostLoginSubjectCanonicalizationFlowDescriptor;
+import net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor;
 import net.shibboleth.shared.spring.config.IdentifiedComponentManager;
 
 /**
- * Manager of {@link PostLoginSubjectCanonicalizationFlowDescriptor} objects.
+ * Manager of {@link SubjectCanonicalizationFlowDescriptor} objects.
  * 
  * @since 5.2.0
  */
-public class PostLoginSubjectCanonicalizationFlowDescriptorManager
-        extends IdentifiedComponentManager<PostLoginSubjectCanonicalizationFlowDescriptor> {
+public class SubjectCanonicalizationFlowDescriptorManager
+        extends IdentifiedComponentManager<SubjectCanonicalizationFlowDescriptor> {
 
     /**
      * Constructor.
@@ -37,8 +37,8 @@ public class PostLoginSubjectCanonicalizationFlowDescriptorManager
      * @param freeObjects  free-standing objects
      */
     @Autowired
-    public PostLoginSubjectCanonicalizationFlowDescriptorManager(
-            @Nullable final List<PostLoginSubjectCanonicalizationFlowDescriptor> freeObjects) {
+    public SubjectCanonicalizationFlowDescriptorManager(
+            @Nullable final List<SubjectCanonicalizationFlowDescriptor> freeObjects) {
         super(freeObjects);
     }
 

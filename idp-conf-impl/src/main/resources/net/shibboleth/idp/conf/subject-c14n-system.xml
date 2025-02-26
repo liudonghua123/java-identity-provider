@@ -15,7 +15,7 @@
     <!-- Management bean to collect and expose Post-Login Subject C14N flow descriptors. -->
     
     <bean id="shibboleth.PostLoginC14NFlowDescriptorManager"
-        class="net.shibboleth.idp.authn.impl.PostLoginSubjectCanonicalizationFlowDescriptorManager"
+        class="net.shibboleth.idp.authn.impl.SubjectCanonicalizationFlowDescriptorManager"
         p:components="#{getObject('shibboleth.PostLoginSubjectCanonicalizationFlows')}" />
 
     <!-- Dummy beans expected to be redefined by imported resource. -->
@@ -35,7 +35,7 @@
     <import resource="conditional:%{idp.home}/conf/c14n/x500-subject-c14n-config.xml" />
 
     <bean id="shibboleth.PostLoginSubjectCanonicalizationFlow" abstract="true"
-        class="net.shibboleth.idp.authn.PostLoginSubjectCanonicalizationFlowDescriptor" />
+        class="net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor" />
 
     <bean id="c14n/simple" parent="shibboleth.PostLoginSubjectCanonicalizationFlow">
         <property name="implementation">

@@ -221,9 +221,7 @@ public class AttributeSourcedSubjectCanonicalization extends AbstractSubjectCano
     protected void doInitialize() throws ComponentInitializationException {
         super.doInitialize();
         
-        if (attributeSourceIds.isEmpty()) {
-            throw new ComponentInitializationException("Attribute source ID list cannot be empty");
-        } else if (resolverService == null) {
+        if (resolverService == null) {
             throw new ComponentInitializationException("AttributeResolver service cannot be null");
         }
     }

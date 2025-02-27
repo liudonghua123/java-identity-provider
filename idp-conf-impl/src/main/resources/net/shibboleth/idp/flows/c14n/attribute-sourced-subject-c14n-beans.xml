@@ -34,7 +34,7 @@
     </bean>
     
     <bean id="AttributeSourcedSubjectCanonicalization"
-        class="net.shibboleth.idp.authn.impl.AttributeSourcedSubjectCanonicalization" scope="prototype"
+        class="net.shibboleth.idp.authn.impl.AttributeSourcedSubjectCanonicalizationAction" scope="prototype"
         p:attributeSourceIds-ref="shibboleth.c14n.attribute.AttributeSourceIds"
         p:resolveFromSubject="%{idp.c14n.attribute.resolveFromSubject:false}"
         p:lowercase="#{getObject('shibboleth.c14n.attribute.Lowercase') ?: %{idp.c14n.attribute.lowercase:false}}"

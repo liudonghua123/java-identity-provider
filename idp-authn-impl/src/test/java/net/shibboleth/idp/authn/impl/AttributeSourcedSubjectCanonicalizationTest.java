@@ -14,9 +14,14 @@
 
 package net.shibboleth.idp.authn.impl;
 
+import java.util.ArrayList;
+import java.util.Collection;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.security.auth.Subject;
 
-import org.springframework.webflow.execution.Event;
+import org.opensaml.profile.action.EventIds;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -25,53 +30,74 @@ import net.shibboleth.idp.attribute.IdPAttribute;
 import net.shibboleth.idp.attribute.ScopedStringAttributeValue;
 import net.shibboleth.idp.attribute.StringAttributeValue;
 import net.shibboleth.idp.attribute.context.AttributeContext;
+import net.shibboleth.idp.attribute.resolver.AttributeResolver;
+import net.shibboleth.idp.attribute.resolver.ResolutionException;
+import net.shibboleth.idp.attribute.resolver.context.AttributeResolutionContext;
 import net.shibboleth.idp.authn.AuthnEventIds;
+import net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.authn.impl.testing.BaseAuthenticationContextTest;
 import net.shibboleth.idp.authn.principal.IdPAttributePrincipal;
-import net.shibboleth.idp.profile.testing.ActionTestingSupport;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.testing.MockReloadableService;
 
 /** {@link AttributeSourcedSubjectCanonicalization} unit test. */
 @SuppressWarnings("javadoc")
 public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticationContextTest {
     
+    private SubjectCanonicalizationFlowDescriptor flow;
     private AttributeSourcedSubjectCanonicalization action; 
+    private Collection<IdPAttribute> mockData;
+
     
     @BeforeMethod
     public void setUp() throws ComponentInitializationException {
         super.setUp();
         
+        flow = new SubjectCanonicalizationFlowDescriptor();
+        flow.setId("c14n/test");
+        flow.initialize();
+        
+        mockData = new ArrayList<>();
+        
         action = new AttributeSourcedSubjectCanonicalization();
+        action.setId("test");
         action.setAttributeSourceIds(CollectionSupport.listOf("attr1", "attr2"));
+        final MockReloadableService<AttributeResolver> mockResolver =
+                new MockReloadableService<AttributeResolver>(new MockAttributeResolver());
+        action.setAttributeResolver(mockResolver);
+        
+        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setAttemptedFlow(flow);
     }
     
     @Test(expectedExceptions=ComponentInitializationException.class)
     public void testNoSources() throws ComponentInitializationException {
         action = new AttributeSourcedSubjectCanonicalization();
+        action.setId("test");
         action.initialize();
     }
     
     @Test public void testNoContext() throws ComponentInitializationException {
         action.initialize();
         
-        final Event event = action.execute(src);
+        prc.removeSubcontext(SubjectCanonicalizationContext.class);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
+        final String event = action.apply(null);
+        
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT_C14N_CTX);
     }
 
     @Test public void testNoAttributes() throws ComponentInitializationException {
         action.initialize();
 
-        Subject subject = new Subject();
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final Subject subject = new Subject();
+        final var scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(scc);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
-        SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null && scc.getException()!=null;
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertNull(scc.getPrincipalName());
     }
 
     @Test public void testNoSubjectSourcedAttributes() throws ComponentInitializationException {
@@ -79,13 +105,12 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         action.initialize();
         
         Subject subject = new Subject();
-        prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
+        final var scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class).setSubject(subject);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(scc);
         
-        ActionTestingSupport.assertEvent(event, AuthnEventIds.INVALID_SUBJECT);
-        SubjectCanonicalizationContext scc = prc.getSubcontext(SubjectCanonicalizationContext.class);
-        assert scc != null && scc.getException()!=null;
+        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertNull(scc.getPrincipalName());
     }
 
     @Test public void testSuccess() throws ComponentInitializationException {
@@ -94,15 +119,15 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         final IdPAttribute inputAttribute = new IdPAttribute("attr2");
         inputAttribute.setValues(CollectionSupport.singletonList(new StringAttributeValue("foo")));
         
-        final SubjectCanonicalizationContext sc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
-        sc.setSubject(new Subject());
+        final SubjectCanonicalizationContext scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
+        scc.setSubject(new Subject());
         
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(inputAttribute));
+        mockData.add(inputAttribute);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(scc);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), "foo");
     }
 
     @Test public void testSubjectSourcedSuccess() throws ComponentInitializationException {
@@ -111,15 +136,15 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         
         final IdPAttribute inputAttribute = new IdPAttribute("attr2");
         inputAttribute.setValues(CollectionSupport.singletonList(new StringAttributeValue("foo")));
-        final SubjectCanonicalizationContext sc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
         final Subject subject = new Subject();
-        sc.setSubject(subject);
         subject.getPrincipals().add(new IdPAttributePrincipal(inputAttribute));
+        final SubjectCanonicalizationContext scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
+        scc.setSubject(subject);
 
-        final Event event = action.execute(src);
+        final String event = action.apply(scc);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), "foo");
     }
 
     @Test public void testSubjectSourcedScopedSuccess() throws ComponentInitializationException {
@@ -128,15 +153,15 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         
         final IdPAttribute inputAttribute = new IdPAttribute("attr2");
         inputAttribute.setValues(CollectionSupport.singletonList(new ScopedStringAttributeValue("foo", "scope")));
-        final SubjectCanonicalizationContext sc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
         final Subject subject = new Subject();
-        sc.setSubject(subject);
         subject.getPrincipals().add(new IdPAttributePrincipal(inputAttribute));
+        final SubjectCanonicalizationContext scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
+        scc.setSubject(subject);
 
-        final Event event = action.execute(src);
+        final String event = action.apply(scc);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        Assert.assertEquals(sc.getPrincipalName(), "foo@scope");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), "foo@scope");
     }
     
     @Test public void testDualSubjectSourcedSuccess() throws ComponentInitializationException {
@@ -149,26 +174,26 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         final IdPAttribute attr2bar = new IdPAttribute("attr2");
         attr2bar.setValues(CollectionSupport.singletonList(new StringAttributeValue("bar")));
 
-        final SubjectCanonicalizationContext sc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
         final Subject subject = new Subject();
-        sc.setSubject(subject);
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2));
+        final SubjectCanonicalizationContext scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
+        scc.setSubject(subject);
         
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr2bar));
+        mockData.add(attr2bar);
         
-        Event event = action.execute(src);
+        String event = action.apply(scc);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), "foo");
 
         subject.getPrincipals().clear();
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2bar));
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr2));
+        scc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr2));
 
-        event = action.execute(src);
+        event = action.apply(scc);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        Assert.assertEquals(sc.getPrincipalName(), "bar");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), "bar");
     }
 
     @Test public void testDualSubjectSourcedSuccess2() throws ComponentInitializationException {
@@ -181,17 +206,34 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         final IdPAttribute attr1 = new IdPAttribute("attr1");
         attr1.setValues(CollectionSupport.singletonList(new StringAttributeValue("foo")));
 
-        final SubjectCanonicalizationContext sc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
         final Subject subject = new Subject();
-        sc.setSubject(subject);
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2));
+        final SubjectCanonicalizationContext scc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
+        scc.setSubject(subject);
         
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr1));
+        mockData.add(attr1);
         
-        final Event event = action.execute(src);
+        final String event = action.apply(scc);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
+        Assert.assertEquals(event, EventIds.PROCEED_EVENT_ID);
+        Assert.assertEquals(scc.getPrincipalName(), "foo");
+    }
+    
+    public class MockAttributeResolver implements AttributeResolver {
+                
+        /** {@inheritDoc} */
+        @Nullable public String getId() {
+            return "mockResolver";
+        }
+
+        /** {@inheritDoc} */
+        public void resolveAttributes(@Nonnull final AttributeResolutionContext resolutionContext)
+                throws ResolutionException {
+            
+            Assert.assertEquals(resolutionContext.getResolutionLabel(), "c14n/test");
+            
+            resolutionContext.setResolvedIdPAttributes(mockData);
+        }
     }
     
 }

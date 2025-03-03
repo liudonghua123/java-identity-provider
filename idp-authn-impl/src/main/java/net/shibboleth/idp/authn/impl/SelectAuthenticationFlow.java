@@ -310,7 +310,7 @@ public class SelectAuthenticationFlow extends AbstractAuthenticationAction {
         final AuthenticationFlowDescriptor flow =
                 getUnattemptedInactiveFlow(profileRequestContext, authenticationContext);
         if (flow == null) {
-            log.info("{} No potential flows left to choose from, authentication failed", getLogPrefix());
+            log.warn("{} No potential flows left to choose from, authentication failed", getLogPrefix());
             ActionSupport.buildEvent(profileRequestContext,
                     authenticationContext.isPassive() ? AuthnEventIds.NO_PASSIVE :
                         (noProxying ? AuthnEventIds.PROXY_COUNT_EXCEEDED : AuthnEventIds.NO_POTENTIAL_FLOW));

@@ -82,7 +82,7 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
         
         final SubjectCanonicalizationFlowDescriptor flow = selectUnattemptedFlow(profileRequestContext, c14nContext);
         if (flow == null) {
-            log.error("{} No potential flows left to choose from, c14n will fail", getLogPrefix());
+            log.warn("{} No potential flows left to choose from, c14n will fail", getLogPrefix());
             ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.NO_POTENTIAL_FLOW);
             return;
         }

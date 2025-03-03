@@ -224,6 +224,10 @@ public class AttributeSourcedSubjectCanonicalization extends AbstractSubjectCano
         if (resolverService == null) {
             throw new ComponentInitializationException("AttributeResolver service cannot be null");
         }
+        
+        if (attributeSourceIds.isEmpty()) {
+            attributeSourceIds = CollectionSupport.copyToList(attributesToResolve);
+        }
     }
     
     /** {@inheritDoc} */

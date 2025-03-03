@@ -74,6 +74,23 @@
         </property>
     </bean>
 
+    <bean id="c14n/function" parent="shibboleth.PostLoginSubjectCanonicalizationFlow">
+        <property name="implementation">
+            <bean id="FunctionC14N" class="net.shibboleth.idp.authn.impl.FunctionSubjectCanonicalization"
+                p:function="#{getObject('%{idp.c14n.function.Function:DummyC14NFunction}'.trim())}"
+                p:lowercase="%{idp.c14n.function.lowercase:false}"
+                p:uppercase="%{idp.c14n.function.uppercase:false}"
+                p:trim="%{idp.c14n.function.trim:true}"
+                p:transforms="#{getObject('shibboleth.c14n.function.Transforms')}" />
+        </property>
+    </bean>
+    
+    <bean id="DummyC14NFunction" parent="shibboleth.Functions.Constant">
+        <constructor-arg>
+            <null/>
+        </constructor-arg>
+    </bean>
+
     <bean id="c14n/attribute-sourced" parent="shibboleth.PostLoginSubjectCanonicalizationFlow">
         <property name="implementation">
             <bean id="AttributeSourcedC14N" parent="shibboleth.AttributeSourcedC14N" />

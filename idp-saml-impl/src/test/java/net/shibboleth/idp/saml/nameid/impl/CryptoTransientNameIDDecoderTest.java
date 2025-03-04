@@ -27,7 +27,6 @@ import net.shibboleth.idp.profile.testing.RequestContextBuilder;
 import net.shibboleth.idp.saml.authn.principal.NameIDPrincipal;
 import net.shibboleth.idp.saml.impl.testing.TestSources;
 import net.shibboleth.idp.saml.nameid.NameDecoderException;
-import net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.security.DataSealer;
@@ -166,13 +165,10 @@ public class CryptoTransientNameIDDecoderTest extends OpenSAMLInitBaseTestCase {
         
         final NameID nameID = generator.generate(prc, generator.getFormat());
         assert nameID!=null;
-        final NameIDCanonicalizationFlowDescriptor desc = new NameIDCanonicalizationFlowDescriptor();
-        desc.setId("c14n/C14NDesc");
-        desc.setFormats(CollectionSupport.singleton(generator.getFormat()));
-        desc.initialize();
         
         final NameIDCanonicalization canon = new NameIDCanonicalization();
         canon.setId("test");
+        canon.setFormats(CollectionSupport.singleton(generator.getFormat()));
         canon.setDecoder(decoder);
         canon.initialize();
 
@@ -182,7 +178,7 @@ public class CryptoTransientNameIDDecoderTest extends OpenSAMLInitBaseTestCase {
 
         subject.getPrincipals().add(new NameIDPrincipal(nameID));
         scc.setSubject(subject);
-        scc.setAttemptedFlow(desc);
+        scc.setAttemptedFlow(canon);
 
         scc.setRequesterId(TestSources.SP_ENTITY_ID);
         scc.setResponderId(TestSources.IDP_ENTITY_ID);

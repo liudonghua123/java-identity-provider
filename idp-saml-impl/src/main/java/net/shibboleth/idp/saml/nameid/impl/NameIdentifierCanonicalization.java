@@ -25,14 +25,12 @@ import org.opensaml.saml.saml1.core.NameIdentifier;
 import org.opensaml.saml.saml1.profile.SAML1ObjectSupport;
 import org.slf4j.Logger;
 
-import net.shibboleth.idp.authn.AbstractSubjectCanonicalizer;
 import net.shibboleth.idp.authn.AuthnEventIds;
-import net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor;
 import net.shibboleth.idp.authn.SubjectCanonicalizer;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.saml.authn.principal.NameIdentifierPrincipal;
+import net.shibboleth.idp.saml.nameid.AbstractNameIDCanonicalizer;
 import net.shibboleth.idp.saml.nameid.NameDecoderException;
-import net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor;
 import net.shibboleth.idp.saml.nameid.NameIdentifierDecoder;
 import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.component.ComponentInitializationException;
@@ -44,7 +42,7 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * into a principal name by searching for one and only one {@link NameIdentifierPrincipal} custom principal,
  * using an injected {@link NameIdentifierDecoder} to carry out the process.
  */
-public class NameIdentifierCanonicalization extends AbstractSubjectCanonicalizer {
+public class NameIdentifierCanonicalization extends AbstractNameIDCanonicalizer {
     
     /** Class logger. */
     @Nonnull private final Logger log = LoggerFactory.getLogger(NameIdentifierCanonicalization.class);
@@ -149,26 +147,7 @@ public class NameIdentifierCanonicalization extends AbstractSubjectCanonicalizer
     private boolean formatMatches(@Nonnull final SubjectCanonicalizationContext c14nContext,
             @Nonnull final String format) {
 
-        final SubjectCanonicalizationFlowDescriptor flowDescriptor = c14nContext.getAttemptedFlow();
-
-        log.debug("{} Attempting to match format '{}'", getLogPrefix(), format);
-
-        if (null == flowDescriptor) {
-            log.error("{} Supplied context has no active FlowDescriptor", getLogPrefix());
-            return false;
-        }
-
-        if (!(flowDescriptor instanceof NameIDCanonicalizationFlowDescriptor)) {
-            log.error("{} Flow Descriptor named {} is not appropriate for NameID canonicalization.  Use class=\"{}\"",
-                    getLogPrefix(), flowDescriptor.getId(),
-                    NameIDCanonicalizationFlowDescriptor.class.getCanonicalName());
-            return false;
-        }
-
-        final NameIDCanonicalizationFlowDescriptor nameIDDescriptor =
-                (NameIDCanonicalizationFlowDescriptor) flowDescriptor;
-
-        for (final String testFormat : nameIDDescriptor.getFormats()) {
+        for (final String testFormat : getFormats()) {
             if (SAML1ObjectSupport.areNameIdentifierFormatsEquivalent(testFormat, format)) {
                 log.debug("{} Format matches {}", getLogPrefix(), testFormat);
                 return true;

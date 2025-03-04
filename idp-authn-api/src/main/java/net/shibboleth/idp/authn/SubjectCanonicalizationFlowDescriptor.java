@@ -50,9 +50,6 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
     
     /** Predicate that must be true for this flow to be usable for a given request. */
     @Nonnull private Predicate<ProfileRequestContext> activationCondition;
-
-    /** Optional "inline" c14n implementation to execute without running a subflow. */
-    @Nullable private SubjectCanonicalizer subjectCanonicalizer;
     
     /** Constructor. */
     public SubjectCanonicalizationFlowDescriptor() {
@@ -80,6 +77,10 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
      */
     public void setFlowId(@Nullable final String id) {
         checkSetterPreconditions();
+        
+        Constraint.isFalse(this instanceof SubjectCanonicalizer,
+                "Flow ID cannot be set on inline c14n implementation.");
+        
         flowId = StringSupport.trimOrNull(id);
         if (id != null) {
             Constraint.isFalse(flowId.startsWith("c14n/"), "Flow ID must begin with c14n/ prefix.");
@@ -96,40 +97,13 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
         checkSetterPreconditions();
         activationCondition = Constraint.isNotNull(condition, "Activation condition predicate cannot be null");
     }
-    
-    /**
-     * Get an "inline" implementation of subject c14n that does not require use of a Spring WebFlow.
-     * 
-     * @return implementation of {@link SubjectCanonicalizer} interface to use
-     * 
-     * @since 5.2.0
-     */
-    @Nullable public SubjectCanonicalizer getImplementation() {
-        return subjectCanonicalizer;
-    }
-    
-    /**
-     * Set an "inline" implementation of subject c14n that does not require use of a Spring WebFlow.
-     * 
-     * @param impl implementation of {@link SubjectCanonicalizer} interface to use
-     * 
-     * @since 5.2.0
-     */
-    public void setImplementation(@Nullable final SubjectCanonicalizer impl) {
-        checkSetterPreconditions();
-        subjectCanonicalizer = impl;
-    }
-    
+        
     /** {@inheritDoc} */
     @Override
     protected void doInitialize() throws ComponentInitializationException {
         super.doInitialize();
         
-        if (subjectCanonicalizer != null) {
-            if (flowId != null) {
-                throw new ComponentInitializationException("Implementation object and flow ID are mutually exclusive.");
-            }
-        } else if (flowId == null) {
+        if (flowId == null && !(this instanceof SubjectCanonicalizer)) {
             // Backfill flow ID with component ID.
             flowId = ensureId();
             if (!flowId.startsWith("c14n/")) {

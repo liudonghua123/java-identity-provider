@@ -22,7 +22,6 @@ import net.shibboleth.idp.profile.testing.RequestContextBuilder;
 import net.shibboleth.idp.saml.authn.principal.NameIDPrincipal;
 import net.shibboleth.idp.saml.impl.testing.TestSources;
 import net.shibboleth.idp.saml.nameid.NameDecoderException;
-import net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 
@@ -141,11 +140,8 @@ public class TransientDecoderTest extends OpenSAMLInitBaseTestCase {
         final NameID nameid = generator.generate(prc, generator.getFormat());
         assert nameid!=null;
 
-        final NameIDCanonicalizationFlowDescriptor descriptor = new NameIDCanonicalizationFlowDescriptor();
-        descriptor.setFormats(CollectionSupport.singleton(generator.getFormat()));
-        descriptor.setId("c14n/NameIdFlowDescriptor");
-        descriptor.initialize();
         final NameIDCanonicalization canon = new NameIDCanonicalization();
+        canon.setFormats(CollectionSupport.singleton(generator.getFormat()));
        
         final TransientNameIDDecoder decoder = new TransientNameIDDecoder();
         decoder.setId("decoder");
@@ -160,7 +156,7 @@ public class TransientDecoderTest extends OpenSAMLInitBaseTestCase {
         final Subject subject = new Subject();
         subject.getPrincipals().add(new NameIDPrincipal(nameid));
         scc.setSubject(subject);
-        scc.setAttemptedFlow(descriptor);
+        scc.setAttemptedFlow(canon);
         
         scc.setRequesterId(TestSources.SP_ENTITY_ID);
         scc.setResponderId(TestSources.IDP_ENTITY_ID);

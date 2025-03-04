@@ -87,10 +87,9 @@ public class SelectSubjectCanonicalizationFlow extends AbstractSubjectCanonicali
             return;
         }
         
-        final SubjectCanonicalizer inline = flow.getImplementation();
-        if (inline != null) {
+        if (flow instanceof SubjectCanonicalizer sc) {
             log.debug("{} Selecting c14n descriptor {} (Inline implementation)", getLogPrefix(), flow.ensureId());
-            final String event = inline.apply(c14nContext);
+            final String event = sc.apply(c14nContext);
             if (EventIds.PROCEED_EVENT_ID.equals(event)) {
                 // This event has to be remapped because of our poor choice of using an empty string to signal proceed.
                 log.debug("{} Inline c14n implementation {} completed successfully", getLogPrefix(), flow.ensureId());

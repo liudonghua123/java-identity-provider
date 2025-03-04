@@ -26,7 +26,6 @@ import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.authn.principal.UsernamePrincipal;
 import net.shibboleth.idp.saml.authn.principal.NameIDPrincipal;
 import net.shibboleth.idp.saml.nameid.NameDecoderException;
-import net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor;
 import net.shibboleth.idp.saml.nameid.NameIDDecoder;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
@@ -50,8 +49,6 @@ public class NameIDCanonicalizationTest extends OpenSAMLInitBaseTestCase {
 
     private SAMLObjectBuilder<NameID> builder;
     
-    private NameIDCanonicalizationFlowDescriptor flowDescriptor;
-    
     private static final String REQUESTER = "TestRequest";
 
     private static final String RESPONDER = "TestResp";
@@ -69,13 +66,9 @@ public class NameIDCanonicalizationTest extends OpenSAMLInitBaseTestCase {
     @BeforeMethod public void setUp() throws Exception {
         prc = new ProfileRequestContext();
         
-        flowDescriptor = new NameIDCanonicalizationFlowDescriptor();
-        flowDescriptor.setId("c14n/C14NDesc");
-        flowDescriptor.setFormats(formats);
-        flowDescriptor.initialize();
-        
         action = new NameIDCanonicalization();
         action.setId("test");
+        action.setFormats(formats);
         action.setDecoder(new NameIDDecoder() {
             public String decode(SubjectCanonicalizationContext scc, NameID nameID) throws NameDecoderException {
                 if (RESPONDER.equals(scc.getResponderId()) && REQUESTER.equals(scc.getRequesterId())) {
@@ -99,7 +92,7 @@ public class NameIDCanonicalizationTest extends OpenSAMLInitBaseTestCase {
         if (responder != null) {
             scc.setResponderId(responder);
         }
-        return scc.setAttemptedFlow(flowDescriptor);
+        return scc.setAttemptedFlow(action);
     }
 
     private NameID nameId(String value, String format, String nameQualifier, String nameSPQualifier) {
@@ -118,7 +111,7 @@ public class NameIDCanonicalizationTest extends OpenSAMLInitBaseTestCase {
     }
 
     @Test public void testFormatCount() {
-        Assert.assertEquals(flowDescriptor.getFormats().size(), 2);
+        Assert.assertEquals(action.getFormats().size(), 2);
     }
 
     @Test public void testNoContext() {

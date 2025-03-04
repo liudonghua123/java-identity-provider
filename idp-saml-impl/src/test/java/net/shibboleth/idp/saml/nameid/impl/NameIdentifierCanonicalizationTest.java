@@ -35,7 +35,6 @@ import net.shibboleth.idp.authn.AuthnEventIds;
 import net.shibboleth.idp.authn.context.SubjectCanonicalizationContext;
 import net.shibboleth.idp.authn.principal.UsernamePrincipal;
 import net.shibboleth.idp.saml.authn.principal.NameIdentifierPrincipal;
-import net.shibboleth.idp.saml.nameid.NameIDCanonicalizationFlowDescriptor;
 import net.shibboleth.idp.saml.nameid.NameIdentifierDecoder;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.collection.CollectionSupport;
@@ -47,8 +46,6 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
 
     private ProfileRequestContext prc;
     
-    private NameIDCanonicalizationFlowDescriptor flowDescriptor;
-
     private NameIdentifierCanonicalization action;
 
     private SAMLObjectBuilder<NameIdentifier> builder;
@@ -70,13 +67,9 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
     @BeforeMethod public void setUp() throws Exception {
         prc = new ProfileRequestContext();
         
-        flowDescriptor = new NameIDCanonicalizationFlowDescriptor();
-        flowDescriptor.setId("c14n/C14NDesc");
-        flowDescriptor.setFormats(formats);
-        flowDescriptor.initialize();
-        
         action = new NameIdentifierCanonicalization();
         action.setId("test");
+        action.setFormats(formats);
         action.setDecoder(new NameIdentifierDecoder() {
             public String decode(@Nonnull SubjectCanonicalizationContext scc, @Nonnull NameIdentifier nameIdentifier) {
                 if (RESPONDER.equals(scc.getResponderId()) && REQUESTER.equals(scc.getRequesterId())) {
@@ -100,7 +93,7 @@ public class NameIdentifierCanonicalizationTest extends OpenSAMLInitBaseTestCase
         if (responder != null) {
             scc.setResponderId(responder);
         }
-        return scc.setAttemptedFlow(flowDescriptor);
+        return scc.setAttemptedFlow(action);
     }
 
     @Nonnull private NameIdentifier nameId(String value, String format, String nameQualifier) {

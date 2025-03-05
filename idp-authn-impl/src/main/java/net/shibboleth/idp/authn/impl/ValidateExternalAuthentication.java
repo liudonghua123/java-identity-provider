@@ -167,9 +167,21 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
     protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final AuthenticationContext authenticationContext) {
 
+        final String authnEvent = extContext.getAuthnEvent();
         final Exception authnExp = extContext.getAuthnException();
         final String principalName = extContext.getPrincipalName();
-        if (authnExp != null) {
+
+        if (authnEvent != null) {
+            log.info("{} External authentication produced event: {}", getLogPrefix(), authnEvent,
+                    extContext.getAuthnException());
+            if (authnExp != null) {
+                handleError(profileRequestContext, authenticationContext, authnExp, authnEvent);
+            } else {
+                handleError(profileRequestContext, authenticationContext, extContext.getAuthnError(), authnEvent);
+            }
+            recordFailure(profileRequestContext);
+            return;
+        } else if (authnExp != null) {
             log.info("{} External authentication produced exception", getLogPrefix(), extContext.getAuthnException());
             handleError(profileRequestContext, authenticationContext, authnExp,
                     AuthnEventIds.AUTHN_EXCEPTION);
@@ -183,6 +195,7 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
             recordFailure(profileRequestContext);
             return;
         }
+        
         if (extContext.getSubject() != null) {
             log.info("{} External authentication succeeded for Subject", getLogPrefix());
         } else if (extContext.getPrincipal() != null) {

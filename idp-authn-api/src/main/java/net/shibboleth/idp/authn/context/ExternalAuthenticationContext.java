@@ -64,7 +64,10 @@ public final class ExternalAuthenticationContext extends BaseContext {
     
     /** Exception. */
     @Nullable private Exception authnException;
-    
+
+    /** Event. */
+    @Nullable private String authnEvent;
+
     /** Flag preventing caching of result for SSO. */
     private boolean doNotCache;
     
@@ -254,6 +257,32 @@ public final class ExternalAuthenticationContext extends BaseContext {
      */
     @Nonnull public ExternalAuthenticationContext setAuthnException(@Nullable final Exception exception) {
         authnException = exception;
+        
+        return this;
+    }
+    
+    /**
+     * Get a Spring Web Flow event from the authentication process.
+     * 
+     * @return an event string
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public String getAuthnEvent() {
+        return authnEvent;
+    }
+
+    /**
+     * Set a Spring Web Flow event from the authentication process.
+     * 
+     * @param event event to set
+     * 
+     * @return this context
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public ExternalAuthenticationContext setAuthnEvent(@Nullable final String event) {
+        authnEvent = event;
         
         return this;
     }

@@ -78,6 +78,13 @@ public abstract class ExternalAuthentication {
     /** Request attribute to which an exception may be bound. */
     @Nonnull @NotEmpty public static final String AUTHENTICATION_EXCEPTION_KEY = "authnException";
 
+    /**
+     * Request attribute to which a webflow event may be bound.
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull @NotEmpty public static final String AUTHENTICATION_EVENT_KEY = "authnEvent";
+
     /** Request attribute to which a signal not to cache the result may be bound. */
     @Nonnull @NotEmpty public static final String DONOTCACHE_KEY = "doNotCache";
 

@@ -38,6 +38,7 @@ import net.shibboleth.idp.authn.principal.ProxyAuthenticationPrincipal;
 import net.shibboleth.idp.authn.principal.UsernamePrincipal;
 import net.shibboleth.idp.authn.testing.TestPrincipal;
 import net.shibboleth.idp.profile.testing.ActionTestingSupport;
+import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.testing.ConstantSupplier;
 
@@ -60,6 +61,7 @@ public class ValidateExternalAuthenticationTest extends BaseAuthenticationContex
         action = new ValidateExternalAuthentication();
         final MockHttpServletRequest request = new MockHttpServletRequest();
         action.setHttpServletRequestSupplier(new ConstantSupplier<>(request));
+        action.setClassifiedMessages(CollectionSupport.singletonMap("Zorkmid2", CollectionSupport.listOf("foo", "bar")));
         action.initialize();
     }
 
@@ -197,6 +199,44 @@ public class ValidateExternalAuthenticationTest extends BaseAuthenticationContex
         
         final Event event = action.execute(src);
         ActionTestingSupport.assertEvent(event, AuthnEventIds.AUTHN_EXCEPTION);
+        Assert.assertNull(ac.getAuthenticationResult());
+    }
+
+    @Test public void testEvent() {
+        final AuthenticationContext ac = prc.getSubcontext(AuthenticationContext.class);
+        assert ac != null;
+        final ExternalAuthenticationContext eac =
+                (ExternalAuthenticationContext) ac.addSubcontext(new ExternalAuthenticationContext(ext), true);
+        eac.setAuthnEvent("Zorkmid");
+        
+        final Event event = action.execute(src);
+        ActionTestingSupport.assertEvent(event, "Zorkmid");
+        Assert.assertNull(ac.getAuthenticationResult());
+    }
+
+    @Test public void testEventAndMappedError() {
+        final AuthenticationContext ac = prc.getSubcontext(AuthenticationContext.class);
+        assert ac != null;
+        final ExternalAuthenticationContext eac =
+                (ExternalAuthenticationContext) ac.addSubcontext(new ExternalAuthenticationContext(ext), true);
+        eac.setAuthnEvent("Zorkmid");
+        eac.setAuthnError("foo");
+        
+        final Event event = action.execute(src);
+        ActionTestingSupport.assertEvent(event, "Zorkmid2");
+        Assert.assertNull(ac.getAuthenticationResult());
+    }
+
+    @Test public void testEventAndUnmappedError() {
+        final AuthenticationContext ac = prc.getSubcontext(AuthenticationContext.class);
+        assert ac != null;
+        final ExternalAuthenticationContext eac =
+                (ExternalAuthenticationContext) ac.addSubcontext(new ExternalAuthenticationContext(ext), true);
+        eac.setAuthnEvent("Zorkmid");
+        eac.setAuthnError("Foo");
+        
+        final Event event = action.execute(src);
+        ActionTestingSupport.assertEvent(event, "Zorkmid");
         Assert.assertNull(ac.getAuthenticationResult());
     }
 

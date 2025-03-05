@@ -158,7 +158,12 @@ public class ExternalAuthenticationImpl extends ExternalAuthentication {
         if (attr != null && attr instanceof Exception) {
             extContext.setAuthnException((Exception) attr);
         }
-        
+
+        attr = request.getAttribute(AUTHENTICATION_EVENT_KEY);
+        if (attr != null && attr instanceof String) {
+            extContext.setAuthnEvent((String) attr);
+        }
+
         attr = request.getAttribute(DONOTCACHE_KEY);
         if (attr != null && attr instanceof Boolean) {
             extContext.setDoNotCache((Boolean) attr);

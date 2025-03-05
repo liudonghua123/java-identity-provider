@@ -61,7 +61,7 @@ public class ValidateExternalAuthenticationTest extends BaseAuthenticationContex
         action = new ValidateExternalAuthentication();
         final MockHttpServletRequest request = new MockHttpServletRequest();
         action.setHttpServletRequestSupplier(new ConstantSupplier<>(request));
-        action.setClassifiedMessages(CollectionSupport.singletonMap("Zorkmid2", CollectionSupport.listOf("foo", "bar")));
+        action.setClassifiedMessages(CollectionSupport.singletonMap("Zorkmid2", CollectionSupport.listOf("Foo", "Bar")));
         action.initialize();
     }
 
@@ -220,7 +220,7 @@ public class ValidateExternalAuthenticationTest extends BaseAuthenticationContex
         final ExternalAuthenticationContext eac =
                 (ExternalAuthenticationContext) ac.addSubcontext(new ExternalAuthenticationContext(ext), true);
         eac.setAuthnEvent("Zorkmid");
-        eac.setAuthnError("foo");
+        eac.setAuthnError("Foo");
         
         final Event event = action.execute(src);
         ActionTestingSupport.assertEvent(event, "Zorkmid2");
@@ -233,7 +233,7 @@ public class ValidateExternalAuthenticationTest extends BaseAuthenticationContex
         final ExternalAuthenticationContext eac =
                 (ExternalAuthenticationContext) ac.addSubcontext(new ExternalAuthenticationContext(ext), true);
         eac.setAuthnEvent("Zorkmid");
-        eac.setAuthnError("Foo");
+        eac.setAuthnError("foo");
         
         final Event event = action.execute(src);
         ActionTestingSupport.assertEvent(event, "Zorkmid");

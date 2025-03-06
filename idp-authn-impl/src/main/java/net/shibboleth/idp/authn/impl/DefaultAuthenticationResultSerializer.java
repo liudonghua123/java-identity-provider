@@ -21,6 +21,7 @@ import java.security.Principal;
 import java.security.cert.CertificateEncodingException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,6 +35,7 @@ import javax.annotation.Nullable;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonException;
+import jakarta.json.JsonNumber;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
 import jakarta.json.JsonReaderFactory;
@@ -76,6 +78,12 @@ public class DefaultAuthenticationResultSerializer extends AbstractInitializable
 
     /** Field name of authentication instant. */
     @Nonnull @NotEmpty private static final String AUTHN_INSTANT_FIELD = "ts";
+
+    /** Field name of optional result-specific lifetime. */
+    @Nonnull @NotEmpty private static final String RESULT_LIFETIME_FIELD = "rl";
+
+    /** Field name of optional result-specific inactivity timeout. */
+    @Nonnull @NotEmpty private static final String RESULT_TIMEOUT_FIELD = "rt";
 
     /** Field name of principal array. */
     @Nonnull @NotEmpty private static final String PRINCIPAL_ARRAY_FIELD = "princ";
@@ -196,6 +204,16 @@ public class DefaultAuthenticationResultSerializer extends AbstractInitializable
             gen.writeStartObject().write(FLOW_ID_FIELD, instance.getAuthenticationFlowId())
                     .write(AUTHN_INSTANT_FIELD, instance.getAuthenticationInstant().toEpochMilli());
             
+            Duration dur = instance.getResultLifetime();
+            if (dur != null) {
+                gen.write(RESULT_LIFETIME_FIELD, dur.getSeconds());
+            }
+            
+            dur = instance.getResultTimeout();
+            if (dur != null) {
+                gen.write(RESULT_TIMEOUT_FIELD, dur.getSeconds());
+            }
+            
             final Map<String,String> addtlData = instance.getAdditionalData();
             if (!addtlData.isEmpty()) {
                 gen.writeStartObject(ADDTL_DATA_FIELD);
@@ -276,6 +294,14 @@ public class DefaultAuthenticationResultSerializer extends AbstractInitializable
             result.setAuthenticationInstant(Instant.ofEpochMilli(authnInstant));
             result.setLastActivityInstant(Instant.ofEpochMilli(expiration != null ? expiration : authnInstant));
             result.setPreviousResult(true);
+
+            if (obj.get(RESULT_LIFETIME_FIELD) instanceof JsonNumber lifetime) {
+                result.setResultLifetime(Duration.ofSeconds(lifetime.longValueExact()));
+            }
+
+            if (obj.get(RESULT_TIMEOUT_FIELD) instanceof JsonNumber timeout) {
+                result.setResultTimeout(Duration.ofSeconds(timeout.longValueExact()));
+            }
 
             final JsonObject addtlData = obj.getJsonObject(ADDTL_DATA_FIELD);
             if (addtlData != null) {

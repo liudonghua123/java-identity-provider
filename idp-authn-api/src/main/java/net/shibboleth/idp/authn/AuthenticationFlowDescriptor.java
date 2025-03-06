@@ -370,8 +370,10 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     }    
 
     /**
-     * Get the maximum amount of time, since first usage, a flow should be considered active. A null
-     * indicates that there is no upper limit on the lifetime on an active flow.
+     * Get the maximum amount of time, since first usage, a flow result should be considered active, if not
+     * overridden.
+     * 
+     * <p>A null indicates that there is no upper limit on the lifetime.</p>
      * 
      * @return maximum amount of time a flow should be considered active
      */
@@ -380,8 +382,10 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     }
 
     /**
-     * Set the maximum amount of time, since first usage, a flow should be considered active. A null value
-     * indicates that there is no upper limit on the lifetime on an active flow.
+     * Set the maximum amount of time, since first usage, a flow result should be considered active, if not
+     * overridden.
+     * 
+     * <p>A null value indicates that there is no upper limit on the lifetime.</p>
      * 
      * @param flowLifetime the lifetime for the flow
      */
@@ -394,7 +398,8 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     }
 
     /**
-     * Get the maximum amount of time, since the last usage, a flow should be considered active.
+     * Get the maximum amount of time, since the last usage, a flow result should be considered active,
+     * if not overridden.
      * 
      * <p>
      * Defaults to 30 minutes.
@@ -407,7 +412,8 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     }
 
     /**
-     * Set the maximum amount of time, since the last usage, a flow should be considered active.
+     * Set the maximum amount of time, since the last usage, a flow result should be considered active,
+     * if not overridden.
      * 
      * @param timeout the flow inactivity timeout, must be greater than zero
      */
@@ -432,9 +438,15 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
                 "AuthenticationResult was not produced by this flow");
 
         final Instant now = Instant.now();
-        if (getLifetime() != null && now.isAfter(result.getAuthenticationInstant().plus(getLifetime()))) {
+
+        // Lifetime comes from result, falling back to flow default.
+        final Duration effectiveLifetime = result.getResultLifetime(this);
+        if (effectiveLifetime != null && now.isAfter(result.getAuthenticationInstant().plus(effectiveLifetime))) {
             return false;
-        } else if (now.isAfter(result.getLastActivityInstant().plus(getInactivityTimeout()))) {
+        }
+        
+        // Timeout comes from result, falling back to flow default.
+        if (now.isAfter(result.getLastActivityInstant().plus(result.getResultTimeout(this)))) {
             return false;
         }
 
@@ -614,6 +626,16 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
                 (expiration != null) ?
                         expiration - inactivityTimeout.toMillis() - STORAGE_EXPIRATION_OFFSET.toMillis() :
                             null);
+        
+        if (expiration != null) {
+            // Check for a result-specific timeout to possibly recompute the last activity timestamp based on it.
+            final Duration overriddenTimeout = result.getResultTimeout();
+            if (overriddenTimeout != null) {
+                result.setLastActivityInstant(Instant.ofEpochMilli(
+                        expiration - overriddenTimeout.toMillis() - STORAGE_EXPIRATION_OFFSET.toMillis()));
+            }
+        }
+        
         if (proxyRestrictionsEnforced) {
             result.setReuseCondition(PredicateSupport.and(reuseCondition, result.new ProxyRestrictionReusePredicate()));
         } else {
@@ -681,7 +703,7 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
      * 
      * @param <T> object type
      */
-    private class WeightedComparator<T> implements Comparator<T> {
+    private final class WeightedComparator<T> implements Comparator<T> {
 
         /** {@inheritDoc} */
         public int compare(final T o1, final T o2) {
@@ -703,7 +725,7 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
      * A {@link Predicate} that implements a cross-check between an effective proxy count of zero and
      * whether a descriptor is honoring the limit.
      */
-    private class ProxyCountPredicate implements Predicate<ProfileRequestContext> {
+    private final class ProxyCountPredicate implements Predicate<ProfileRequestContext> {
 
         /** {@inheritDoc} */
         public boolean test(@Nullable final ProfileRequestContext input) {

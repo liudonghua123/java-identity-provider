@@ -15,6 +15,7 @@
 package net.shibboleth.idp.session.impl;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Iterator;
 import java.util.Map;
@@ -262,7 +263,7 @@ public class StorageBackedIdPSession extends AbstractIdPSession {
         if (flow != null) {
             try {
                 if (!sessionManager.getStorageService().updateExpiration(getId(), result.getAuthenticationFlowId(),
-                        result.getLastActivityInstant().plus(flow.getInactivityTimeout()).plus(
+                        result.getLastActivityInstant().plus(result.getResultTimeout(flow)).plus(
                             AuthenticationFlowDescriptor.STORAGE_EXPIRATION_OFFSET).toEpochMilli())) {
                     log.warn("Skipping update, AuthenticationResult for flow {} in session {} not found in storage",
                             flowId, getId());
@@ -584,13 +585,14 @@ public class StorageBackedIdPSession extends AbstractIdPSession {
             int attempts = 10;
             boolean success = false;
             do {
+                final Duration effectiveTimeout = result.getResultTimeout(flow);
                 success = sessionManager.getStorageService().create(getId(), flowId, result, flow,
-                        result.getLastActivityInstant().plus(flow.getInactivityTimeout()).plus(
+                        result.getLastActivityInstant().plus(effectiveTimeout).plus(
                             AuthenticationFlowDescriptor.STORAGE_EXPIRATION_OFFSET).toEpochMilli());
                 if (!success) {
                     // The record already exists, so we need to overwrite via an update.
                     success = sessionManager.getStorageService().update(getId(), flowId, result, flow,
-                            result.getLastActivityInstant().plus(flow.getInactivityTimeout()).plus(
+                            result.getLastActivityInstant().plus(effectiveTimeout).plus(
                                 AuthenticationFlowDescriptor.STORAGE_EXPIRATION_OFFSET).toEpochMilli());
                 }
             } while (!success && attempts-- > 0);

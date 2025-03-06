@@ -15,6 +15,7 @@
 package net.shibboleth.idp.authn;
 
 import java.security.Principal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -65,6 +66,12 @@ public class AuthenticationResult implements PrincipalSupportingComponent, Predi
     /** The last time this result was used to bypass authentication. */
     @Nonnull private Instant lastActivityInstant;
     
+    /** Optional override of flow's lifetime policy for this result. */
+    @Nullable private Duration resultLifetime;
+
+    /** Optional override of flow's inactivity timeout policy for this result. */
+    @Nullable private Duration resultTimeout;
+
     /** Tracks whether a result was loaded from a previous session or created as part of the current request. */
     private boolean previousResult;
     
@@ -227,6 +234,89 @@ public class AuthenticationResult implements PrincipalSupportingComponent, Predi
         final Instant now = Instant.now();
         assert now != null;
         lastActivityInstant = now;
+    }
+
+    /**
+     * Get the effective lifetime policy for the result based on the provided flow descriptor.
+     * 
+     * @param flow correspnding flow descriptor
+     * 
+     * @return effective lifetime policy combining result and flow
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public Duration getResultLifetime(@Nonnull final AuthenticationFlowDescriptor flow) {
+        return resultLifetime != null ? resultLifetime : flow.getLifetime(); 
+    }
+
+    /**
+     * Get the per-result lifetime policy if it exists.
+     * 
+     * <p>If set, this overrides the more typical flow-based lifetime setting for the result.</p>
+     * 
+     * @return per-result lifetime policy
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public Duration getResultLifetime() {
+        return resultLifetime;
+    }
+    
+    /**
+     * Set the per-result lifetime policy.
+     * 
+     * <p>If null, the underlying flow definition's lifetime applies.</p>
+     * 
+     * @param lifetime lifetime to set
+     * 
+     * @since 5.2.0
+     */
+    public void setResultLifetime(@Nullable final Duration lifetime) {
+        Constraint.isFalse(lifetime != null && (lifetime.isNegative() || lifetime.isZero()),
+                "Lifetime must be null or greater than 0");
+        resultLifetime = lifetime;
+    }
+
+    /**
+     * Get the effective timeout policy for the result based on the provided flow descriptor.
+     * 
+     * @param flow correspnding flow descriptor
+     * 
+     * @return effective timeout policy combining result and flow
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public Duration getResultTimeout(@Nonnull final AuthenticationFlowDescriptor flow) {
+        return resultTimeout != null ? resultTimeout : flow.getInactivityTimeout(); 
+    }
+    
+    /**
+     * Get the per-result inactivity timeout policy if it exists.
+     * 
+     * <p>If set, this overrides the more typical flow-based timeout setting for the result.</p>
+     * 
+     * @return per-result inactivity timeout policy
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public Duration getResultTimeout() {
+        return resultTimeout;
+    }
+    
+    /**
+     * Set the per-result inactivity timeout policy.
+     * 
+     * <p>If null, the underlying flow definition's inactivity timeout applies.</p>
+     * 
+     * @param timeout timeout to set
+     * 
+     * @since 5.2.0
+     */
+    public void setResultTimeout(@Nullable final Duration timeout) {
+        if (timeout != null) {
+            Constraint.isFalse(timeout.isNegative() || timeout.isZero(), "Inactivity timeout must be greater than 0");
+        }
+        resultTimeout = timeout;
     }
     
     /**

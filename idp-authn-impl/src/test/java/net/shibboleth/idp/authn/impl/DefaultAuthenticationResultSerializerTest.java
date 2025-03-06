@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -236,6 +237,42 @@ public class DefaultAuthenticationResultSerializerTest {
         
         assertEquals(result.getAuthenticationFlowId(), result2.getAuthenticationFlowId());
         assertEquals(result.getAuthenticationInstant(), result2.getAuthenticationInstant());
+        assertEquals(result.getResultLifetime(), result2.getResultLifetime());
+        assertEquals(result.getResultTimeout(), result2.getResultTimeout());
+        assertEquals(result.getLastActivityInstant(), result2.getLastActivityInstant());
+        assertEquals(result.getSubject(), result2.getSubject());
+        assertEquals(result.getAdditionalData(), result2.getAdditionalData());
+        assertTrue(result2.getReuseCondition().test(prc));
+    }
+
+    @Test public void testSimpleWithOptionalFields() throws Exception {
+        serializer.initialize();
+        flowDescriptor.initialize();
+        
+        final AuthenticationResult result = createResult(flowDescriptor, new Subject());
+        result.getAdditionalData().put("foo", "bar");
+        result.getAdditionalData().put("frobnitz", "zorkmid");
+        result.getSubject().getPrincipals().add(new UsernamePrincipal("bob"));
+        result.setResultLifetime(Duration.ofHours(1));
+        result.setResultTimeout(Duration.ofMinutes(5));
+        
+        final ProfileRequestContext prc = getProfileRequestContext(CollectionSupport.singletonList(flowDescriptor));
+        assertTrue(result.getReuseCondition().test(prc));
+        
+        flowDescriptor.serialize(result);
+        final String s2 = fileToString(DATAPATH + "simpleAuthenticationResultWithOptional.json");
+        // assertEquals(s, s2); 
+        
+        final AuthenticationResult result2 = flowDescriptor.deserialize(1, CONTEXT, KEY, s2,
+                Instant.ofEpochMilli(ACTIVITY)
+                    .plus(result.getResultTimeout())
+                    .plus(AuthenticationFlowDescriptor.STORAGE_EXPIRATION_OFFSET)
+                    .toEpochMilli());
+        
+        assertEquals(result.getAuthenticationFlowId(), result2.getAuthenticationFlowId());
+        assertEquals(result.getAuthenticationInstant(), result2.getAuthenticationInstant());
+        assertEquals(result.getResultLifetime(), result2.getResultLifetime());
+        assertEquals(result.getResultTimeout(), result2.getResultTimeout());
         assertEquals(result.getLastActivityInstant(), result2.getLastActivityInstant());
         assertEquals(result.getSubject(), result2.getSubject());
         assertEquals(result.getAdditionalData(), result2.getAdditionalData());

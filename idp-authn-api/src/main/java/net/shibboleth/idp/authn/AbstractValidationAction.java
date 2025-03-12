@@ -385,11 +385,8 @@ public abstract class AbstractValidationAction extends AbstractAuthenticationAct
      * 
      * @param profileRequestContext the current profile request context
      * @param authenticationContext the current authentication context
-     * 
-     * @return the new result
      */
-    @Nonnull protected AuthenticationResult buildAuthenticationResult(
-            @Nonnull final ProfileRequestContext profileRequestContext,
+    protected void buildAuthenticationResult(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final AuthenticationContext authenticationContext) {
         
         final AuthenticationFlowDescriptor attemptedFlow = authenticationContext.getAttemptedFlow();
@@ -427,8 +424,6 @@ public abstract class AbstractValidationAction extends AbstractAuthenticationAct
         
         Constraint.isNotNull(authenticationContext.getParent(),
                 "Parent context cannot be null").addSubcontext(c14n, true);
-        
-        return result;
     }
     
     /**

@@ -243,7 +243,10 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
         assert extContext != null;
         filterAttributes(extContext);
         
-        final AuthenticationResult result = buildAuthenticationResult(profileRequestContext, authenticationContext);
+        buildAuthenticationResult(profileRequestContext, authenticationContext);
+        final AuthenticationResult result = authenticationContext.getAuthenticationResult();
+        assert result != null;
+        
         final Instant ai = extContext.getAuthnInstant();
         if (ai != null) {
             result.setAuthenticationInstant(ai);

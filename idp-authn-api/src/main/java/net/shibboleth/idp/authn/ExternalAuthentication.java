@@ -58,13 +58,27 @@ public abstract class ExternalAuthentication {
     /** Request attribute to which an authentication timestamp may be bound. */
     @Nonnull @NotEmpty public static final String AUTHENTICATION_INSTANT_KEY = "authnInstant";
     
+    /**
+     * Request attribute to which the authentication result lifetime may be bound.
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull @NotEmpty public static final String RESULT_LIFETIME_KEY = "authnLifetime";
+
+    /**
+     * Request attribute to which the authentication result timeout may be bound.
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull @NotEmpty public static final String RESULT_TIMEOUT_KEY = "authnTimeout";
+    
     /** 
      * Request attribute to which a collection of authenticating authorities may be bound.
      * 
      * @since 3.4.0
      */
     @Nonnull @NotEmpty public static final String AUTHENTICATING_AUTHORITIES_KEY = "authnAuthorities";
-
+    
     /** 
      * Request attribute to which a collection of {@link IdPAttribute} objects may be bound.
      * 
@@ -94,7 +108,7 @@ public abstract class ExternalAuthentication {
      * @since 3.2.0
      */
     @Nonnull @NotEmpty public static final String REVOKECONSENT_KEY = "revokeConsent";
-
+    
     /**
      * Request attribute to which a signal to set
      * {@link net.shibboleth.idp.authn.AuthenticationResult#setPreviousResult(boolean)} may be bound.
@@ -111,6 +125,7 @@ public abstract class ExternalAuthentication {
 
     /** Request attribute that provides the entity ID of the relying party that is requesting authentication. */
     @Nonnull @NotEmpty public static final String RELYING_PARTY_PARAM = "relyingParty";
+    
 
     /**
      * Request attribute that indicates whether we're being called as an extension of another login flow.

@@ -15,6 +15,7 @@
 package net.shibboleth.idp.authn.context;
 
 import java.security.Principal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,6 +26,7 @@ import javax.security.auth.Subject;
 
 import org.opensaml.messaging.context.BaseContext;
 
+import net.shibboleth.idp.authn.AuthenticationResult;
 import net.shibboleth.idp.authn.ExternalAuthentication;
 import net.shibboleth.shared.annotation.constraint.Live;
 import net.shibboleth.shared.logic.Constraint;
@@ -56,6 +58,12 @@ public final class ExternalAuthenticationContext extends BaseContext {
     /** Time of authentication. */
     @Nullable private Instant authnInstant;
     
+    /** Override for result lifetime. */
+    @Nullable private Duration authnLifetime;
+
+    /** Override for result timeout. */
+    @Nullable private Duration authnTimeout;
+
     /** Proxied authenticating sources. */
     @Nonnull private Collection<String> authenticatingAuthorities;
     
@@ -202,6 +210,58 @@ public final class ExternalAuthenticationContext extends BaseContext {
      */
     @Nonnull public ExternalAuthenticationContext setAuthnInstant(@Nullable final Instant instant) {
         authnInstant = instant;
+        
+        return this;
+    }
+    
+    /**
+     * Get a custom lifetime to apply to the built {@link AuthenticationResult}.
+     * 
+     * @return override of result lifetime
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public Duration getAuthnLifetime() {
+        return authnLifetime;
+    }
+    
+    /**
+     * Set a custom lifetime to apply to the built {@link AuthenticationResult}.
+     * 
+     * @param lifetime override of result lifetime
+     * 
+     * @return this context
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public ExternalAuthenticationContext setAuthnLifetime(@Nullable final Duration lifetime) {
+        authnLifetime = lifetime;
+        
+        return this;
+    }
+    
+    /**
+     * Get a custom timeout to apply to the built {@link AuthenticationResult}.
+     * 
+     * @return override of result timeout
+     * 
+     * @since 5.2.0
+     */
+    @Nullable public Duration getAuthnTimeout() {
+        return authnTimeout;
+    }
+    
+    /**
+     * Set a custom timeout to apply to the built {@link AuthenticationResult}.
+     * 
+     * @param timeout override of result timeout
+     * 
+     * @return this context
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public ExternalAuthenticationContext setAuthnTimeout(@Nullable final Duration timeout) {
+        authnTimeout = timeout;
         
         return this;
     }

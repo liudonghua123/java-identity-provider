@@ -16,6 +16,7 @@ package net.shibboleth.idp.authn.impl;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.function.Function;
@@ -115,67 +116,61 @@ public class ExternalAuthenticationImpl extends ExternalAuthentication {
             throw new ExternalAuthenticationException("No flow execution URL found to return control");
         }
         
-        Object attr = request.getAttribute(SUBJECT_KEY);
-        if (attr != null && attr instanceof Subject) {
-            extContext.setSubject((Subject) attr);
+        if (request.getAttribute(SUBJECT_KEY) instanceof Subject sub) {
+            extContext.setSubject(sub);
         } else {
-            attr = request.getAttribute(PRINCIPAL_KEY);
-            if (attr != null && attr instanceof Principal) {
-                extContext.setPrincipal((Principal) attr);
+            if (request.getAttribute(PRINCIPAL_KEY) instanceof Principal prin) {
+                extContext.setPrincipal(prin);
             } else {
-                attr = request.getAttribute(PRINCIPAL_NAME_KEY);
-                if (attr != null && attr instanceof String) {
-                    extContext.setPrincipalName((String) attr);
+                if (request.getAttribute(PRINCIPAL_NAME_KEY) instanceof String s) {
+                    extContext.setPrincipalName(s);
                 }
             }
         }
         
-        attr = request.getAttribute(AUTHENTICATION_INSTANT_KEY);
-        if (attr != null && attr instanceof Instant) {
-            extContext.setAuthnInstant((Instant) attr);
+        if (request.getAttribute(AUTHENTICATION_INSTANT_KEY) instanceof Instant ts) {
+            extContext.setAuthnInstant(ts);
         }
         
-        attr = request.getAttribute(AUTHENTICATING_AUTHORITIES_KEY);
-        if (attr != null && attr instanceof Collection<?>) {
-            extContext.getAuthenticatingAuthorities().addAll((Collection<String>) attr);
+        if (request.getAttribute(RESULT_LIFETIME_KEY) instanceof Duration dur) {
+            extContext.setAuthnLifetime(dur);
+        }
+
+        if (request.getAttribute(RESULT_TIMEOUT_KEY) instanceof Duration dur) {
+            extContext.setAuthnTimeout(dur);
+        }
+
+        if (request.getAttribute(AUTHENTICATING_AUTHORITIES_KEY) instanceof Collection<?> c) {
+            extContext.getAuthenticatingAuthorities().addAll((Collection<String>) c);
         }
         
-        attr = request.getAttribute(ATTRIBUTES_KEY);
-        if (attr != null && attr instanceof Collection<?>) {
+        if (request.getAttribute(ATTRIBUTES_KEY) instanceof Collection<?> attrs) {
             final AttributeContext ac = extContext.ensureSubcontext(AttributeContext.class);
-            ac.setUnfilteredIdPAttributes(
-                    (Collection<IdPAttribute>) attr);
-            ac.setIdPAttributes(
-                    (Collection<IdPAttribute>) attr);
+            ac.setUnfilteredIdPAttributes((Collection<IdPAttribute>) attrs);
+            ac.setIdPAttributes((Collection<IdPAttribute>) attrs);
         }
         
-        attr = request.getAttribute(AUTHENTICATION_ERROR_KEY);
-        if (attr != null && attr instanceof String) {
-            extContext.setAuthnError((String) attr);
+        if (request.getAttribute(AUTHENTICATION_ERROR_KEY) instanceof String s) {
+            extContext.setAuthnError(s);
         }
         
-        attr = request.getAttribute(AUTHENTICATION_EXCEPTION_KEY);
-        if (attr != null && attr instanceof Exception) {
-            extContext.setAuthnException((Exception) attr);
+        if (request.getAttribute(AUTHENTICATION_EXCEPTION_KEY) instanceof Exception e) {
+            extContext.setAuthnException(e);
         }
 
-        attr = request.getAttribute(AUTHENTICATION_EVENT_KEY);
-        if (attr != null && attr instanceof String) {
-            extContext.setAuthnEvent((String) attr);
+        if (request.getAttribute(AUTHENTICATION_EVENT_KEY) instanceof String s) {
+            extContext.setAuthnEvent(s);
         }
 
-        attr = request.getAttribute(DONOTCACHE_KEY);
-        if (attr != null && attr instanceof Boolean) {
-            extContext.setDoNotCache((Boolean) attr);
+        if (request.getAttribute(DONOTCACHE_KEY) instanceof Boolean flag) {
+            extContext.setDoNotCache(flag);
         }
 
-        attr = request.getAttribute(PREVIOUSRESULT_KEY);
-        if (attr != null && attr instanceof Boolean) {
-            extContext.setPreviousResult((Boolean) attr);
+        if (request.getAttribute(PREVIOUSRESULT_KEY) instanceof Boolean flag) {
+            extContext.setPreviousResult(flag);
         }
         
-        attr = request.getAttribute(REVOKECONSENT_KEY);
-        if (attr != null && attr instanceof Boolean && ((Boolean) attr).booleanValue()) {
+        if (request.getAttribute(REVOKECONSENT_KEY) instanceof Boolean flag && flag.booleanValue()) {
             final ConsentManagementContext consentCtx =
                     profileRequestContext.ensureSubcontext(ConsentManagementContext.class);
             consentCtx.setRevokeConsent(true);

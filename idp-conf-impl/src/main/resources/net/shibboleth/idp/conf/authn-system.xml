@@ -41,6 +41,12 @@
         </property>
     </bean>
 
+    <bean id="NullDurationLookupStrategy" parent="shibboleth.Functions.Constant">
+        <constructor-arg>
+            <null/>
+        </constructor-arg>
+    </bean>
+
     <!-- Defaulted flows. -->
     
     <bean p:id="authn/Password" parent="shibboleth.AuthenticationFlow"
@@ -55,6 +61,8 @@
             p:inactivityTimeout="%{idp.authn.Password.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.Password.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.Password.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.Password.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.Password.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.Password.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -74,6 +82,8 @@
             p:inactivityTimeout="%{idp.authn.IPAddress.inactivityTimeout:PT60S}"
             p:reuseCondition-ref="#{'%{idp.authn.IPAddress.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.IPAddress.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.IPAddress.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.IPAddress.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.IPAddress.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -93,6 +103,8 @@
             p:inactivityTimeout="%{idp.authn.Function.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.Function.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.Function.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.Function.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.Function.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.Function.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -112,6 +124,8 @@
             p:inactivityTimeout="%{idp.authn.External.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.External.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.External.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.External.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.External.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.External.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -131,6 +145,8 @@
             p:inactivityTimeout="%{idp.authn.RemoteUser.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.RemoteUser.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.RemoteUser.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.RemoteUser.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.RemoteUser.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.RemoteUser.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -150,6 +166,8 @@
             p:inactivityTimeout="%{idp.authn.RemoteUserInternal.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.RemoteUserInternal.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.RemoteUserInternal.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.RemoteUserInternal.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.RemoteUserInternal.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.RemoteUserInternal.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -169,6 +187,8 @@
             p:inactivityTimeout="%{idp.authn.SAML.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.SAML.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.SAML.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.SAML.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.SAML.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.SAML.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -188,6 +208,8 @@
             p:inactivityTimeout="%{idp.authn.SPNEGO.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.SPNEGO.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.SPNEGO.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.SPNEGO.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.SPNEGO.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.SPNEGO.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -207,6 +229,8 @@
             p:inactivityTimeout="%{idp.authn.X509.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.X509.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.X509.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.X509.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.X509.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.X509.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -226,6 +250,8 @@
             p:inactivityTimeout="%{idp.authn.X509Internal.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.X509Internal.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.X509Internal.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.X509Internal.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.X509Internal.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.X509Internal.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"
@@ -245,6 +271,8 @@
             p:inactivityTimeout="%{idp.authn.MFA.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
             p:reuseCondition-ref="#{'%{idp.authn.MFA.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
             p:activationCondition-ref="#{'%{idp.authn.MFA.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+            p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.MFA.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+            p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.MFA.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
             p:subjectDecorator="#{getObject('%{idp.authn.MFA.subjectDecorator:}'.trim())}">
         <property name="supportedPrincipalsByString">
             <bean parent="shibboleth.CommaDelimStringArray"

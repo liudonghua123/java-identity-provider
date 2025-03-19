@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -48,6 +49,7 @@ import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.AbstractIdentifiableInitializableComponent;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.logic.Constraint;
+import net.shibboleth.shared.logic.FunctionSupport;
 import net.shibboleth.shared.logic.PredicateSupport;
 import net.shibboleth.shared.primitive.StringSupport;
 
@@ -103,6 +105,12 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     /** Maximum amount of time since last usage that a flow should be considered active. */
     @Nonnull private Duration inactivityTimeout;
 
+    /** Lookup strategy for per-result lifetime. */
+    @Nonnull private Function<ProfileRequestContext,Duration> resultLifetimeLookupStrategy;
+
+    /** Lookup strategy for per-result timeout. */
+    @Nonnull private Function<ProfileRequestContext,Duration> resultTimeoutLookupStrategy;
+
     /**
      * Supported principals provided by delimited strings, for post-initialization override via
      * {@link PrincipalServiceManager}.
@@ -136,6 +144,8 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
         supportsNonBrowser = true;
         proxyRestrictionsEnforced = true;
         reuseCondition = new ProxyCountPredicate();
+        resultLifetimeLookupStrategy = FunctionSupport.constant(null);
+        resultTimeoutLookupStrategy = FunctionSupport.constant(null);
         supportedPrincipals = new Subject();
         activationCondition = PredicateSupport.alwaysTrue();
         final Duration thirtyMins = Duration.ofMinutes(30);
@@ -423,6 +433,58 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
         Constraint.isFalse(timeout.isNegative() || timeout.isZero(), "Inactivity timeout must be greater than 0");
 
         inactivityTimeout = timeout;
+    }
+    
+    /**
+     * Get the lookup strategy to compute a per-result lifetime to apply to a given result.
+     * 
+     * @return lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public Function<ProfileRequestContext,Duration> getResultLifetimeLookupStrategy() {
+        return resultLifetimeLookupStrategy;
+    }
+    
+    /**
+     * Set the lookup strategy to compute a per-result lifetime to apply to a given result.
+     * 
+     * <p>Defaults to returning null, deferring to flow default.</p>
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setResultLifetimeLookupStrategy(@Nonnull final Function<ProfileRequestContext,Duration> strategy) {
+        checkSetterPreconditions();
+        resultLifetimeLookupStrategy =
+                Constraint.isNotNull(strategy, "AuthenticationResult lifetime lookup strategy cannot be null");
+    }
+
+    /**
+     * Get the lookup strategy to compute a per-result timeout to apply to a given result.
+     * 
+     * @return lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public Function<ProfileRequestContext,Duration> getResultTimeoutLookupStrategy() {
+        return resultTimeoutLookupStrategy;
+    }
+    
+    /**
+     * Set the lookup strategy to compute a per-result timeout to apply to a given result.
+     * 
+     * <p>Defaults to returning null, deferring to flow default.</p>
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setResultTimeoutLookupStrategy(@Nonnull final Function<ProfileRequestContext,Duration> strategy) {
+        checkSetterPreconditions();
+        resultTimeoutLookupStrategy =
+                Constraint.isNotNull(strategy, "AuthenticationResult timeout lookup strategy cannot be null");
     }
 
     /**

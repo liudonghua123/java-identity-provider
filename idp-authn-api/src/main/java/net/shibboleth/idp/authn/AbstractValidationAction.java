@@ -407,6 +407,9 @@ public abstract class AbstractValidationAction extends AbstractAuthenticationAct
                     authenticationContext.isResultCacheable() ? "will" : "will not");
         }
         
+        result.setResultLifetime(attemptedFlow.getResultLifetimeLookupStrategy().apply(profileRequestContext));
+        result.setResultTimeout(attemptedFlow.getResultTimeoutLookupStrategy().apply(profileRequestContext));
+        
         final BiConsumer<ProfileRequestContext,Subject> decorator = attemptedFlow.getSubjectDecorator();
         if (decorator != null) {
             decorator.accept(profileRequestContext, result.getSubject());

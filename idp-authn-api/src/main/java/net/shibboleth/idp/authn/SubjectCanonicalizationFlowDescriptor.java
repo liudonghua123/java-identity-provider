@@ -83,7 +83,7 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
         
         flowId = StringSupport.trimOrNull(id);
         if (id != null) {
-            Constraint.isFalse(flowId.startsWith("c14n/"), "Flow ID must begin with c14n/ prefix.");
+            Constraint.isTrue(flowId.startsWith("c14n/"), "Flow ID must begin with c14n/ prefix.");
         }
     }
     

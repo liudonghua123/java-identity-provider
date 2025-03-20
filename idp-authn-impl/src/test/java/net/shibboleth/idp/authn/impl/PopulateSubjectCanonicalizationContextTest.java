@@ -49,7 +49,8 @@ public class PopulateSubjectCanonicalizationContextTest {
                 new SubjectCanonicalizationFlowDescriptor(), new SubjectCanonicalizationFlowDescriptor());
         c14nFlows.get(0).setId("c14n/test1");
         c14nFlows.get(1).setId("c14n/test2");
-        c14nFlows.get(2).setId("c14n/test3");
+        c14nFlows.get(2).setId("test3");        
+        c14nFlows.get(2).setFlowId("c14n/test1");
         for (final var flow : c14nFlows) {
             flow.initialize();
         }

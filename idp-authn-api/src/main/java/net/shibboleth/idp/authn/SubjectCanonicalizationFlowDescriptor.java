@@ -145,7 +145,10 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
     /** {@inheritDoc} */
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("flowId", getId()).toString();
+        return MoreObjects.toStringHelper(this)
+                .add("id", getId())
+                .add("flowId", getFlowId())
+                .toString();
     }
 
 }

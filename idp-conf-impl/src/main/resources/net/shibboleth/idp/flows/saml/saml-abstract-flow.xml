@@ -10,6 +10,7 @@
 
     <action-state id="DecodeMessage">
         <evaluate expression="PopulateMetricContext" />
+        <evaluate expression="ValidateHttpServletRequest" />
         <evaluate expression="DecodeMessage" />
         <evaluate expression="PostDecodePopulateAuditContext" />
 

@@ -173,5 +173,157 @@
     <bean id="shibboleth.Encoders.SAML2SOAPEncoder"
           class="org.opensaml.saml.saml2.binding.encoding.impl.HTTPSOAP11Encoder" scope="prototype" init-method=""
           p:httpServletResponseSupplier-ref="shibboleth.HttpServletResponseSupplier" />
+          
+
+    <!-- HTTP request validator beans, which are defined here because are binding-specific. -->
+
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract" abstract="true"
+          class="net.shibboleth.shared.servlet.impl.BasicHttpServletRequestParametersValidator" />
+
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Redirect"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+                <value>SAMLRequest</value>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>SAMLEncoding</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+                <set>
+                    <value>SAMLRequest</value>
+                    <value>SAMLResponse</value>
+                </set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+                <value>SAMLRequest</value>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+                <value>KeyInfo</value>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+                <set>
+                    <value>SAMLRequest</value>
+                    <value>SAMLResponse</value>
+                </set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+                <value>SAMLRequest</value>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+                <value>SAMLRequest</value>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+                <set>
+                    <value>SAMLRequest</value>
+                    <value>SAMLResponse</value>
+                </set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Artifact"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+                <value>SAMLart</value>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+                <value>SAMLart</value>
+                <value>RelayState</value>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.SOAP11"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML1.SOAP11"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML.IdPInitiated"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="requiredParameters">
+            <set>
+                <value>providerId</value>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+                <value>providerId</value>
+                <value>shire</value>
+                <value>target</value>
+                <value>time</value>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+            </set>
+        </property>
+    </bean>
 
 </beans>

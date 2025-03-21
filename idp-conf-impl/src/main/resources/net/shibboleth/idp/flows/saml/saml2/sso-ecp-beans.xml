@@ -19,6 +19,8 @@
 
     <util:constant id="shibboleth.metrics.ProfileCounter"
         static-field="net.shibboleth.idp.saml.saml2.profile.config.impl.ECPProfileConfiguration.PROFILE_COUNTER" />
+        
+    <alias alias="shibboleth.HttpServletRequestValidator" name="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.SOAP11" />
 
     <bean id="DecodeMessage" class="org.opensaml.profile.action.impl.DecodeMessage" scope="prototype"
             p:messageType="org.opensaml.saml.saml2.core.AuthnRequest">

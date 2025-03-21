@@ -85,6 +85,7 @@ public class StorageBackedSessionManagerTest extends SessionManagerBaseTestCase 
         
         AuthenticationFlowDescriptor foo = new AuthenticationFlowDescriptor();
         foo.setId("AuthenticationFlow/Foo");
+        foo.setFlowId("authn/Foo");
         foo.setLifetime(Duration.ofMinutes(1));
         foo.setInactivityTimeout(Duration.ofMinutes(1));
         foo.setResultSerializer(resultSerializer);
@@ -92,6 +93,7 @@ public class StorageBackedSessionManagerTest extends SessionManagerBaseTestCase 
         
         AuthenticationFlowDescriptor bar = new AuthenticationFlowDescriptor();
         bar.setId("AuthenticationFlow/Bar");
+        bar.setFlowId("authn/Bar");
         bar.setLifetime(Duration.ofMinutes(1));
         bar.setInactivityTimeout(Duration.ofMinutes(1));
         bar.setResultSerializer(resultSerializer);

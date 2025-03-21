@@ -364,10 +364,10 @@ public class SelectAuthenticationFlow extends AbstractAuthenticationAction {
             @Nonnull final AuthenticationContext authenticationContext,
             @Nonnull final AuthenticationFlowDescriptor descriptor) {
 
-        final String id = descriptor.ensureId();
-        log.debug("{} Selecting inactive authentication flow {}", getLogPrefix(), id);
+        log.debug("{} Selecting inactive authentication flow {} using webflow {}", getLogPrefix(),
+                descriptor.getId(), descriptor.getFlowId());
         authenticationContext.setAttemptedFlow(descriptor);
-        ActionSupport.buildEvent(profileRequestContext, id);
+        ActionSupport.buildEvent(profileRequestContext, descriptor.getFlowId());
     }    
     
     /**

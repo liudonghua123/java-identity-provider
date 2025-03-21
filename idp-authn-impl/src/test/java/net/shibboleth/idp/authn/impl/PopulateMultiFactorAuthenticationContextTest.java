@@ -105,6 +105,7 @@ public class PopulateMultiFactorAuthenticationContextTest {
         
         AuthenticationFlowDescriptor desc = new AuthenticationFlowDescriptor();
         desc.setId("foo");
+        desc.setFlowId("authn/foo");
         desc.setResultSerializer(new DefaultAuthenticationResultSerializer());
         desc.setLifetime(Duration.ofHours(1));
         desc.initialize();
@@ -112,6 +113,7 @@ public class PopulateMultiFactorAuthenticationContextTest {
 
         desc = new AuthenticationFlowDescriptor();
         desc.setId("bar");
+        desc.setFlowId("authn/bar");
         desc.setResultSerializer(new DefaultAuthenticationResultSerializer());
         desc.setLifetime(Duration.ofHours(1));
         desc.initialize();
@@ -119,6 +121,7 @@ public class PopulateMultiFactorAuthenticationContextTest {
 
         desc = new AuthenticationFlowDescriptor();
         desc.setId("bav");
+        desc.setFlowId("authn/bav");
         desc.setResultSerializer(new DefaultAuthenticationResultSerializer());
         desc.setLifetime(Duration.ofHours(1));
         desc.initialize();
@@ -126,6 +129,7 @@ public class PopulateMultiFactorAuthenticationContextTest {
 
         desc = new AuthenticationFlowDescriptor();
         desc.setId("bag");
+        desc.setFlowId("authn/bag");
         desc.setResultSerializer(new DefaultAuthenticationResultSerializer());
         desc.setLifetime(Duration.ofHours(1));
         desc.initialize();

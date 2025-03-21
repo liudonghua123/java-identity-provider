@@ -49,9 +49,12 @@ public class BaseAuthenticationContextTest extends OpenSAMLInitBaseTestCase {
         authenticationFlows = List.of(new AuthenticationFlowDescriptor(),
                 new AuthenticationFlowDescriptor(), new AuthenticationFlowDescriptor());
         authenticationFlows.get(0).setId("test1");
+        authenticationFlows.get(0).setFlowId("authn/test1");
         authenticationFlows.get(1).setId("test2");
+        authenticationFlows.get(1).setFlowId("authn/test2");
         authenticationFlows.get(1).setPassiveAuthenticationSupported(true);
         authenticationFlows.get(2).setId("test3");
+        authenticationFlows.get(2).setFlowId("authn/test3");
     }
 
     protected void setUp() throws ComponentInitializationException {        

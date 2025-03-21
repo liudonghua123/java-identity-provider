@@ -171,7 +171,7 @@ public class PopulateMultiFactorAuthenticationContext extends AbstractAuthentica
      * the {@link AuthenticationResultPrincipal} collection of an active {@link AuthenticationResult}
      * of the currently executing flow.
      */
-    private class DefaultResultLookupStrategy
+    private final class DefaultResultLookupStrategy
             implements Function<ProfileRequestContext,Collection<AuthenticationResult>> {
 
         /** {@inheritDoc} */

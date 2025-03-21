@@ -32,12 +32,14 @@ public class AuthenticationFlowDescriptorTest {
     @BeforeMethod public void setUp() {
         descriptor = new AuthenticationFlowDescriptor();
         descriptor.setId("test");
+        descriptor.setFlowId("authn/test");
     }
 
     
     /** Tests that everything is properly initialized during object construction. */
     @Test public void testInstantation() {
         Assert.assertEquals(descriptor.getId(), "test");
+        Assert.assertEquals(descriptor.getFlowId(), "authn/test");
         Assert.assertFalse(descriptor.isForcedAuthenticationSupported());
         Assert.assertFalse(descriptor.isPassiveAuthenticationSupported());
     }

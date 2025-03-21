@@ -21,7 +21,7 @@
         <transition on="proceed" to="TransitionMultiFactorAuthentication" />
         
         <on-exit>
-            <evaluate expression="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.authn.context.AuthenticationContext)).getSubcontext(T(net.shibboleth.idp.authn.context.MultiFactorAuthenticationContext))" result="flowScope.mfaContext" />
+            <evaluate expression="opensamlProfileRequestContext.ensureSubcontext(T(net.shibboleth.idp.authn.context.AuthenticationContext)).getSubcontext(T(net.shibboleth.idp.authn.context.MultiFactorAuthenticationContext))" result="flowScope.mfaContext" />
         </on-exit>
     </action-state>
     
@@ -36,7 +36,7 @@
         <if test="mfaContext.getNextFlowId() != null" then="CallSubflow" else="FinalizeMultiFactorAuthentication" />
     </decision-state>
     
-    <subflow-state id="CallSubflow" subflow="#{mfaContext.getNextFlowId()}">
+    <subflow-state id="CallSubflow" subflow="#{mfaContext.getNextWebFlowId()}">
         <input name="calledAsSubflow" value="true" />
         <transition to="TransitionMultiFactorAuthentication" />
     </subflow-state>

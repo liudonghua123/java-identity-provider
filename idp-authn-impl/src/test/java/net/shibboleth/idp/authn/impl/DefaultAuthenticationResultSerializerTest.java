@@ -177,6 +177,7 @@ public class DefaultAuthenticationResultSerializerTest {
         serializer = new DefaultAuthenticationResultSerializer(manager, generic);
         flowDescriptor = new AuthenticationFlowDescriptor();
         flowDescriptor.setId("test");
+        flowDescriptor.setFlowId("authn/test");
         assert serializer != null;
         flowDescriptor.setResultSerializer(serializer);
         flowDescriptor.setReuseCondition(PredicateSupport.alwaysTrue());
@@ -498,6 +499,7 @@ public class DefaultAuthenticationResultSerializerTest {
         
         final AuthenticationFlowDescriptor nestedDescriptor = new AuthenticationFlowDescriptor();
         nestedDescriptor.setId("nested");
+        nestedDescriptor.setFlowId("authn/nested");
         assert serializer != null;
         nestedDescriptor.setResultSerializer(serializer);
         nestedDescriptor.initialize();

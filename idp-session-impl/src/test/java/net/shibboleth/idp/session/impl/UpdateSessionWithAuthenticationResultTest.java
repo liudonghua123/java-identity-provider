@@ -77,6 +77,7 @@ public class UpdateSessionWithAuthenticationResultTest extends SessionManagerBas
 
         flowDescriptor = new AuthenticationFlowDescriptor();
         flowDescriptor.setId("test1");
+        flowDescriptor.setFlowId("authn/test1");
         flowDescriptor.setResultSerializer(resultSerializer);
         flowDescriptor.initialize();
         sessionManager.setAuthenticationFlowDescriptors(CollectionSupport.arrayAsList(flowDescriptor));

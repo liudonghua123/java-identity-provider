@@ -43,6 +43,7 @@ import net.shibboleth.idp.authn.principal.PrincipalService;
 import net.shibboleth.idp.authn.principal.PrincipalServiceManager;
 import net.shibboleth.idp.authn.principal.PrincipalSupportingComponent;
 import net.shibboleth.idp.profile.FlowDescriptor;
+import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.annotation.constraint.Unmodifiable;
 import net.shibboleth.shared.collection.CollectionSupport;
@@ -72,6 +73,9 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     /** Additional allowance for storage of result records to avoid race conditions during use. */
     @Nonnull public static final Duration STORAGE_EXPIRATION_OFFSET;
 
+    /** Optional flow ID that may differ from component ID. */
+    @NonnullAfterInit private String flowId;
+    
     /** Spring auto-wiring order. */
     private int order;
     
@@ -154,6 +158,38 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
         principalWeightMap = CollectionSupport.emptyMap();
         stringBasedPrincipals = CollectionSupport.emptySet();
     }
+    
+    
+    /**
+     * Gets the webflow ID for this descriptor (inclusive of the authn/ prefix).
+     * 
+     * @return webflow ID
+     * 
+     * @since 5.2.0
+     */
+    @NonnullAfterInit public String getFlowId() {
+        return flowId;
+    }
+    
+    /**
+     * Sets the flow ID for this descriptor.
+     * 
+     * <p>This defaults to the component ID, but can be overridden to allow multiple
+     * components to be defined for a given webflow.</p>
+     * 
+     * @param id
+     * 
+     * @since 5.2.0
+     */
+    public void setFlowId(@Nullable final String id) {
+        checkSetterPreconditions();
+        
+        flowId = StringSupport.trimOrNull(id);
+        if (id != null) {
+            Constraint.isTrue(flowId.startsWith("authn/"), "Flow ID must begin with authn/ prefix.");
+        }
+    }
+    
     
     /** {@inheritDoc} */
     public int getOrder() {
@@ -629,6 +665,14 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
             throw new ComponentInitializationException("AuthenticationResult serializer cannot be null");
         }
         
+        if (flowId == null) {
+            // Backfill flow ID with component ID.
+            flowId = ensureId();
+            if (!flowId.startsWith("authn/")) {
+                throw new ComponentInitializationException("Defaulted flow ID must begin with authn/ prefix.");
+            }
+        }
+        
         if (!stringBasedPrincipals.isEmpty()) {
             if (principalServiceManager == null) {
                 throw new ComponentInitializationException("PrincipalServiceManager cannot be null");
@@ -754,9 +798,14 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
 
     /** {@inheritDoc} */
     @Override public String toString() {
-        return MoreObjects.toStringHelper(this).add("flowId", getId()).add("supportsPassive", supportsPassive)
+        return MoreObjects.toStringHelper(this)
+                .add("id", getId())
+                .add("flowId", getFlowId())
+                .add("supportsPassive", supportsPassive)
                 .add("supportsForcedAuthentication", supportsForced)
-                .add("lifetime", lifetime).add("inactivityTimeout", inactivityTimeout).toString();
+                .add("lifetime", lifetime)
+                .add("inactivityTimeout", inactivityTimeout)
+                .toString();
     }
     
     /**

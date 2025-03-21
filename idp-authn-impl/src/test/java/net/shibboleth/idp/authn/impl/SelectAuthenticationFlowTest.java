@@ -54,14 +54,14 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         final AuthenticationContext authCtx = prc.getSubcontext(AuthenticationContext.class);
         assert authCtx != null;
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test1");
+        ActionTestingSupport.assertEvent(event, "authn/test1");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor attemptedFlow = authCtx.getAttemptedFlow();
         assert attemptedFlow != null && event != null;
 
-        Assert.assertEquals(attemptedFlow, authCtx.getPotentialFlows().get(event.getId()));
         Assert.assertEquals(attemptedFlow.getId(), "test1");
+        Assert.assertEquals(attemptedFlow, authCtx.getPotentialFlows().get("test1"));
     }
 
     @Test public void testNoRequestNoneActivePassive() {
@@ -70,13 +70,13 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.setIsPassive(true);
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test2");
+        ActionTestingSupport.assertEvent(event, "authn/test2");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor attemptedFlow = authCtx.getAttemptedFlow();
         assert attemptedFlow != null && event != null;
-        Assert.assertEquals(attemptedFlow, authCtx.getPotentialFlows().get(event.getId()));
         Assert.assertEquals(attemptedFlow.getId(), "test2");
+        Assert.assertEquals(attemptedFlow, authCtx.getPotentialFlows().get("test2"));
     }
 
     @Test public void testNoRequestNoneActiveIntermediate() {
@@ -85,13 +85,13 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.getIntermediateFlows().put("test1", authCtx.getPotentialFlows().get("test1"));
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test2");
+        ActionTestingSupport.assertEvent(event, "authn/test2");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor attemptedFlow = authCtx.getAttemptedFlow();
         assert attemptedFlow != null && event != null;
-        Assert.assertEquals(attemptedFlow, authCtx.getPotentialFlows().get(event.getId()));
         Assert.assertEquals(attemptedFlow.getId(), "test2");
+        Assert.assertEquals(attemptedFlow, authCtx.getPotentialFlows().get("test2"));
     }
     
     @Test public void testNoRequestActive() {
@@ -117,7 +117,9 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         assert event != null;
         
         Assert.assertNull(authCtx.getAuthenticationResult());
-        Assert.assertEquals(authCtx.getAttemptedFlow(), authCtx.getPotentialFlows().get(event.getId()));
+        // Skip the authn/ prefix in the event to find the flow ID to check for.
+        Assert.assertEquals(authCtx.getAttemptedFlow(),
+                authCtx.getPotentialFlows().get(event.getId().substring(event.getId().indexOf('/') + 1)));
     }
 
     @Test public void testRequestNoMatch() {
@@ -142,7 +144,7 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.addSubcontext(ppc, true);
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test3");
+        ActionTestingSupport.assertEvent(event, "authn/test3");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor attemptedFlow = authCtx.getAttemptedFlow();
@@ -161,7 +163,7 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.getPotentialFlows().get("test3").setSupportedPrincipals(principals);
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test3");
+        ActionTestingSupport.assertEvent(event, "authn/test3");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor attemptedFlow = authCtx.getAttemptedFlow();
@@ -223,7 +225,7 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.getPotentialFlows().get("test3").setSupportedPrincipals(principals);
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test3");
+        ActionTestingSupport.assertEvent(event, "authn/test3");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor attemptedFlow = authCtx.getAttemptedFlow();
@@ -247,7 +249,7 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.getPotentialFlows().get("test3").setSupportedPrincipals(principals);
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test3");
+        ActionTestingSupport.assertEvent(event, "authn/test3");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         final AuthenticationFlowDescriptor flow = authCtx.getAttemptedFlow();
@@ -273,7 +275,7 @@ public class SelectAuthenticationFlowTest extends BaseAuthenticationContextTest 
         authCtx.getPotentialFlows().get("test3").setSupportedPrincipals(CollectionSupport.singletonList(principals.get(0)));
         
         final Event event = action.execute(src);
-        ActionTestingSupport.assertEvent(event, "test3");
+        ActionTestingSupport.assertEvent(event, "authn/test3");
         
         Assert.assertNull(authCtx.getAuthenticationResult());
         Assert.assertEquals(authCtx.getAttemptedFlow(), authCtx.getPotentialFlows().get("test3"));

@@ -49,7 +49,8 @@
 
     <!-- Defaulted flows. -->
     
-    <bean p:id="authn/Password" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/Password" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/Password"
             p:order="%{idp.authn.Password.order:1000}"
             p:nonBrowserSupported="%{idp.authn.Password.nonBrowserSupported:true}"
             p:passiveAuthenticationSupported="%{idp.authn.Password.passiveAuthenticationSupported:true}"
@@ -70,7 +71,8 @@
         </property>
     </bean>
     
-    <bean p:id="authn/IPAddress" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/IPAddress" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/IPAddress"
             p:order="%{idp.authn.IPAddress.order:1000}"
             p:nonBrowserSupported="%{idp.authn.IPAddress.nonBrowserSupported:true}"
             p:passiveAuthenticationSupported="%{idp.authn.IPAddress.passiveAuthenticationSupported:true}"
@@ -91,7 +93,8 @@
         </property>
     </bean>
 
-    <bean p:id="authn/Function" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/Function" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/Function"
             p:order="%{idp.authn.Function.order:1000}"
             p:nonBrowserSupported="%{idp.authn.Function.nonBrowserSupported:true}"
             p:passiveAuthenticationSupported="%{idp.authn.Function.passiveAuthenticationSupported:true}"
@@ -112,7 +115,8 @@
         </property>
     </bean>
 
-    <bean p:id="authn/External" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/External" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/External"
             p:order="%{idp.authn.External.order:1000}"
             p:nonBrowserSupported="%{idp.authn.External.nonBrowserSupported:false}"
             p:passiveAuthenticationSupported="%{idp.authn.External.passiveAuthenticationSupported:false}"
@@ -133,7 +137,8 @@
         </property>
     </bean>
         
-    <bean p:id="authn/RemoteUser" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/RemoteUser" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/RemoteUser"
             p:order="%{idp.authn.RemoteUser.order:1000}"
             p:nonBrowserSupported="%{idp.authn.RemoteUser.nonBrowserSupported:false}"
             p:passiveAuthenticationSupported="%{idp.authn.RemoteUser.passiveAuthenticationSupported:false}"
@@ -154,7 +159,8 @@
         </property>
     </bean>
     
-    <bean p:id="authn/RemoteUserInternal" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/RemoteUserInternal" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/RemoteUserInternal"
             p:order="%{idp.authn.RemoteUserInternal.order:1000}"
             p:nonBrowserSupported="%{idp.authn.RemoteUserInternal.nonBrowserSupported:true}"
             p:passiveAuthenticationSupported="%{idp.authn.RemoteUserInternal.passiveAuthenticationSupported:false}"
@@ -175,7 +181,8 @@
         </property>
     </bean>
 
-    <bean p:id="authn/SAML" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/SAML" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/SAML"
             p:order="%{idp.authn.SAML.order:1000}"
             p:nonBrowserSupported="%{idp.authn.SAML.nonBrowserSupported:false}"
             p:passiveAuthenticationSupported="%{idp.authn.SAML.passiveAuthenticationSupported:true}"
@@ -196,7 +203,8 @@
         </property>
     </bean>
             
-    <bean p:id="authn/SPNEGO" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/SPNEGO" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/SPNEGO"
             p:order="%{idp.authn.SPNEGO.order:1000}"
             p:nonBrowserSupported="%{idp.authn.SPNEGO.nonBrowserSupported:false}"
             p:passiveAuthenticationSupported="%{idp.authn.SPNEGO.passiveAuthenticationSupported:false}"
@@ -217,7 +225,8 @@
         </property>
     </bean>
 
-    <bean p:id="authn/X509" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/X509" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/X509"
             p:order="%{idp.authn.X509.order:1000}"
             p:nonBrowserSupported="%{idp.authn.X509.nonBrowserSupported:false}"
             p:passiveAuthenticationSupported="%{idp.authn.X509.passiveAuthenticationSupported:false}"
@@ -238,7 +247,8 @@
         </property>
     </bean>
 
-    <bean p:id="authn/X509Internal" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/X509Internal" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/X509Internal"
             p:order="%{idp.authn.X509Internal.order:1000}"
             p:nonBrowserSupported="%{idp.authn.X509Internal.nonBrowserSupported:false}"
             p:passiveAuthenticationSupported="%{idp.authn.X509Internal.passiveAuthenticationSupported:false}"
@@ -259,7 +269,8 @@
         </property>
     </bean>
 
-    <bean p:id="authn/MFA" parent="shibboleth.AuthenticationFlow"
+    <bean id="authn/MFA" parent="shibboleth.AuthenticationFlow"
+            p:flowId="authn/MFA"
             p:order="%{idp.authn.MFA.order:1000}"
             p:nonBrowserSupported="%{idp.authn.MFA.nonBrowserSupported:true}"
             p:passiveAuthenticationSupported="%{idp.authn.MFA.passiveAuthenticationSupported:true}"

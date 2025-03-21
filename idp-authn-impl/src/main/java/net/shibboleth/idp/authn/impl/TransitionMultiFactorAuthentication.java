@@ -63,14 +63,15 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * {@link MultiFactorAuthenticationContext#getEvent()} (if set), or the current WebFlow event.</p>
  * 
  * <p>If a flow is returned, it is populated into the {@link MultiFactorAuthenticationContext}.
- * The flow is checked for the "authn/" prefix, and a login flow is checked against the
- * active result map to determine if it can be reused, in which case the action recurses itself.
- * Otherwise {@link EventIds#PROCEED_EVENT_ID}is signaled to run that flow.</p>
+ * The flow is checked for a matching {@link AuthenticationFlowDescriptor}, and any login flow
+ * is checked against the active result map to determine if it can be reused, in which case the
+ * action recurses itself. Otherwise {@link EventIds#PROCEED_EVENT_ID}is signaled to run that
+ * flow, whether a login flow or not.</p>
  * 
- * <p>By default, login flow transitions are validated against the request's requirements
+ * <p>By default, login flow transitions are also validated against the request's requirements
  * in terms of passive, forced re-authn, and non-browser compatibility.</p>
  * 
- * @pre <pre>ProfileRequestContext.getSubcontext(AuthenticationContext.class).getSubcontext(
+ * @pre <pre>ProfileRequestContext.ensureSubcontext(AuthenticationContext.class).getSubcontext(
  *      MultiFactorAuthenticationContext.class) != null</pre>
  * @post See above.
  * @event {@link EventIds#PROCEED_EVENT_ID}
@@ -262,18 +263,12 @@ public class TransitionMultiFactorAuthentication extends AbstractAuthenticationA
         assert isPreExecuteCalled();
 
         // Non-authentication flows can just be executed (via a "proceed" event).
+        // We identify them by the absence of a matching AuthenticationFlowDescriptor.
         final String flowId = Constraint.isNotNull(mfaContext.getNextFlowId(), "No previous flow");
-        if (!flowId.startsWith("authn/")) {
-            ActionSupport.buildProceedEvent(profileRequestContext);
-            return;
-        }
-
         final AuthenticationFlowDescriptor flow = authenticationContext.getAvailableFlows().get(flowId);
         if (flow == null) {
-            log.error("{} Targeted login flow '{}' is not configured, check available flow descriptors",
-                    getLogPrefix(), flowId);
-            ActionSupport.buildEvent(profileRequestContext, authenticationContext.isPassive() ?
-                    AuthnEventIds.NO_PASSIVE : AuthnEventIds.NO_POTENTIAL_FLOW);
+            log.debug("{} Calling non-login subflow: {}", getLogPrefix(), flowId);
+            ActionSupport.buildProceedEvent(profileRequestContext);
             return;
         }
         
@@ -324,6 +319,9 @@ public class TransitionMultiFactorAuthentication extends AbstractAuthenticationA
         
         // Set for compatibility with more standard runs of a login flow at the top level.
         authenticationContext.setAttemptedFlow(flow);
+        // For login flows, we need to override the webflow ID in the MFA context with the physical flow ID to run.
+        mfaContext.setNextWebFlowId(flow.getFlowId());
+        
         ActionSupport.buildProceedEvent(profileRequestContext);
     }
 // Checkstyle: CyclomaticComplexity ON

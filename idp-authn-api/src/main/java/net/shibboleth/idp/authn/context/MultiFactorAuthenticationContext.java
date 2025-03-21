@@ -52,8 +52,11 @@ public final class MultiFactorAuthenticationContext extends BaseContext {
     /** Login flow descriptor for the MFA flow. */
     @Nullable private AuthenticationFlowDescriptor mfaFlowDescriptor;
     
-    /** The next flow due to execute (or the currently executing flow during subflow execution). */
+    /** The next logical flow due to execute (or the currently executing flow during subflow execution). */
     @Nullable @NotEmpty private String nextFlowId;
+
+    /** The next webflow due to execute (or the currently executing web flow during subflow execution). */
+    @Nullable @NotEmpty private String nextWebFlowId;
 
     /** A SWF event to signal as the completion of the MFA flow. */
     @Nullable @NotEmpty private String event;
@@ -139,16 +142,46 @@ public final class MultiFactorAuthenticationContext extends BaseContext {
     /**
      * Set the next flow due to execute.
      * 
+     * <p>This also calls {@link #setNextWebFlowId(String)} automatically.</p>
+     * 
      * @param id flow ID
      * 
      * @return this context
      */
     @Nonnull public MultiFactorAuthenticationContext setNextFlowId(@Nullable @NotEmpty final String id) {
         nextFlowId = StringSupport.trimOrNull(id);
+        return setNextWebFlowId(nextFlowId);
+    }
+
+    /**
+     * Get the next webflow due to execute (or that is currently executing).
+     * 
+     * <p>This is distinct from the next "flow" in the case of login flows, to allow for the
+     * indirection between logical flow as a component designation and physical webflow implementation.</p>
+     * 
+     * @return  the ID of the next webflow to execute
+     * 
+     * @since 5.2.0
+     */
+    @Nullable @NotEmpty public String getNextWebFlowId() {
+        return nextWebFlowId;
+    }
+    
+    /**
+     * Set the next webflow due to execute.
+     * 
+     * @param id webflow ID
+     * 
+     * @return this context
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public MultiFactorAuthenticationContext setNextWebFlowId(@Nullable @NotEmpty final String id) {
+        nextWebFlowId = StringSupport.trimOrNull(id);
         
         return this;
     }
-    
+
     /**
      * Get an event that should be signaled as the result of the MFA flow.
      * 

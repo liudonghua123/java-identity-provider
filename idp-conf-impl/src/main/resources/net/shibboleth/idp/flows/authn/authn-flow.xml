@@ -35,7 +35,7 @@
    
     <!-- Check for an existing session, and do additional steps in that case. -->
     <decision-state id="TestForSession">
-        <if test="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.session.context.SessionContext)) != null and opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.session.context.SessionContext)).getIdPSession() != null"
+        <if test="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.session.context.SessionContext)) != null and opensamlProfileRequestContext.ensureSubcontext(T(net.shibboleth.idp.session.context.SessionContext)).getIdPSession() != null"
             then="SessionExists"
             else="FilterFlows" />
     </decision-state>
@@ -86,7 +86,7 @@
 
     <!-- Checks if authentication flow already completed c14n. -->
     <decision-state id="CheckSubjectCanonicalization">
-        <if test="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.authn.context.SubjectCanonicalizationContext)).getPrincipalName() == null"
+        <if test="opensamlProfileRequestContext.ensureSubcontext(T(net.shibboleth.idp.authn.context.SubjectCanonicalizationContext)).getPrincipalName() == null"
             then="PopulateSubjectCanonicalizationContext"
             else="DetectIdentitySwitch" />
     </decision-state>

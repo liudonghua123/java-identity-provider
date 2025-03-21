@@ -206,6 +206,14 @@
         </property>
     </bean>
     
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Redirect.RequestOrResponse"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Redirect">
+        <property name="requiredParameters">
+            <set>
+            </set>
+        </property>
+    </bean>
+    
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
         <property name="requiredParameters">
@@ -232,6 +240,14 @@
         </property>
     </bean>
     
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign.RequestOrResponse"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign">
+        <property name="requiredParameters">
+            <set>
+            </set>
+        </property>
+    </bean>
+    
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
         <property name="requiredParameters">
@@ -250,6 +266,14 @@
                     <value>SAMLRequest</value>
                     <value>SAMLResponse</value>
                 </set>
+            </set>
+        </property>
+    </bean>
+    
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST.RequestOrResponse"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST">
+        <property name="requiredParameters">
+            <set>
             </set>
         </property>
     </bean>

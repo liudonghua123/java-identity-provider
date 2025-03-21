@@ -144,6 +144,7 @@ public class AddAuthenticationStatementToAssertionTest extends OpenSAMLInitBaseT
         
         final AuthenticationFlowDescriptor fd = new AuthenticationFlowDescriptor();
         fd.setId("Test");
+        fd.setFlowId("authn/Test");
         fd.setResultSerializer(serializer);
         fd.initialize();
         

@@ -274,36 +274,10 @@
     </bean>
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.SOAP11"
-          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
-        <property name="requiredParameters">
-            <set>
-            </set>
-        </property>
-        <property name="uniqueParameters">
-            <set>
-            </set>
-        </property>
-        <property name="mutuallyExclusiveParameters">
-            <set>
-            </set>
-        </property>
-    </bean>
+          class="net.shibboleth.shared.servlet.impl.NoOpHttpServletRequestValidator" />
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML1.SOAP11"
-          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
-        <property name="requiredParameters">
-            <set>
-            </set>
-        </property>
-        <property name="uniqueParameters">
-            <set>
-            </set>
-        </property>
-        <property name="mutuallyExclusiveParameters">
-            <set>
-            </set>
-        </property>
-    </bean>
+          class="net.shibboleth.shared.servlet.impl.NoOpHttpServletRequestValidator" />
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML.IdPInitiated"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">

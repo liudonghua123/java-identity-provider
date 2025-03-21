@@ -38,11 +38,14 @@ import org.opensaml.saml.common.messaging.context.SAMLMessageReceivedEndpointCon
 import org.opensaml.saml.saml2.core.AuthnRequest;
 import org.slf4j.Logger;
 import net.shibboleth.shared.primitive.LoggerFactory;
+import net.shibboleth.shared.servlet.HttpServletRequestValidator;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.shibboleth.idp.authn.ExternalAuthentication;
@@ -80,6 +83,9 @@ public class SAMLAuthnController extends AbstractInitializableComponent {
     /** Map of binding short names to deduce inbound binding constant. */
     @Nonnull private Map<String,BindingDescriptor> bindingMap;
     
+    /** Map of binding short names to HttpServletRequest validator. */
+    @Nonnull private Map<String,HttpServletRequestValidator> validatorMap;
+    
     /** Constructor. */
     public SAMLAuthnController() {
         // PRC -> AC -> nested PRC
@@ -97,6 +103,8 @@ public class SAMLAuthnController extends AbstractInitializableComponent {
         samlContextLookupStrategy = scls;
         
         bindingMap = CollectionSupport.emptyMap();
+
+        validatorMap = CollectionSupport.emptyMap();
     }
     
     /**
@@ -135,6 +143,21 @@ public class SAMLAuthnController extends AbstractInitializableComponent {
         } else {
             bindingMap = CollectionSupport.emptyMap();
         }
+    }
+    
+    /**
+     * Set the HTTP request validators.
+     * 
+     * @param validators the validators map
+     */
+    public void setValidators(@Nullable final Map<String,HttpServletRequestValidator> validators) {
+        checkSetterPreconditions();
+        if (validators != null) {
+            validatorMap = CollectionSupport.copyToMap(validators);
+        } else {
+            validatorMap = CollectionSupport.emptyMap();
+        }
+        
     }
 
 // Checkstyle: CyclomaticComplexity OFF
@@ -229,6 +252,8 @@ public class SAMLAuthnController extends AbstractInitializableComponent {
             @Nonnull final HttpServletResponse httpResponse, @PathVariable @Nonnull @NotEmpty final String binding)
                     throws ExternalAuthenticationException, IOException {
         
+        validateRequest(httpRequest, binding);
+        
         final String key = httpRequest.getParameter("RelayState");
         if (key == null) {
             throw new ExternalAuthenticationException("No RelayState parameter, unable to resume flow execution");
@@ -272,6 +297,30 @@ public class SAMLAuthnController extends AbstractInitializableComponent {
         }
         
         ExternalAuthentication.finishExternalAuthentication(key, httpRequest, httpResponse);
+    }
+
+    /**
+     * Validate the inbound HTTP request.
+     * 
+     * @param httpRequest the request to validate
+     * @param binding a key for the inbound binding
+     * 
+     * @throws ExternalAuthenticationException if the request is determined to be invalid
+     */
+    private void validateRequest(@Nonnull final HttpServletRequest httpRequest, @Nonnull final String binding)
+            throws ExternalAuthenticationException {
+
+        final HttpServletRequestValidator validator = validatorMap.get(binding);
+        if (validator != null) {
+            try {
+                validator.validate(httpRequest);
+            } catch (final ServletException e) {
+                throw new ExternalAuthenticationException("HttpServletRequest failed validation", e);
+            }
+        } else {
+            log.warn("No HTTP request validator registered for inbound binding '{}', skipping evaluation", binding);
+        }
+
     }
     
 }

@@ -60,8 +60,13 @@
         p:cSPDigester-ref="shibboleth.CSPDigester"
         p:cSPNonceGenerator-ref="shibboleth.CSPNonce" />
     <bean id="shibboleth.SAMLAuthnPOSTController" class="net.shibboleth.idp.saml.saml2.profile.impl.SAMLAuthnController"
+        p:validators-ref="shibboleth.SAMLAuthnPOSTController.HttpServletRequestValidatorMap"
         p:inboundBindings-ref="shibboleth.OutgoingSAML2SSOBindings" />
     <bean id="shibboleth.RaiseErrorController" class="net.shibboleth.shared.spring.error.ErrorRaisingController" />
+    
+    <util:map id="shibboleth.SAMLAuthnPOSTController.HttpServletRequestValidatorMap">
+        <entry key="POST" value-ref="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST" />
+    </util:map>
 
     <!-- Exception handling -->
     

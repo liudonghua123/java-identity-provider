@@ -178,10 +178,20 @@
     <!-- HTTP request validator beans, which are defined here because are binding-specific. -->
 
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract" abstract="true"
-          class="net.shibboleth.shared.servlet.impl.BasicHttpServletRequestParametersValidator" />
+          class="net.shibboleth.shared.servlet.impl.BasicHttpServletRequestParametersValidator"
+          p:enforceAllowedParameters="%{idp.http.saml.enforceAllowedParameters:false}" />
 
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Redirect"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>SAMLEncoding</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
                 <value>SAMLRequest</value>
@@ -190,6 +200,7 @@
         <property name="uniqueParameters">
             <set>
                 <value>SAMLRequest</value>
+                <value>SAMLResponse</value>
                 <value>SAMLEncoding</value>
                 <value>RelayState</value>
                 <value>SigAlg</value>
@@ -208,6 +219,16 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Redirect.RequestOrResponse"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Redirect">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>SAMLResponse</value>
+                <value>SAMLEncoding</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
             </set>
@@ -216,6 +237,15 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+                <value>KeyInfo</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
                 <value>SAMLRequest</value>
@@ -224,6 +254,7 @@
         <property name="uniqueParameters">
             <set>
                 <value>SAMLRequest</value>
+                <value>SAMLResponse</value>
                 <value>RelayState</value>
                 <value>SigAlg</value>
                 <value>Signature</value>
@@ -242,6 +273,16 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign.RequestOrResponse"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>SAMLResponse</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+                <value>KeyInfo</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
             </set>
@@ -250,6 +291,12 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>RelayState</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
                 <value>SAMLRequest</value>
@@ -258,6 +305,8 @@
         <property name="uniqueParameters">
             <set>
                 <value>SAMLRequest</value>
+                <value>SAMLResponse</value>
+                <value>RelayState</value>
             </set>
         </property>
         <property name="mutuallyExclusiveParameters">
@@ -272,6 +321,13 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST.RequestOrResponse"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLRequest</value>
+                <value>SAMLResponse</value>
+                <value>RelayState</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
             </set>
@@ -280,6 +336,12 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.Artifact"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLart</value>
+                <value>RelayState</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
                 <value>SAMLart</value>
@@ -305,6 +367,14 @@
     
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML.IdPInitiated"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="allowedParameters">
+            <set>
+                <value>providerId</value>
+                <value>shire</value>
+                <value>target</value>
+                <value>time</value>
+            </set>
+        </property>
         <property name="requiredParameters">
             <set>
                 <value>providerId</value>

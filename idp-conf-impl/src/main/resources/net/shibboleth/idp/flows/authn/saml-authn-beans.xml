@@ -199,7 +199,8 @@
         p:messageEncoderFactory-ref="messageEncoderFactory"
         p:messageHandler="#{getObject('shibboleth.BindingSpecificMessageHandler')}" />
 
-    <!-- This is mostly a placeholder in case we get forced to support other bindings at some point. -->
+    <!-- This is mostly a placeholder in case we get forced to support other bindings at some point.
+         NOTE: If do support other bindings, need to also update HTTP validators defined in mvc-beans.xml. -->
 
     <bean id="messageDecoderFactory" class="net.shibboleth.idp.saml.profile.impl.SpringAwareMessageDecoderFactory">
         <property name="beanMappings">

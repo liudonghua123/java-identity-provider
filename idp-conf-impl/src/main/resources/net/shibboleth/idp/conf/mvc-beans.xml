@@ -65,7 +65,7 @@
     <bean id="shibboleth.RaiseErrorController" class="net.shibboleth.shared.spring.error.ErrorRaisingController" />
     
     <util:map id="shibboleth.SAMLAuthnPOSTController.HttpServletRequestValidatorMap">
-        <entry key="POST" value-ref="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST" />
+        <entry key="POST" value-ref="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST.Response" />
     </util:map>
 
     <!-- Exception handling -->

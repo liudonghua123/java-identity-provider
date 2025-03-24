@@ -21,7 +21,6 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -78,7 +77,7 @@ public class HTPasswdCredentialValidator extends AbstractUsernamePasswordCredent
     /** Constructor. */
     public HTPasswdCredentialValidator() {
         lastModified = 0;
-        credentialMap = new ConcurrentHashMap<>();
+        credentialMap = new HashMap<>();
     }
     
     /**
@@ -128,10 +127,11 @@ public class HTPasswdCredentialValidator extends AbstractUsernamePasswordCredent
             @Nonnull final UsernamePasswordContext usernamePasswordContext,
             @Nullable final WarningHandler warningHandler,
             @Nullable final ErrorHandler errorHandler) throws Exception {
-        
+
         final String username = usernamePasswordContext.getTransformedUsername();
+        assert username != null;
         
-        final String passwd = credentialMap.get(username);
+        final String passwd = getCredential(username);
         if (passwd == null) {
             log.debug("{} Username '{}' not found in password resource", getLogPrefix(), username);
             final LoginException e = new LoginException(AuthnEventIds.UNKNOWN_USERNAME); 
@@ -170,9 +170,7 @@ public class HTPasswdCredentialValidator extends AbstractUsernamePasswordCredent
      */
     private boolean authenticate(@Nonnull final UsernamePasswordContext usernamePasswordContext,
             @Nonnull final String storedPassword) {
-        
-        refreshCredentials();
-        
+                
         // test Apache MD5 variant encrypted password
         if (storedPassword.startsWith("$apr1$")) {
             if (storedPassword.equals(Md5Crypt.apr1Crypt(usernamePasswordContext.getPassword(), storedPassword))) {
@@ -191,26 +189,31 @@ public class HTPasswdCredentialValidator extends AbstractUsernamePasswordCredent
     }
 
     /**
-     * Check for file refresh.
+     * Check for file refresh and return the matching password.
+     * 
+     * @param username record to fetch
+     * 
+     * @return matching password or null 
      */
-    private void refreshCredentials() {
+    @Nullable private synchronized String getCredential(@Nonnull final String username) {
         final Resource resource = htPasswdResource;
 
-        if (resource == null) {
-            // Nothing to do.
-            return;
-        }
-        
         try {
-            if (resource.isFile() && resource.exists() && resource.lastModified() > lastModified) {
-                try (final InputStream is = resource.getInputStream()) {
-                    credentialMap.clear();
-                    credentialMap.putAll(readCredentials(is));
+            if (resource != null && resource.isFile() && resource.exists()) {
+                final long modTime = resource.lastModified();
+                if (modTime > lastModified) {
+                    try (final InputStream is = resource.getInputStream()) {
+                        credentialMap.clear();
+                        credentialMap.putAll(readCredentials(is));
+                    }
+                    lastModified = modTime;
                 }
             }
         } catch (final IOException e) {
             log.error("{} Error reloading credentials", getLogPrefix(), e);
         }
+        
+        return credentialMap.get(username);
     }
     
     /**

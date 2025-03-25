@@ -141,6 +141,62 @@ public class LoginFlowTest extends AbstractFlowTest {
     }
 
     @Test
+    public void testLoginWithURL1() throws Exception {
+        final String service = "https://sso.example.org/?foo=bar";
+        externalContext.getMockRequestParameterMap().put("service", service);
+        overrideEndStateOutput(FLOW_ID, "RedirectToService");
+
+        final FlowExecutionResult result = flowExecutor.launchExecution(FLOW_ID, null, externalContext);
+        final FlowExecutionOutcome outcome = result.getOutcome();
+        assertEquals(outcome.getId(), "RedirectToService");
+        
+        final String url = externalContext.getExternalRedirectUrl();
+        assertTrue(url.startsWith(service + "&ticket=ST-"));
+    }
+
+    /**
+     * This test would pass in the original implementation because Spring's URI parser
+     * leaves the existing parameter content unmolested and doesn't encode the ; or =
+     * characters inside the JSESSIONID suffix.
+     * 
+     * It's not obvious that's desired or useful anyway because leaving JSESSIONID "inside"
+     * the foo parameter's value likely wouldn't work anyway, anymore than our changed code
+     * (which encodes the two characters in the value) does.
+     * 
+     * I think this could only "work" by special casing it in the CAS code to detect and
+     * pull off JSESSIONID (or any other separated content) and re-appending it to the URL
+     * after adding the ticker parameter.
+     */
+    @Test(enabled=false)
+    public void testLoginWithURL2() throws Exception {
+        final String service = "https://sso.example.org/?foo=bar;JSESSIONID=123456789";
+        externalContext.getMockRequestParameterMap().put("service", service);
+        overrideEndStateOutput(FLOW_ID, "RedirectToService");
+
+        final FlowExecutionResult result = flowExecutor.launchExecution(FLOW_ID, null, externalContext);
+        final FlowExecutionOutcome outcome = result.getOutcome();
+        assertEquals(outcome.getId(), "RedirectToService");
+        
+        final String url = externalContext.getExternalRedirectUrl();
+        assertTrue(url.startsWith(service + "&ticket=ST-"));
+    }
+
+    @Test
+    public void testLoginWithExistingTicketParam() throws Exception {
+        // Notably, this seems like a pretty broken idea, but the old code allowed it, so....
+        final String service = "https://sso.example.org/?ticket=zorkmid";
+        externalContext.getMockRequestParameterMap().put("service", service);
+        overrideEndStateOutput(FLOW_ID, "RedirectToService");
+
+        final FlowExecutionResult result = flowExecutor.launchExecution(FLOW_ID, null, externalContext);
+        final FlowExecutionOutcome outcome = result.getOutcome();
+        assertEquals(outcome.getId(), "RedirectToService");
+        
+        final String url = externalContext.getExternalRedirectUrl();
+        assertTrue(url.startsWith(service + "&ticket=ST-"));
+    }
+
+    @Test
     public void testLoginStartSession() throws Exception {
         // The service below is registered for single logout,
         // which triggers attaching an SPSession to the IdPSession

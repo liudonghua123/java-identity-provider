@@ -363,6 +363,16 @@
         p:cookiePath="%{idp.cookie.path:/}"
         p:maxAge="%{idp.cookie.maxAge:31536000}" />
 
+    <!--
+    Helper for caching username in cookie in authn flows. This is global for optional use by deployers in custom logic.
+    -->
+    <bean id="shibboleth.authn.UsernameCookieManager" lazy-init="true"
+        class="net.shibboleth.shared.security.EncryptedCookieManager"
+        p:dataSealer="#{'%{idp.authn.usernameCookieName:}'.trim().isEmpty() ? null : getObject('shibboleth.DataSealer')}"
+        p:cookieManager-ref="shibboleth.PersistentCookieManager"
+        p:cookieName="%{idp.authn.usernameCookieName:}" />
+        
+
     <bean id="shibboleth.StorageService" lazy-init="true"
         class="%{idp.storage.StorageService:org.opensaml.storage.impl.MemoryStorageService}"
         p:cleanupInterval="%{idp.storage.cleanupInterval:PT10M}" />

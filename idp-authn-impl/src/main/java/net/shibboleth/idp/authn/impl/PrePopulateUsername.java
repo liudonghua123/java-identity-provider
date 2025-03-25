@@ -36,12 +36,9 @@ import net.shibboleth.shared.annotation.constraint.NonnullBeforeExec;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.logic.Constraint;
-import net.shibboleth.shared.net.CookieManager;
-import net.shibboleth.shared.net.URISupport;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.shared.primitive.StringSupport;
-import net.shibboleth.shared.security.DataSealer;
-import net.shibboleth.shared.security.DataSealerException;
+import net.shibboleth.shared.security.EncryptedCookieManager;
 
 /**
  * An action to populate a username into a cleared {@link UsernamePasswordContext}, either from a form
@@ -65,15 +62,9 @@ public class PrePopulateUsername extends AbstractExtractionAction {
 
     /** Form parameter name to carry username. */
     @Nonnull @NotEmpty private String usernameFieldName;
-
-    /** Username cookie name. */
-    @Nullable @NotEmpty private String cookieName;
     
     /** Optional cookie manager to use. */
-    @Nullable private CookieManager cookieManager;
-
-    /** Optional data sealer to use. */
-    @Nullable private DataSealer dataSealer;
+    @Nullable private EncryptedCookieManager cookieManager;
     
     /** Order to pull username from. */
     @Nonnull private List<String> precedence;
@@ -117,36 +108,14 @@ public class PrePopulateUsername extends AbstractExtractionAction {
     }
 
     /**
-     * Set cookie name to use for cached username.
-     * 
-     * @param name cookie name
-     */
-    public void setCookieName(@Nullable final String name) {
-        checkSetterPreconditions();
-
-        cookieName = StringSupport.trimOrNull(name);
-    }
-
-    /**
-     * Sets optional {@link CookieManager} to use.
+     * Sets optional {@link EncryptedCookieManager} to use.
      * 
      * @param manager cookie manager
      */
-    public void setCookieManager(@Nullable final CookieManager manager) {
+    public void setEncryptedCookieManager(@Nullable final EncryptedCookieManager manager) {
         checkSetterPreconditions();
         
         cookieManager = manager;
-    }
-
-    /**
-     * Sets optional {@link DataSealer} to use.
-     * 
-     * @param sealer data sealer
-     */
-    public void setDataSealer(@Nullable final DataSealer sealer) {
-        checkSetterPreconditions();
-        
-        dataSealer = sealer;
     }
     
     /**
@@ -258,23 +227,7 @@ public class PrePopulateUsername extends AbstractExtractionAction {
      * @return username from existing sealed cookie, or null
      */
     @Nullable private String getUsernameFromCookie(@Nonnull final ProfileRequestContext profileRequestContext) {
-        
-        if (cookieManager != null && dataSealer != null && cookieName != null) {
-            final String cookie = URISupport.doURLDecode(cookieManager.getCookieValue(cookieName, null));
-            if (cookie != null) {
-                try {
-                    assert dataSealer != null;
-                    return dataSealer.unwrap(cookie);
-                } catch (final DataSealerException e) {
-                    log.warn("{} Unable to unwrap sealed username cookie", getLogPrefix(), e);
-                    assert cookieName != null;
-                    assert cookieManager != null;
-                    cookieManager.unsetCookie(cookieName);
-                }
-            }
-        }
-        
-        return null;
+        return cookieManager != null ? cookieManager.readCookie() : null;
     }
     
     /**

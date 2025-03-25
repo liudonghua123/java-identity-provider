@@ -89,6 +89,18 @@
     </jdbc:initialize-database>
 
     <!--
+    <util:map id="shibboleth.CorsConfigurations" value-type="org.springframework.web.cors.CorsConfiguration">
+        <entry key="/admin/mdquery">
+            <bean class="org.springframework.web.cors.CorsConfiguration"
+                p:allowedOrigins="https://sp.example.org"
+                p:allowedMethods="GET,POST"
+                p:allowedHeaders="Authorization"
+                p:maxAge="1800" />
+        </entry>
+    </util:map>
+    -->
+    
+    <!--
     <bean id="shibboleth.authn.TOTP.SeedSource" parent="shibboleth.authn.TOTP.StaticSeedSource">
         <property name="seeds">
             <map>

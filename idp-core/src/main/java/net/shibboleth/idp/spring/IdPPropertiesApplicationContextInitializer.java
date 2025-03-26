@@ -14,9 +14,13 @@
 
 package net.shibboleth.idp.spring;
 
+import java.io.File;
+import java.util.Collection;
+
 import javax.annotation.Nonnull;
 
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
+import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.spring.context.AbstractPropertiesApplicationContextInitializer;
 
 /**
@@ -33,6 +37,9 @@ public class IdPPropertiesApplicationContextInitializer
 
     /** Property that controls auto-search for property sources. */
     @Nonnull @NotEmpty public static final String IDP_AUTOSEARCH_PROPERTY = "idp.searchForProperties";
+
+    /** Property that controls auto-search location root for property sources. */
+    @Nonnull @NotEmpty public static final String IDP_AUTOSEARCH_ROOT = "conf";
 
     /** Target resource to be searched for. */
     @Nonnull public static final String IDP_PROPERTIES = "/conf/idp.properties";
@@ -82,6 +89,18 @@ public class IdPPropertiesApplicationContextInitializer
         return IDP_AUTOSEARCH_PROPERTY;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    @Nonnull @NotEmpty protected String getAutoSearchRoot() {
+        return IDP_AUTOSEARCH_ROOT;
+    }
+    
+    /** {@inheritDoc} */
+    @Override
+    @Nonnull @NotEmpty protected Collection<String> getExcludedSearchPaths() {
+        return CollectionSupport.singletonList("attributes" + File.separatorChar);
+    }
+    
     /** {@inheritDoc} */
     @Override
     @Nonnull

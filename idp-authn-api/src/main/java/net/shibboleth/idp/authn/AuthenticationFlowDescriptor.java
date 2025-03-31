@@ -172,12 +172,12 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     }
     
     /**
-     * Sets the flow ID for this descriptor.
+     * Sets the webflow ID for this descriptor.
      * 
      * <p>This defaults to the component ID, but can be overridden to allow multiple
      * components to be defined for a given webflow.</p>
      * 
-     * @param id
+     * @param id webflow ID
      * 
      * @since 5.2.0
      */

@@ -318,6 +318,7 @@ public class OutputConfig extends AbstractProfileAction {
      */
     private static class PrincipalSerializer extends StdSerializer<Principal> {
 
+        /** Serialization ID. */
         private static final long serialVersionUID = 8948390099419865058L;
 
         /**
@@ -343,6 +344,9 @@ public class OutputConfig extends AbstractProfileAction {
      * Custom serializer for {@link Principal} objects in config.
      */
     private static class RequestedAttributeSerializer extends StdSerializer<RequestedAttribute> {
+
+        /** Serialization ID. */
+        private static final long serialVersionUID = 253237036437497897L;
 
         /**
          * Constructor.

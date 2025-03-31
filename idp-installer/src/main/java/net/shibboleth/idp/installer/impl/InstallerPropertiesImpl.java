@@ -551,8 +551,7 @@ public class InstallerPropertiesImpl  {
         final Integer result;
         try {
             result = Integer.valueOf(val);
-        }
-        catch (final NumberFormatException e) {
+        } catch (final NumberFormatException e) {
             log.error("Provided value for property {} ({}') was not an integer", InstallerProperties.SEALER_ALIAS, val);
             throw new BuildException(e);
         }
@@ -576,9 +575,9 @@ public class InstallerPropertiesImpl  {
     }
 
     /** 
-     * Get the key size for signing, encryption and backchannel
+     * Get the key size for signing, encryption and backchannel.
      * 
-     * @return the keysize, default is {@value #DEFAULT_KEY_SIZE}.
+     * @return the keysize, default is {link #DEFAULT_KEY_SIZE}.
      */
     public int getKeySize() {
         return keySize;

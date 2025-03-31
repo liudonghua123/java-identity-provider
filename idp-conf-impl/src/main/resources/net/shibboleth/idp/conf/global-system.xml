@@ -168,6 +168,7 @@
     <import resource="subject-c14n-system.xml" />
     <import resource="profile-intercept-system.xml" />
     <import resource="cas-protocol-system.xml" />
+    <import resource="metrics-system.xml" />
     <import resource="admin-system.xml" />
     <import resource="primitives.xml" />
     <import resource="conditions.xml" />

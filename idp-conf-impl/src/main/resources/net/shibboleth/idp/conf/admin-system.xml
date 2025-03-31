@@ -13,7 +13,6 @@
        default-destroy-method="destroy">
 
     <import resource="conditional:${idp.home}/conf/admin/general-admin.xml" />
-    <import resource="${idp.home}/conf/admin/metrics.xml" />
     <import resource="conditional:${idp.home}/conf/admin/unlock-keys.xml" />
 
     <!-- Management bean to collect and expose AdministrativeFlowDescriptors. -->
@@ -127,23 +126,6 @@
     </bean>
 
     <bean parent="shibboleth.AdminFlow"
-            c:id="http://shibboleth.net/ns/profiles/metrics"
-            p:loggingId="%{idp.metrics.logging:Metrics}"
-            p:policyNameLookupStrategy-ref="shibboleth.metrics.AccessPolicyStrategy"
-            p:nonBrowserSupported="%{idp.metrics.nonBrowserSupported:false}"
-            p:authenticated="%{idp.metrics.authenticated:false}"
-            p:resolveAttributes="%{idp.metrics.resolveAttributes:false}">
-        <property name="postAuthenticationFlows">
-            <bean parent="shibboleth.CommaDelimStringArray"
-                c:_0="#{'%{idp.metrics.postAuthenticationFlows:}'.trim()}" />
-        </property>
-        <property name="defaultAuthenticationMethodsByString">
-            <bean parent="shibboleth.CommaDelimStringArray"
-                c:_0="#{'%{idp.metrics.defaultAuthenticationMethods:}'.trim()}" />
-        </property>
-    </bean>
-
-    <bean parent="shibboleth.AdminFlow"
             c:id="http://shibboleth.net/ns/profiles/hello"
             p:loggingId="%{idp.hello.logging:Hello}"
             p:policyName="%{idp.hello.accessPolicy:AccessByAdminUser}"
@@ -241,112 +223,6 @@
         p:principalServiceManager-ref="shibboleth.PrincipalServiceManager"
         p:issuer="%{idp.admin.entityID:%{idp.entityID}}"
         p:nonBrowserSupported="false" />
-
-    <!-- Function for returning custom access control policies for access to metrics. -->
-
-    <bean id="shibboleth.metrics.AccessPolicyStrategy" parent="shibboleth.ContextFunctions.Expression"
-        c:expression="#custom.get('policyMap').get(#input.getSubcontext(T(net.shibboleth.idp.profile.context.SpringRequestContext)).getRequestContext().getFlowScope().get('metricId')) ?: #custom.get('defaultPolicy')"
-        c:outputType="#{T(java.lang.String)}">
-        <property name="customObject">
-            <map>
-                <entry key="policyMap" value-ref="shibboleth.metrics.AccessPolicyMap" />
-                <entry key="defaultPolicy" value-ref="shibboleth.metrics.DefaultAccessPolicy" />
-            </map>
-        </property>
-    </bean>
-    
-    <!-- MetricRegistry we can control with logging categories. -->
-    <bean id="shibboleth.metrics.MetricRegistry"
-        class="org.opensaml.core.metrics.impl.FilteredMetricRegistry"
-        p:metricFilter-ref="shibboleth.metrics.LoggerDrivenMetricFilter" />
-        
-    <bean id="shibboleth.metrics.LoggerDrivenMetricFilter"
-        class="org.opensaml.core.metrics.LoggerDrivenMetricFilter"
-        c:_0="metrics."
-        c:_1="#{getObject('shibboleth.metrics.MetricLevelMap')}" />
-        
-    <!-- Parent beans for registering MetricSets and Metrics. -->
-    
-    <bean id="shibboleth.metrics.RegisterMetricSets" abstract="true"
-        class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:targetObject-ref="shibboleth.metrics.MetricRegistry"
-        p:targetMethod="registerMultiple" />
-
-    <bean id="shibboleth.metrics.RegisterMetric" abstract="true"
-        class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:targetObject-ref="shibboleth.metrics.MetricRegistry"
-        p:targetMethod="register" />
-        
-    <bean id="shibboleth.metrics.HTTPReporter" abstract="true" destroy-method="stop"
-        class="org.opensaml.core.metrics.impl.HTTPReporter"
-        c:registry-ref="shibboleth.metrics.MetricRegistry"
-        c:filter="#{null}"
-        p:httpClient-ref="shibboleth.InternalHttpClient" />
-    
-    <!-- Some predefined metric sets, only created if installed by user. -->
-    
-    <bean id="shibboleth.metrics.CoreGaugeSet" class="org.opensaml.core.metrics.impl.CoreGaugeSet" lazy-init="true" />
-    
-    <bean id="shibboleth.metrics.ModuleGaugeSet" class="net.shibboleth.idp.module.impl.ModuleGaugeSet" lazy-init="true" />
-
-    <bean id="shibboleth.metrics.IdPGaugeSet" class="net.shibboleth.idp.metrics.impl.IdPGaugeSet" lazy-init="true"
-        p:exposedProperties="#{getObject('shibboleth.metrics.ExposedProperties')}" />
-
-    <bean id="shibboleth.metrics.InstallableComponents"
-        class="net.shibboleth.idp.admin.impl.InstallableComponentGaugeSet" lazy-init="true"
-       p:idpUpdateUrls-ref="%{idp.updateCheck.urls:shibboleth.IdPUpdateCheckUrls}"
-       p:httpClient-ref="%{idp.updateCheck.httpClient:shibboleth.InternalHttpClient}"
-       p:securityParams="#{ environment.containsProperty('idp.updateCheck.httpSecurityParameters') ? getObject('idp.updateCheck.httpSecurityParameters') :null}"/>
-    
-    <bean id="shibboleth.metrics.LoggingGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.logging"
-        p:service-ref="shibboleth.LoggingService" />
-    
-    <bean id="shibboleth.metrics.AccessControlGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.accesscontrol"
-        p:service-ref="shibboleth.ReloadableAccessControlService" />
-
-    <bean id="shibboleth.metrics.MetadataGaugeSet"
-        class="net.shibboleth.idp.saml.metadata.impl.MetadataResolverServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.metadata"
-        p:service-ref="shibboleth.MetadataResolverService" />
-
-    <bean id="shibboleth.metrics.RelyingPartyGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.relyingparty"
-        p:service-ref="shibboleth.RelyingPartyResolverService" />
-
-    <bean id="shibboleth.metrics.NameIdentifierGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.nameid"
-        p:service-ref="shibboleth.NameIdentifierGenerationService" />
-
-    <bean id="shibboleth.metrics.AttributeRegistryGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.attribute.registry"
-        p:service-ref="shibboleth.AttributeRegistryService" />
-
-    <bean id="shibboleth.metrics.AttributeResolverGaugeSet"
-        class="net.shibboleth.idp.attribute.resolver.impl.AttributeResolverServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.attribute.resolver"
-        p:service-ref="shibboleth.AttributeResolverService" />
-
-    <bean id="shibboleth.metrics.AttributeFilterGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.attribute.filter"
-        p:service-ref="shibboleth.AttributeFilterService" />
-
-    <bean id="shibboleth.metrics.CASServiceRegistryGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.cas.registry"
-        p:service-ref="shibboleth.ReloadableCASServiceRegistry" />
-
-    <bean id="shibboleth.metrics.ManagedBeanGaugeSet"
-        class="net.shibboleth.shared.service.ReloadableServiceGaugeSet" lazy-init="true"
-        c:metricName="net.shibboleth.idp.managedbean"
-        p:service-ref="shibboleth.ManagedBeanService" />
 
     <util:list id="shibboleth.IdPUpdateCheckUrls">
         <value>https://shibboleth.net/downloads/identity-provider/plugins/idp-versions.properties</value>

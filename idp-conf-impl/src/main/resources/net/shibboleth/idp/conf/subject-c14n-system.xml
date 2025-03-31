@@ -141,7 +141,7 @@
         p:transforms="#{getObject('shibboleth.NameTransforms')}" />
 
     <bean id="c14n/SAML2Transform" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization"
-        p:activationCondition-ref="shibboleth.NameTransformPredicate"
+        p:activationCondition="#{getObject('shibboleth.NameTransformPredicate') ?: getObject('shibboleth.Conditions.FALSE')}"
         p:formats="#{getObject('shibboleth.NameTransformFormats')}"
         p:decoder="#{getObject('shibboleth.SAML2Transform.NameIDDecoder') ?: getObject('TransformingNameIDDecoder')}" />
 
@@ -152,7 +152,7 @@
         p:transforms="#{getObject('shibboleth.ProxyNameTransforms')}" />
 
     <bean id="c14n/SAML2ProxyTransform" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization"
-        p:activationCondition-ref="shibboleth.ProxyNameTransformPredicate"
+        p:activationCondition="#{getObject('shibboleth.ProxyNameTransformPredicate') ?: getObject('shibboleth.Conditions.FALSE')}"
         p:formats="#{getObject('shibboleth.ProxyNameTransformFormats')}"
         p:decoder="#{getObject('shibboleth.SAML2ProxyTransform.NameIDDecoder') ?: getObject('ProxyTransformingNameIDDecoder')}" />
                
@@ -163,7 +163,7 @@
         p:transforms="#{getObject('shibboleth.NameTransforms')}" />
 
     <bean id="c14n/SAML1Transform" class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization"
-        p:activationCondition-ref="shibboleth.NameTransformPredicate"
+        p:activationCondition="#{getObject('shibboleth.NameTransformPredicate') ?: getObject('shibboleth.Conditions.FALSE')}"
         p:formats="#{getObject('shibboleth.NameTransformFormats')}"
         p:decoder="#{getObject('shibboleth.SAML1Transform.NameIdentifierDecoder') ?: getObject('TransformingNameIdentifierDecoder')}" />
      

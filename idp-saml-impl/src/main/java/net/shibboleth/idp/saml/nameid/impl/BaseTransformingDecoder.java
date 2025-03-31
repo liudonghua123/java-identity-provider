@@ -82,15 +82,18 @@ public abstract class BaseTransformingDecoder extends AbstractIdentifiableInitia
      * 
      * @param newTransforms collection of replacement transforms
      */
-    public void setTransforms(@Nonnull final Collection<Pair<String,String>> newTransforms) {
+    public void setTransforms(@Nullable final Collection<Pair<String,String>> newTransforms) {
         checkSetterPreconditions();
-        Constraint.isNotNull(newTransforms, "Transforms collection cannot be null");
         
-        transforms = new ArrayList<>();
-        for (final Pair<String,String> p : newTransforms) {
-            final Pattern pattern = Pattern.compile(StringSupport.trimOrNull(p.getFirst()));
-            transforms.add(new Pair<>(pattern, Constraint.isNotNull(
-                    StringSupport.trimOrNull(p.getSecond()), "Replacement expression cannot be null")));
+        if (newTransforms == null) {
+            transforms = CollectionSupport.emptyList();
+        } else {
+            transforms = new ArrayList<>();
+            for (final Pair<String,String> p : newTransforms) {
+                final Pattern pattern = Pattern.compile(StringSupport.trimOrNull(p.getFirst()));
+                transforms.add(new Pair<>(pattern, Constraint.isNotNull(
+                        StringSupport.trimOrNull(p.getSecond()), "Replacement expression cannot be null")));
+            }
         }
     }
     

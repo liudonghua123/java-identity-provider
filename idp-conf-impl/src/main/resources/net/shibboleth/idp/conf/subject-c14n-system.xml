@@ -138,33 +138,33 @@
         class="net.shibboleth.idp.saml.nameid.impl.TransformingNameIDDecoder"
         p:lowercase="%{idp.c14n.saml.lowercase:false}"
         p:uppercase="%{idp.c14n.saml.uppercase:false}"
-        p:transforms-ref="shibboleth.NameTransforms" />
+        p:transforms="#{getObject('shibboleth.NameTransforms')}" />
 
     <bean id="c14n/SAML2Transform" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization"
         p:activationCondition-ref="shibboleth.NameTransformPredicate"
-        p:formats-ref="shibboleth.NameTransformFormats"
+        p:formats="#{getObject('shibboleth.NameTransformFormats')}"
         p:decoder="#{getObject('shibboleth.SAML2Transform.NameIDDecoder') ?: getObject('TransformingNameIDDecoder')}" />
 
     <bean id="ProxyTransformingNameIDDecoder" lazy-init="true"
         class="net.shibboleth.idp.saml.nameid.impl.TransformingNameIDDecoder"
         p:lowercase="%{idp.c14n.saml.proxy.lowercase:false}"
         p:uppercase="%{idp.c14n.saml.proxy.uppercase:false}"
-        p:transforms-ref="shibboleth.ProxyNameTransforms" />
+        p:transforms="#{getObject('shibboleth.ProxyNameTransforms')}" />
 
     <bean id="c14n/SAML2ProxyTransform" class="net.shibboleth.idp.saml.nameid.impl.NameIDCanonicalization"
         p:activationCondition-ref="shibboleth.ProxyNameTransformPredicate"
-        p:formats-ref="shibboleth.ProxyNameTransformFormats"
+        p:formats="#{getObject('shibboleth.ProxyNameTransformFormats')}"
         p:decoder="#{getObject('shibboleth.SAML2ProxyTransform.NameIDDecoder') ?: getObject('ProxyTransformingNameIDDecoder')}" />
                
     <bean id="TransformingNameIdentifierDecoder" lazy-init="true"
         class="net.shibboleth.idp.saml.nameid.impl.TransformingNameIdentifierDecoder"
         p:lowercase="%{idp.c14n.saml.lowercase:false}"
         p:uppercase="%{idp.c14n.saml.uppercase:false}"
-        p:transforms-ref="shibboleth.NameTransforms" />
+        p:transforms="#{getObject('shibboleth.NameTransforms')}" />
 
     <bean id="c14n/SAML1Transform" class="net.shibboleth.idp.saml.nameid.impl.NameIdentifierCanonicalization"
         p:activationCondition-ref="shibboleth.NameTransformPredicate"
-        p:formats-ref="shibboleth.NameTransformFormats"
+        p:formats="#{getObject('shibboleth.NameTransformFormats')}"
         p:decoder="#{getObject('shibboleth.SAML1Transform.NameIdentifierDecoder') ?: getObject('TransformingNameIdentifierDecoder')}" />
      
 </beans>

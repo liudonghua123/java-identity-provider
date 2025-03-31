@@ -18,12 +18,12 @@ import java.util.Collection;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import net.shibboleth.idp.authn.SubjectCanonicalizationFlowDescriptor;
 import net.shibboleth.shared.annotation.constraint.NotLive;
 import net.shibboleth.shared.annotation.constraint.Unmodifiable;
 import net.shibboleth.shared.collection.CollectionSupport;
-import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.primitive.StringSupport;
 
 /**
@@ -55,9 +55,8 @@ public class NameIDCanonicalizationFlowDescriptor extends SubjectCanonicalizatio
      * 
      * @param theFormats The formats to set.
      */
-    public void setFormats(@Nonnull final Collection<String> theFormats) {
-        formats = CollectionSupport.copyToSet(StringSupport.normalizeStringCollection(
-                Constraint.isNotNull(theFormats, "Format collection cannot be null")));
+    public void setFormats(@Nullable final Collection<String> theFormats) {
+        formats = CollectionSupport.copyToSet(StringSupport.normalizeStringCollection(theFormats));
     }
     
 }

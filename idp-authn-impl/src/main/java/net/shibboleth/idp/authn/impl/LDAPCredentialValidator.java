@@ -33,6 +33,7 @@ import org.ldaptive.auth.User;
 import org.ldaptive.jaas.LdapPrincipal;
 import org.opensaml.profile.context.ProfileRequestContext;
 import org.slf4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import net.shibboleth.idp.authn.AbstractUsernamePasswordCredentialValidator;
 import net.shibboleth.idp.authn.AuthnEventIds;
@@ -43,6 +44,7 @@ import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.annotation.constraint.ThreadSafeAfterInit;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.logic.Constraint;
+import net.shibboleth.shared.metrics.LDAPMetricAccumulator;
 import net.shibboleth.shared.primitive.LoggerFactory;
 
 /**
@@ -64,7 +66,10 @@ public class LDAPCredentialValidator extends AbstractUsernamePasswordCredentialV
     
     /** Optional strategy for obtaining/transforming the password. */
     @Nullable private Function<ProfileRequestContext,char[]> passwordLookupStrategy;
-    
+
+    /** Optional Accumulator for Ldaptive events. */
+    @Autowired @Nullable private LDAPMetricAccumulator metricAccumulator;
+
     /**
      * Returns the authenticator.
      * 
@@ -121,6 +126,9 @@ public class LDAPCredentialValidator extends AbstractUsernamePasswordCredentialV
         if (authenticator == null) {
             throw new ComponentInitializationException("Authenticator cannot be null");
         }
+        if (metricAccumulator != null) {
+            metricAccumulator.incrementEventOne();
+        }
     }
 
     /** {@inheritDoc} */
@@ -173,6 +181,9 @@ public class LDAPCredentialValidator extends AbstractUsernamePasswordCredentialV
                         response.getResultCode(), response.getEncodedDiagnosticMessage()),
                       AuthnEventIds.ACCOUNT_WARNING);
                 }
+            }
+            if (metricAccumulator != null) {
+                metricAccumulator.incrementEventThree();
             }
             return populateSubject(usernamePasswordContext, response);
         }

@@ -77,6 +77,12 @@
     
     <bean id="shibboleth.metrics.ModuleGaugeSet" class="net.shibboleth.idp.module.impl.ModuleGaugeSet" lazy-init="true" />
     
+    <bean id="shibboleth.metrics.LdapAccumulator" class="net.shibboleth.shared.metrics.LDAPMetricAccumulator" lazy-init="true" />
+
+    <bean id="shibboleth.metrics.LDAPGaugeSet" class="net.shibboleth.idp.metrics.impl.LDAPGaugeSet" lazy-init="true"
+        c:_0-ref="shibboleth.metrics.LdapAccumulator" />
+
+
     <bean id="shibboleth.metrics.IdPGaugeSet" class="net.shibboleth.idp.metrics.impl.IdPGaugeSet" lazy-init="true"
         p:exposedProperties="#{getObject('shibboleth.metrics.ExposedProperties')}" />
 

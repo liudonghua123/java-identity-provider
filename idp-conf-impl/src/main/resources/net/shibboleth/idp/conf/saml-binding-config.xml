@@ -303,7 +303,6 @@
         <property name="requiredParameters">
             <set>
                 <value>SAMLResponse</value>
-                <value>Signature</value>
             </set>
         </property>
         <property name="uniqueParameters">
@@ -313,6 +312,14 @@
                 <value>SigAlg</value>
                 <value>Signature</value>
                 <value>KeyInfo</value>
+            </set>
+        </property>
+        <property name="mutuallyExclusiveParameters">
+            <set>
+                <set>
+                    <value>SAMLRequest</value>
+                    <value>SAMLResponse</value>
+                </set>
             </set>
         </property>
     </bean>

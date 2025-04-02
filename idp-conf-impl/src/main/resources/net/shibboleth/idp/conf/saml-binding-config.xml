@@ -289,6 +289,34 @@
         </property>
     </bean>
     
+    <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POSTSimpleSign.Response"
+          parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
+        <property name="allowedParameters">
+            <set>
+                <value>SAMLResponse</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+                <value>KeyInfo</value>
+            </set>
+        </property>
+        <property name="requiredParameters">
+            <set>
+                <value>SAMLResponse</value>
+                <value>Signature</value>
+            </set>
+        </property>
+        <property name="uniqueParameters">
+            <set>
+                <value>SAMLResponse</value>
+                <value>RelayState</value>
+                <value>SigAlg</value>
+                <value>Signature</value>
+                <value>KeyInfo</value>
+            </set>
+        </property>
+    </bean>
+    
     <bean id="shibboleth.HttpServletRequestValidator.BasicParams.SAML2.POST"
           parent="shibboleth.HttpServletRequestValidator.BasicParams.SAML.Abstract">
         <property name="allowedParameters">

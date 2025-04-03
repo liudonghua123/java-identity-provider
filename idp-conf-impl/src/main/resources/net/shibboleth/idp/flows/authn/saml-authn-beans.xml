@@ -384,6 +384,13 @@
         <property name="checkAddress">
             <bean class="net.shibboleth.saml.saml2.profile.config.logic.CheckAddressPredicate" />
         </property>
+        <property name="inResponseToIgnored">
+            <bean parent="shibboleth.Conditions.NOT">
+                <constructor-arg>
+                    <bean class="net.shibboleth.saml.saml2.profile.config.logic.CheckInResponseToPredicate" />
+                </constructor-arg>
+            </bean>
+        </property>
         <property name="maximumTimeSinceAuthn">
             <bean class="net.shibboleth.saml.saml2.profile.config.navigate.MaximumTimeSinceAuthnLookupFunction" />
         </property>

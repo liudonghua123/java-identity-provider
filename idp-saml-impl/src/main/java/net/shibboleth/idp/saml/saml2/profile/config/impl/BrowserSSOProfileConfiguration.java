@@ -74,6 +74,9 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
     /** Whether to compare client and assertion addresses on inbound SSO. */
     @Nonnull private Predicate<ProfileRequestContext> checkAddressPredicate;
 
+    /** Whether to validate inbound InResponseTo values. */
+    @Nonnull private Predicate<ProfileRequestContext> checkInResponseToPredicate;
+
     /** Whether the response endpoint should be validated if the request is signed. */
     @Nonnull private Predicate<ProfileRequestContext> skipEndpointValidationWhenSignedPredicate;
 
@@ -167,6 +170,7 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
         ignoreScoping = PredicateSupport.alwaysFalse();
         forceAuthnPredicate = new ProxyAwareForceAuthnPredicate();
         checkAddressPredicate = PredicateSupport.alwaysTrue();
+        checkInResponseToPredicate = PredicateSupport.alwaysTrue();
         skipEndpointValidationWhenSignedPredicate = PredicateSupport.alwaysFalse();
         randomizeFriendlyNamePredicate = PredicateSupport.alwaysFalse();
         proxyCountLookupStrategy = FunctionSupport.constant(null);
@@ -349,6 +353,35 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
         checkAddressPredicate = Constraint.isNotNull(condition, "Address checking predicate cannot be null");
     }
     
+    /** {@inheritDoc} */
+    public boolean isCheckInResponseTo(@Nullable final ProfileRequestContext profileRequestContext) {
+        return checkInResponseToPredicate.test(profileRequestContext);
+    }
+    
+    /**
+     * Set whether the inbound InResponseTo value should be checked against the outgoing request message
+     * during inbound SSO.
+     * 
+     * @param flag flag to set
+     * 
+     * @since 5.2.0
+     */
+    public void setCheckInResponseTo(final boolean flag) {
+        checkInResponseToPredicate = PredicateSupport.constant(flag);
+    }
+
+    /**
+     * Set a condition to determine whether the inbound InResponseTo value should be checked against the outgoing
+     * request message during inbound SSO.
+     * 
+     * @param condition condition to set
+     * 
+     * @since 5.2.0
+     */
+    public void setCheckInResponseToPredicate(@Nonnull final Predicate<ProfileRequestContext> condition) {
+        checkInResponseToPredicate = Constraint.isNotNull(condition, "InResponseTo checking predicate cannot be null");
+    }
+
     /** {@inheritDoc} */
     public boolean isSkipEndpointValidationWhenSigned(@Nullable final ProfileRequestContext profileRequestContext) {
         return skipEndpointValidationWhenSignedPredicate.test(profileRequestContext);

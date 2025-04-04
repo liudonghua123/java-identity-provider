@@ -89,6 +89,27 @@
     </jdbc:initialize-database>
 
     <!--
+    <bean id="testbed.MemcachedStorageService"
+          class="org.opensaml.storage.impl.memcached.MemcachedStorageService"
+          c:timeout="2">
+        <constructor-arg name="client">
+            <bean class="net.spy.memcached.spring.MemcachedClientFactoryBean"
+                  p:servers="localhost:11211"
+                  p:protocol="BINARY"
+                  p:locatorType="CONSISTENT"
+                  p:failureMode="Redistribute">
+                <property name="hashAlg">
+                    <util:constant static-field="net.spy.memcached.DefaultHashAlgorithm.FNV1_64_HASH" />
+                </property>
+                <property name="transcoder">
+                    <bean class="org.opensaml.storage.impl.memcached.StorageRecordTranscoder" />
+                </property>
+            </bean>
+        </constructor-arg>
+    </bean>
+    -->
+    
+    <!--
     <util:map id="shibboleth.CorsConfigurations" value-type="org.springframework.web.cors.CorsConfiguration">
         <entry key="/admin/mdquery">
             <bean class="org.springframework.web.cors.CorsConfiguration"

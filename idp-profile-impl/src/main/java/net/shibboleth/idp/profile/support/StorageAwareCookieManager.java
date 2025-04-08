@@ -123,10 +123,10 @@ public class StorageAwareCookieManager extends CookieManager {
 
     /** {@inheritDoc} */
     @Override
-    public void addCookie(@Nonnull final String name, @Nonnull final String value) {
-        super.addCookie(name, value);
+    public void addCookie(@Nonnull final String name, @Nonnull final String value, final int overrideMaxAge) {
+        super.addCookie(name, value, overrideMaxAge);
 
-        final Long exp = Instant.now().plusSeconds(getMaxAge()).toEpochMilli();
+        final Long exp = Instant.now().plusSeconds(overrideMaxAge).toEpochMilli();
         
         final StorageService ss = storageService;
         if (ss != null) {

@@ -17,7 +17,6 @@ package net.shibboleth.idp.cas.proxy.impl;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
-import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
@@ -33,17 +32,15 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 import javax.security.auth.login.FailedLoginException;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.hc.client5.http.SystemDefaultDnsResolver;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Request;
+import org.eclipse.jetty.server.Response;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.server.handler.AbstractHandler;
+import org.eclipse.jetty.util.Callback;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.opensaml.profile.context.ProfileRequestContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +48,8 @@ import org.springframework.context.ApplicationContext;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+
+import com.google.common.net.HttpHeaders;
 
 import net.shibboleth.idp.cas.flow.impl.AbstractFlowActionTest;
 import net.shibboleth.idp.cas.protocol.ProtocolContext;
@@ -206,7 +205,7 @@ public class HttpClientProxyValidatorTest extends AbstractFlowActionTest {
         return server;
     }
 
-    private static class ConfigurableStatusHandler extends AbstractHandler {
+    private static class ConfigurableStatusHandler extends Handler.Abstract {
 
         final int status;
 
@@ -214,17 +213,13 @@ public class HttpClientProxyValidatorTest extends AbstractFlowActionTest {
             status = s;
         }
 
+        /** {@inheritDoc} */
         @Override
-        public void handle(
-                final String target,
-                final Request request,
-                final HttpServletRequest servletRequest,
-                final HttpServletResponse servletResponse) throws IOException, ServletException {
-
-            servletResponse.setContentType("text/plain;charset=utf-8");
-            servletResponse.setStatus(status);
-            request.setHandled(true);
-            servletResponse.getWriter().println("OK");
+        public boolean handle(Request request, Response response, Callback callback) throws Exception {
+            response.getHeaders().add(HttpHeaders.CONTENT_TYPE, "text/plain;charset=utf-8");
+            response.setStatus(status);
+            response.write(true, ByteBuffer.wrap("OK\n".getBytes()), callback);
+            return true;
         }
     }
 

@@ -27,6 +27,7 @@ import org.opensaml.storage.StorageService;
 import org.slf4j.Logger;
 
 import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
+import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.net.CookieManager;
 import net.shibboleth.shared.primitive.LoggerFactory;
@@ -123,8 +124,9 @@ public class StorageAwareCookieManager extends CookieManager {
 
     /** {@inheritDoc} */
     @Override
-    public void addCookie(@Nonnull final String name, @Nonnull final String value, final int overrideMaxAge) {
-        super.addCookie(name, value, overrideMaxAge);
+    public void addCookie(@Nonnull final String name, @Nonnull final String value,
+            @Nullable @NotEmpty final String overridePath, final int overrideMaxAge) {
+        super.addCookie(name, value, overridePath, overrideMaxAge);
 
         final Long exp = Instant.now().plusSeconds(overrideMaxAge).toEpochMilli();
         
@@ -145,8 +147,8 @@ public class StorageAwareCookieManager extends CookieManager {
 
     /** {@inheritDoc} */
     @Override
-    public void unsetCookie(@Nonnull final String name) {
-        super.unsetCookie(name);
+    public void unsetCookie(@Nonnull final String name, @Nullable @NotEmpty final String overridePath) {
+        super.unsetCookie(name, overridePath);
         
         final StorageService ss = storageService;
         if (ss != null) {

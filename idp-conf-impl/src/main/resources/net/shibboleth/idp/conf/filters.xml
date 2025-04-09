@@ -47,6 +47,7 @@
   
     <!-- Mapped to all requests but runs conditionally, and runs EARLIEST to ensure a last look at cookies. -->
     <bean class="net.shibboleth.shared.spring.servlet.impl.SameSiteCookieHeaderFilter"
+        p:disableBasedOnServletAPI="%{idp.cookie.sameSite.autoDisableFilter:true}"
         p:activationCondition-ref="#{'%{idp.cookie.sameSiteCondition:shibboleth.Conditions.FALSE}'.trim()}"
         p:defaultValue="%{idp.cookie.sameSite:None}"
         p:sameSiteCookies="#{getObject('shibboleth.SameSiteCookieMap')}" />

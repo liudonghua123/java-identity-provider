@@ -328,6 +328,9 @@
         p:httpOnly="%{idp.cookie.httpOnly:true}"
         p:cookieDomain="%{idp.cookie.domain:}"
         p:cookiePath="%{idp.cookie.path:/}"
+        p:sameSite="%{idp.cookie.sameSite:None}"
+        p:sameSiteCondition-ref="#{'%{idp.cookie.sameSiteCondition:shibboleth.Conditions.FALSE}'.trim()}"
+        p:sameSiteCookies="#{getObject('shibboleth.SameSiteCookieMap')}"
         p:maxAge="-1" />
 
     <bean id="shibboleth.PersistentCookieManager" class="net.shibboleth.shared.net.CookieManager" lazy-init="true"
@@ -337,6 +340,9 @@
         p:httpOnly="%{idp.cookie.httpOnly:true}"
         p:cookieDomain="%{idp.cookie.domain:}"
         p:cookiePath="%{idp.cookie.path:/}"
+        p:sameSite="%{idp.cookie.sameSite:None}"
+        p:sameSiteCondition-ref="#{'%{idp.cookie.sameSiteCondition:shibboleth.Conditions.FALSE}'.trim()}"
+        p:sameSiteCookies="#{getObject('shibboleth.SameSiteCookieMap')}"
         p:maxAge="%{idp.cookie.maxAge:31536000}" />
 
     <bean id="shibboleth.StorageAwarePersistentCookieManager" class="net.shibboleth.idp.profile.support.StorageAwareCookieManager" lazy-init="true"
@@ -347,6 +353,9 @@
             p:httpOnly="%{idp.cookie.httpOnly:true}"
             p:cookieDomain="%{idp.cookie.domain:}"
             p:cookiePath="%{idp.cookie.path:/}"
+            p:sameSite="%{idp.cookie.sameSite:None}"
+            p:sameSiteCondition-ref="#{'%{idp.cookie.sameSiteCondition:shibboleth.Conditions.FALSE}'.trim()}"
+            p:sameSiteCookies="#{getObject('shibboleth.SameSiteCookieMap')}"
             p:maxAge="%{idp.cookie.maxAge:31536000}">
         <property name="usernameLookupStrategy">
             <bean parent="shibboleth.Functions.Compose"
@@ -362,6 +371,9 @@
         p:httpOnly="false"
         p:cookieDomain="%{idp.cookie.domain:}"
         p:cookiePath="%{idp.cookie.path:/}"
+        p:sameSite="%{idp.cookie.sameSite:None}"
+        p:sameSiteCondition-ref="#{'%{idp.cookie.sameSiteCondition:shibboleth.Conditions.FALSE}'.trim()}"
+        p:sameSiteCookies="#{getObject('shibboleth.SameSiteCookieMap')}"
         p:maxAge="%{idp.cookie.maxAge:31536000}" />
 
     <!--

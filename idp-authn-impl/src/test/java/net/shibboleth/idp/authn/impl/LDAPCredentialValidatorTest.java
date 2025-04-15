@@ -15,6 +15,7 @@
 package net.shibboleth.idp.authn.impl;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertNotNull;
 
 import java.time.ZonedDateTime;
 import java.util.Collection;
@@ -23,8 +24,12 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
+import org.ldaptive.BindResponse;
 import org.ldaptive.DefaultConnectionFactory;
+import org.ldaptive.LdapException;
+import org.ldaptive.ResultCode;
 import org.ldaptive.auth.AccountState;
+import org.ldaptive.auth.AuthenticationHandlerResponse;
 import org.ldaptive.auth.AuthenticationResponse;
 import org.ldaptive.auth.AuthenticationResultCode;
 import org.ldaptive.auth.Authenticator;
@@ -66,6 +71,12 @@ import net.shibboleth.shared.testing.VelocityEngine;
 public class LDAPCredentialValidatorTest extends BaseAuthenticationContextTest {
 
     private static final String DATA_PATH = "/net/shibboleth/idp/authn/impl/";
+
+    static {
+        // property used to control the encoding of control characters in ldap exception messages
+        // this will be deprecated in a future release
+        System.setProperty("org.ldaptive.response.ENCODE_CNTRL_CHARS", "true");
+    }
 
     private LDAPCredentialValidator validator;
     
@@ -475,6 +486,39 @@ public class LDAPCredentialValidatorTest extends BaseAuthenticationContextTest {
         assert awc != null;
         Assert.assertEquals(awc.getClassifiedWarnings().size(), 1);
         Assert.assertTrue(awc.isClassifiedWarning("ExpiringPassword"));
+    }
+
+    @Test public void testControlCharExceptionMsg() throws ComponentInitializationException {
+        final Authenticator errorAuthenticator = new Authenticator(
+          user -> "not-a-dn",
+          criteria -> new AuthenticationHandlerResponse(
+            BindResponse.builder()
+              .resultCode(ResultCode.INVALID_CREDENTIALS)
+              .diagnosticMessage("Message with control character: \0")
+              .build(),
+            AuthenticationResultCode.AUTHENTICATION_HANDLER_FAILURE,
+            null)
+        );
+
+        final LDAPCredentialValidator validator = new LDAPCredentialValidator();
+        validator.setId("ldaptest-exception-msg");
+        validator.setAuthenticator(errorAuthenticator);
+        validator.setUsernamePasswordContextLookupStrategy(context -> {
+            final UsernamePasswordContext cxt = new UsernamePasswordContext();
+            cxt.setUsername("PETER_THE_PRINCIPAL");
+            cxt.setPassword("changeit");
+            return cxt;
+        });
+        validator.initialize();
+
+        try {
+            validator.validate(new ProfileRequestContext(), new AuthenticationContext(), null, null);
+        } catch (Exception e) {
+            assertNotNull(e);
+            assertEquals(e.getClass(), LdapException.class);
+            assertNotNull(e.getMessage());
+            assertEquals(e.getMessage(), "INVALID_CREDENTIALS:Message with control character: %00");
+        }
     }
 
     @Test public void testAuthorized() throws ComponentInitializationException {

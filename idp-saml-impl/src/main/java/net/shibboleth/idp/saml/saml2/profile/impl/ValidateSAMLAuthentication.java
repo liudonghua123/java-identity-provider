@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -515,7 +516,7 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
             assert rpCtx != null;
             final AttributeContext ac = attributeContext = rpCtx.ensureSubcontext(AttributeContext.class);
             ac.setUnfilteredIdPAttributes(mapped.values());
-            ac.setIdPAttributes(null);
+            ac.setIdPAttributes((Map<String, IdPAttribute>)null);
             filterAttributes(profileRequestContext);
         }
     }

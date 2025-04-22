@@ -373,7 +373,7 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
 
         if (attributeFilterService == null) {
             log.warn("{} No AttributeFilter service provided, clearing inbound attributes", getLogPrefix());
-            ac.setIdPAttributes(null);
+            ac.setIdPAttributes((Map<String, IdPAttribute>)null);
             return;
         }
         final AttributeFilterContext filterContext = localExtContext.ensureSubcontext(AttributeFilterContext.class);
@@ -388,10 +388,10 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
             ac.setIdPAttributes(filterContext.getFilteredIdPAttributes().values());
         } catch (final AttributeFilterException e) {
             log.error("{} Error while filtering inbound attributes", getLogPrefix(), e);
-            ac.setIdPAttributes(null);
+            ac.setIdPAttributes((Map<String, IdPAttribute>)null);
         } catch (final ServiceException e) {
             log.error("{} Invalid AttributeFilter configuration", getLogPrefix(), e);
-            ac.setIdPAttributes(null);
+            ac.setIdPAttributes((Map<String, IdPAttribute>)null);
         }
     }
     

@@ -97,7 +97,7 @@ public class AttributeSourcedSubjectCanonicalizationActionTest extends BaseAuthe
         final SubjectCanonicalizationContext sc = prc.ensureSubcontext(SubjectCanonicalizationContext.class);
         sc.setSubject(new Subject());
         
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(inputAttribute));
+        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singletonMap(inputAttribute.getId(), inputAttribute));
         
         final Event event = action.execute(src);
         
@@ -154,7 +154,7 @@ public class AttributeSourcedSubjectCanonicalizationActionTest extends BaseAuthe
         sc.setSubject(subject);
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2));
         
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr2bar));
+        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singletonMap(attr2bar.getId(), attr2bar));
         
         Event event = action.execute(src);
         
@@ -163,7 +163,7 @@ public class AttributeSourcedSubjectCanonicalizationActionTest extends BaseAuthe
 
         subject.getPrincipals().clear();
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2bar));
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr2));
+        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singletonMap(attr2.getId(),attr2));
 
         event = action.execute(src);
         
@@ -186,7 +186,7 @@ public class AttributeSourcedSubjectCanonicalizationActionTest extends BaseAuthe
         sc.setSubject(subject);
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2));
         
-        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr1));
+        sc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singletonMap(attr1.getId(), attr1));
         
         final Event event = action.execute(src);
         

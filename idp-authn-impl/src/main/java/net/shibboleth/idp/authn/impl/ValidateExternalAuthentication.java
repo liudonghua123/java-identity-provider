@@ -385,7 +385,7 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
             final AttributeFilter filter = component.getComponent();
             filter.filterAttributes(filterContext);
             filterContext.removeFromParent();
-            ac.setIdPAttributes(filterContext.getFilteredIdPAttributes().values());
+            ac.setIdPAttributes(filterContext.getFilteredIdPAttributes());
         } catch (final AttributeFilterException e) {
             log.error("{} Error while filtering inbound attributes", getLogPrefix(), e);
             ac.setIdPAttributes((Map<String, IdPAttribute>)null);
@@ -409,7 +409,7 @@ public class ValidateExternalAuthentication extends AbstractAuditingValidationAc
         final ExternalAuthenticationContext ec = extContext;
         assert ac != null && ec != null;
         filterContext.setDirection(Direction.INBOUND)
-            .setPrefilteredIdPAttributes(ac.getIdPAttributes().values())
+            .setPrefilteredIdPAttributes(ac.getIdPAttributes())
             .setMetadataResolver(metadataResolver)
             .setRequesterMetadataContextLookupStrategy(null)
             .setProxiedRequesterContextLookupStrategy(null);

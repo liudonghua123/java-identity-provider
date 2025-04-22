@@ -100,7 +100,7 @@ public class ReleaseAttributes extends AbstractAttributeReleaseAction {
             log.debug("{} Not releasing attributes: {}", getLogPrefix(), diff.entriesOnlyOnLeft().keySet());
         }
 
-        attributeContext.setIdPAttributes(releasedAttributes.values());
+        attributeContext.setIdPAttributes(releasedAttributes);
     }
 
 }

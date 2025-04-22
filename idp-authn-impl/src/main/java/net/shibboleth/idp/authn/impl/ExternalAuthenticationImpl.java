@@ -19,6 +19,7 @@ import java.security.Principal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Map;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -30,6 +31,7 @@ import org.opensaml.profile.context.ProfileRequestContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.shibboleth.idp.attribute.IdPAttribute;
+import net.shibboleth.idp.attribute.IdPAttributeSupport;
 import net.shibboleth.idp.attribute.context.AttributeContext;
 import net.shibboleth.idp.authn.ExternalAuthentication;
 import net.shibboleth.idp.authn.ExternalAuthenticationException;
@@ -146,8 +148,10 @@ public class ExternalAuthenticationImpl extends ExternalAuthentication {
         
         if (request.getAttribute(ATTRIBUTES_KEY) instanceof Collection<?> attrs) {
             final AttributeContext ac = extContext.ensureSubcontext(AttributeContext.class);
-            ac.setUnfilteredIdPAttributes((Collection<IdPAttribute>) attrs);
-            ac.setIdPAttributes((Collection<IdPAttribute>) attrs);
+            final Map<String, IdPAttribute> attributes = IdPAttributeSupport.toMapMergeDuplicates((Collection<IdPAttribute>) attrs);
+
+            ac.setUnfilteredIdPAttributes(attributes);
+            ac.setIdPAttributes(attributes);
         }
         
         if (request.getAttribute(AUTHENTICATION_ERROR_KEY) instanceof String s) {

@@ -14,7 +14,7 @@
 
 package net.shibboleth.idp.consent.flow.ar.impl;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -135,9 +135,8 @@ public class PopulateAttributeReleaseContextTest extends AbstractAttributeReleas
         orderedAttributes.put("attribute1", ConsentTestingSupport.newAttributeMap().get("attribute1"));
         orderedAttributes.put("attribute4", attribute4);
 
-        final List<IdPAttribute> attributes = new ArrayList<>();
-        attributes.addAll(ConsentTestingSupport.newAttributeMap().values());
-        attributes.add(attribute4);
+        final Map<String, IdPAttribute> attributes = new HashMap<>(ConsentTestingSupport.newAttributeMap());
+        attributes.put(attribute4.getId(), attribute4);
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx != null;
         final AttributeContext ac = rpCtx.getSubcontext(AttributeContext.class);

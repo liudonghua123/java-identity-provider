@@ -279,8 +279,8 @@ public final class ResolveAttributes extends AbstractProfileAction {
             if (null == attributeCtx) {
                 throw new ResolutionException("Unable to create or locate AttributeContext to populate");
             }
-            attributeCtx.setIdPAttributes(resolutionContext.getResolvedIdPAttributes().values());
-            attributeCtx.setUnfilteredIdPAttributes(resolutionContext.getResolvedIdPAttributes().values());
+            attributeCtx.setIdPAttributes(resolutionContext.getResolvedIdPAttributes());
+            attributeCtx.setUnfilteredIdPAttributes(resolutionContext.getResolvedIdPAttributes());
         } catch (final ResolutionException e) {
             log.error("{} Error resolving attributes", getLogPrefix(), e);
             if (!maskFailures) {

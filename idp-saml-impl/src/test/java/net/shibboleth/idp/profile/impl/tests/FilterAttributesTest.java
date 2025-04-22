@@ -20,6 +20,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import net.shibboleth.idp.attribute.IdPAttribute;
+import net.shibboleth.idp.attribute.IdPAttributeSupport;
 import net.shibboleth.idp.attribute.IdPAttributeValue;
 import net.shibboleth.idp.attribute.StringAttributeValue;
 import net.shibboleth.idp.attribute.context.AttributeContext;
@@ -141,7 +142,7 @@ public class FilterAttributesTest {
         prc.ensureSubcontext(SubjectContext.class);
 
         final AttributeContext attributeCtx = new AttributeContext();
-        attributeCtx.setIdPAttributes(attributes);
+        attributeCtx.setIdPAttributes(IdPAttributeSupport.toMapMergeDuplicates(attributes));
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!= null;
         rpCtx.addSubcontext(attributeCtx);
@@ -205,7 +206,7 @@ public class FilterAttributesTest {
         prc.ensureSubcontext(SubjectContext.class);
 
         final AttributeContext attributeCtx = new AttributeContext();
-        attributeCtx.setIdPAttributes(attributes);
+        attributeCtx.setIdPAttributes(IdPAttributeSupport.toMapMergeDuplicates(attributes));
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!= null;
         rpCtx.addSubcontext(attributeCtx);
@@ -268,7 +269,7 @@ public class FilterAttributesTest {
         prc.ensureSubcontext(SubjectContext.class);
 
         final AttributeContext attributeCtx = new AttributeContext();
-        attributeCtx.setIdPAttributes(attributes);
+        attributeCtx.setIdPAttributes(IdPAttributeSupport.toMapMergeDuplicates(attributes));
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!= null;
         rpCtx.addSubcontext(attributeCtx);
@@ -297,7 +298,7 @@ public class FilterAttributesTest {
 
         final AttributeContext attributeCtx = new AttributeContext();
         final List<IdPAttribute> attributes = CollectionSupport.singletonList(attribute1);
-        attributeCtx.setIdPAttributes(attributes);
+        attributeCtx.setIdPAttributes(IdPAttributeSupport.toMapMergeDuplicates(attributes));
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!= null;
         rpCtx.addSubcontext(attributeCtx);

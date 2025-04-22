@@ -14,10 +14,11 @@
 
 package net.shibboleth.idp.saml.saml1.profile.impl;
 
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -191,13 +192,13 @@ public class FilterByQueriedAttributeDesignators extends AbstractProfileAction {
             return;
         }
 
-        final Collection<IdPAttribute> keepers = new ArrayList<>(query.getAttributeDesignators().size());
+        final Map<String, IdPAttribute> keepers = new HashMap<>(query.getAttributeDesignators().size());
         log.debug("Query content mapped to attribute IDs: {}", decodedAttributeIds);
         
         for (final IdPAttribute attribute : attributeContext.getIdPAttributes().values()) {
             if (decodedAttributeIds.contains(attribute.getId())) {
                 log.debug("Retaining attribute '{}' requested by query", attribute.getId());
-                keepers.add(attribute);
+                keepers.put(attribute.getId(), attribute);
             } else {
                 log.debug("Removing attribute '{}' not requested by query", attribute.getId());
             }

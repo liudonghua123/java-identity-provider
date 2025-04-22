@@ -16,7 +16,9 @@ package net.shibboleth.idp.saml.saml2.profile.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -191,7 +193,7 @@ public class FilterByQueriedAttributes extends AbstractProfileAction {
                 
         log.debug("{} Query content mapped to attribute IDs: {}", getLogPrefix(), mapped.keySet());
 
-        final Collection<IdPAttribute> keepers = new ArrayList<>(query.getAttributes().size());
+        final Map<String, IdPAttribute> keepers = new HashMap<>(query.getAttributes().size());
         
         for (final IdPAttribute attribute : attributeContext.getIdPAttributes().values()) {
             
@@ -205,7 +207,7 @@ public class FilterByQueriedAttributes extends AbstractProfileAction {
                 if (count > 0) {
                     log.debug("{} Retaining requested attribute '{}' with {} value(s)", getLogPrefix(),
                             attribute.getId(), count);
-                    keepers.add(attribute);
+                    keepers.put(attribute.getId(), attribute);
                 } else {
                     log.debug("{} Removing requested attribute '{}', no values left after filtering", getLogPrefix(),
                             attribute.getId());

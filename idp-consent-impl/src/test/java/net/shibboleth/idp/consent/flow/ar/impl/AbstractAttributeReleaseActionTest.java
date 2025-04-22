@@ -33,7 +33,7 @@ public abstract class AbstractAttributeReleaseActionTest extends AbstractConsent
      */
     @BeforeMethod public void setUpAttributeReleaseAction() throws Exception {
         final AttributeContext attributeCtx = new AttributeContext();
-        attributeCtx.setIdPAttributes(ConsentTestingSupport.newAttributeMap().values());
+        attributeCtx.setIdPAttributes(ConsentTestingSupport.newAttributeMap());
         prc.ensureSubcontext(RelyingPartyContext.class).addSubcontext(attributeCtx);
 
         prc.addSubcontext(new AttributeReleaseContext(), true);

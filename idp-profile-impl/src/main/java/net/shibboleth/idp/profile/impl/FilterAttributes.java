@@ -392,12 +392,12 @@ public class FilterAttributes extends AbstractProfileAction {
             final AttributeFilter filter = component.getComponent();
             filter.filterAttributes(filterContext);
             filterContext.removeFromParent();
-            attributeContext.setIdPAttributes(filterContext.getFilteredIdPAttributes().values());
+            attributeContext.setIdPAttributes(filterContext.getFilteredIdPAttributes());
         } catch (final AttributeFilterException e) {
             log.error("{} Error encountered while filtering attributes", getLogPrefix(), e);
             if (maskFailures) {
                 log.warn("Filter error masked, clearing resolved attributes");
-                attributeContext.setIdPAttributes(CollectionSupport.emptySet());
+                attributeContext.setIdPAttributes(CollectionSupport.emptyMap());
             } else {
                 ActionSupport.buildEvent(profileRequestContext, IdPEventIds.UNABLE_FILTER_ATTRIBS);
             }
@@ -443,7 +443,7 @@ public class FilterAttributes extends AbstractProfileAction {
         // then look for them in the AttributeContext.
         if (filterContext.getPrefilteredIdPAttributes().isEmpty()) {
             assert attributeContext != null;
-            filterContext.setPrefilteredIdPAttributes(attributeContext.getIdPAttributes().values());
+            filterContext.setPrefilteredIdPAttributes(attributeContext.getIdPAttributes());
         }
     }
 

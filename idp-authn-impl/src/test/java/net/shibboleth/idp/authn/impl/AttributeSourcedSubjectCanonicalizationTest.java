@@ -188,7 +188,7 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
 
         subject.getPrincipals().clear();
         subject.getPrincipals().add(new IdPAttributePrincipal(attr2bar));
-        scc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singleton(attr2));
+        scc.ensureSubcontext(AttributeContext.class).setIdPAttributes(CollectionSupport.singletonMap(attr2.getId(), attr2));
 
         event = action.apply(scc);
         

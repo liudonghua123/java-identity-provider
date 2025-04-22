@@ -52,13 +52,13 @@ public class AttributeValueLookupFunctionTest {
         final AttributeContext attributeCtx = new AttributeContext();
         
         final Map<String, IdPAttribute> attributes = ConsentTestingSupport.newAttributeMap();
-        attributeCtx.setIdPAttributes(attributes.values());
+        attributeCtx.setIdPAttributes(attributes);
         
         final Map<String, IdPAttribute> unfilteredAttributes = ConsentTestingSupport.newAttributeMap();
         final IdPAttribute attribute4 = new IdPAttribute("attribute4");
         attribute4.setValues(CollectionSupport.singletonList(new StringAttributeValue("value4")));
         unfilteredAttributes.put(attribute4.getId(), attribute4);
-        attributeCtx.setUnfilteredIdPAttributes(unfilteredAttributes.values());
+        attributeCtx.setUnfilteredIdPAttributes(unfilteredAttributes);
         
         prc.ensureSubcontext(RelyingPartyContext.class).addSubcontext(attributeCtx);
     }
@@ -93,7 +93,7 @@ public class AttributeValueLookupFunctionTest {
         final AttributeContext attributeCtx =
                 prc.ensureSubcontext(RelyingPartyContext.class).getSubcontext(AttributeContext.class);
         assert attributeCtx!=null;
-        attributeCtx.setIdPAttributes(CollectionSupport.singleton(new IdPAttribute("EmptyAttribute")));
+        attributeCtx.setIdPAttributes(CollectionSupport.singletonMap("EmptyAttribute", new IdPAttribute("EmptyAttribute")));
 
         function = new AttributeValueLookupFunction("EmptyAttribute");
         Assert.assertNull(function.apply(prc));
@@ -108,7 +108,7 @@ public class AttributeValueLookupFunctionTest {
         final AttributeContext attributeCtx =
                 prc.ensureSubcontext(RelyingPartyContext.class).getSubcontext(AttributeContext.class);
         assert attributeCtx!=null;
-        attributeCtx.setIdPAttributes(CollectionSupport.singleton(byteAttribute));
+        attributeCtx.setIdPAttributes(CollectionSupport.singletonMap(byteAttribute.getId(), byteAttribute));
 
         function = new AttributeValueLookupFunction("ByteAttribute");
         Assert.assertNull(function.apply(prc));

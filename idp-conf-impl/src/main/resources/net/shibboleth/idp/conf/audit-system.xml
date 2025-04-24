@@ -959,7 +959,7 @@
                         <constructor-arg name="g">
                             <bean parent="shibboleth.Functions.Expression"
                                 p:inputType="org.opensaml.messaging.context.MessageContext" p:outputType="java.net.URI" p:hideExceptions="true"
-                                c:_0="#input != null ? T(org.opensaml.saml.common.binding.SAMLBindingSupport).getEndpointURL(#input) : null" />
+                                c:_0="#input != null ? T(org.opensaml.saml.common.binding.SAMLBindingSupport).getEndpointURLOrNull(#input) : null" />
                         </constructor-arg>
                         <constructor-arg name="f" ref="shibboleth.MessageContextLookup.Outbound"/>
                     </bean>

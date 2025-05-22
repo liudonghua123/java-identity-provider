@@ -549,10 +549,10 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
             return;
         }
         
-        for (final TranscodingRule rules : transcodingRules) {
-            assert rules != null;
-            final AttributeTranscoder<Attribute> transcoder = TranscoderSupport.getTranscoder(rules);
-            final IdPAttribute decodedAttribute = transcoder.decode(profileRequestContext, input, rules);
+        for (final TranscodingRule rule : transcodingRules) {
+            assert rule != null;
+            final AttributeTranscoder<Attribute> transcoder = TranscoderSupport.getTranscoder(rule);
+            final IdPAttribute decodedAttribute = transcoder.decode(profileRequestContext, input, rule);
             if (decodedAttribute != null) {
                 results.put(decodedAttribute.getId(), decodedAttribute);
             }

@@ -92,7 +92,14 @@ public final class LogImplementationDetails extends ApplicationObjectSupport {
             } else {
                 log.info("Enabled Modules:");
                 for (final IdPModule module : modules) {
-                    log.info("\t\t{}",  module.getName(moduleContext));
+                    log.info("\t\t{}-{}",  module.getId(), module.getName(moduleContext));
+                    if (log.isDebugEnabled()) {
+                        final String plugin = module.getOwnerId();
+                        if (plugin != null) {
+                            log.debug("\t\t\tPlugin: {}", plugin);
+                        }
+                        log.debug("\t\t\t{}", module.getDescription(moduleContext));
+                    }
                 }
             }
         } else {

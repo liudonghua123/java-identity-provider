@@ -60,12 +60,15 @@ public final class RequestedPrincipalContext extends BaseContext {
 
     /** The registry of predicate factories for custom principal evaluation. */
     @Nonnull private PrincipalEvalPredicateFactoryRegistry evalRegistry;
-
+    
     /** Comparison operator specific to request protocol. */
     @Nullable private String operatorString;
 
     /** The principals reflecting the request requirements. */
     @Nonnull private List<Principal> requestedPrincipals;
+    
+    /** Whether the requirement was applied due to local policy? */
+    private boolean imposedLocally;
     
     /** The principal that satisfied the request, if any. */
     @Nullable private Principal matchingPrincipal;
@@ -145,6 +148,33 @@ public final class RequestedPrincipalContext extends BaseContext {
         
         requestedPrincipals =
                 CollectionSupport.copyToList(Constraint.isNotNull(principals, "Principal list cannot be null"));
+        return this;
+    }
+    
+    /**
+     * Get whether the context was populated in response to a requirement applied by IdP policy.
+     * 
+     * <p>A false value implies that an RP/SP's requirement resulted in the creation of this context.</p>
+     * 
+     * @return true iff the context was populated due to local requirements applied by the IdP
+     * 
+     * @since 5.2.0
+     */
+    public boolean isImposedLocally() {
+        return imposedLocally;
+    }
+    
+    /**
+     * Set whether the context was populated in response to a requirement applied by IdP policy.
+     * 
+     * @param flag flag to set
+     * 
+     * @return this context
+     * 
+     * @since 5.2.0
+     */
+    @Nonnull public RequestedPrincipalContext setImposedLocally(final boolean flag) {
+        imposedLocally = flag;
         return this;
     }
     

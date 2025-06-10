@@ -214,6 +214,7 @@ public class ProcessRequestedAuthnContext extends AbstractAuthenticationAction {
             rpCtx.setOperator(AuthnContextComparisonTypeEnumeration.EXACT.toString());
         }
         rpCtx.setRequestedPrincipals(principals);
+        rpCtx.setImposedLocally(false);
         
         authenticationContext.addSubcontext(rpCtx, true);
         log.debug("{} RequestedPrincipalContext created with operator {} and {} custom principal(s)",

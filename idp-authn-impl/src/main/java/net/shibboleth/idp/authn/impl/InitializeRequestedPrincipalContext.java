@@ -157,6 +157,7 @@ public class InitializeRequestedPrincipalContext extends AbstractAuthenticationA
         
         
         final RequestedPrincipalContext principalCtx = new RequestedPrincipalContext();
+        principalCtx.setImposedLocally(true);
         principalCtx.setOperator("exact");
         principalCtx.setRequestedPrincipals(principals);
         principalCtx.setPrincipalEvalPredicateFactoryRegistry(

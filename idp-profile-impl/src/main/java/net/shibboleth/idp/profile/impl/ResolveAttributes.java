@@ -339,7 +339,10 @@ public final class ResolveAttributes extends AbstractProfileAction {
         // Check for profile config to drive group ID determination.
         final RelyingPartyContext rpContext = profileRequestContext.getSubcontext(RelyingPartyContext.class);
         if (rpContext != null && rpContext.getProfileConfig() instanceof AttributeResolvingProfileConfiguration arpc) {
-            resolutionContext.setAttributeRecipientGroupID(arpc.getAttributeRecipientGroupID(profileRequestContext));
+            final String groupId = arpc.getAttributeRecipientGroupID(profileRequestContext);
+            if (groupId != null) {
+                resolutionContext.setAttributeRecipientGroupID(groupId);
+            }
         }
     }
     

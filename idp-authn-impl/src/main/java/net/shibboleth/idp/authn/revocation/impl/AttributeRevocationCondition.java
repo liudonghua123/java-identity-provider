@@ -149,6 +149,7 @@ public class AttributeRevocationCondition extends AbstractInitializableComponent
         }
     }
 
+// Checkstyle: CyclomaticComplexity OFF
     /** {@inheritDoc} */
     @SuppressWarnings("unchecked")
     public boolean test(@Nullable final ProfileRequestContext input,  @Nullable final AuthenticationResult input2) {
@@ -171,39 +172,47 @@ public class AttributeRevocationCondition extends AbstractInitializableComponent
         final ScratchContext context = input.ensureSubcontext(ScratchContext.class);
         
         if (!context.getMap().containsKey(getClass())) {
-            final AttributeResolutionContext resolutionContext = buildResolutionContext(input, principal);
-            assert attributeResolver != null;
-            resolutionContext.resolveAttributes(attributeResolver);
-            
-            final Collection<Instant> records = new ArrayList<>();
-            if (resolutionContext.getResolvedIdPAttributes().containsKey(attributeId)) {
-                for (final IdPAttributeValue value :
-                        resolutionContext.getResolvedIdPAttributes().get(attributeId).getValues()) {
-                    if (value instanceof DateTimeAttributeValue) {
-                        records.add(((DateTimeAttributeValue) value).getValue());
-                    } else if (value instanceof StringAttributeValue) {
-                        try {
-                            records.add(Instant.ofEpochSecond(Long.valueOf(((StringAttributeValue) value).getValue())));
+            AttributeResolutionContext resolutionContext = null;
+            try {
+                resolutionContext = buildResolutionContext(input, principal);
+                assert attributeResolver != null;
+                resolutionContext.resolveAttributes(attributeResolver);
+                
+                final Collection<Instant> records = new ArrayList<>();
+                if (resolutionContext.getResolvedIdPAttributes().containsKey(attributeId)) {
+                    for (final IdPAttributeValue value :
+                            resolutionContext.getResolvedIdPAttributes().get(attributeId).getValues()) {
+                        if (value instanceof DateTimeAttributeValue dtvalue) {
+                            records.add(dtvalue.getValue());
+                        } else if (value instanceof StringAttributeValue svalue) {
+                            try {
+                                records.add(Instant.ofEpochSecond(Long.valueOf(svalue.getValue())));
+                                
+                            } catch (final NumberFormatException|DateTimeException e) {
+                                log.error("Error parsing timestamp '{}' into epoch",
+                                        ((StringAttributeValue) value).getValue(), e);
+                            }
                             
-                        } catch (final NumberFormatException|DateTimeException e) {
-                            log.error("Error parsing timestamp '{}' into epoch",
-                                    ((StringAttributeValue) value).getValue(), e);
+                        } else {
+                            log.warn("Ignoring non-string attribute value type: {}", value.getClass().getName());
                         }
-                        
-                    } else {
-                        log.warn("Ignoring non-string attribute value type: {}", value.getClass().getName());
                     }
+                } else {
+                    log.debug("Resolver did not return an IdPAttribute named {} for principal {}",
+                            attributeId, principal);
                 }
-            } else {
-                log.debug("Resolver did not return an IdPAttribute named {} for principal {}", attributeId, principal);
+                
+                context.getMap().put(getClass(), records);
+            } finally {
+                if (resolutionContext != null) {
+                    resolutionContext.removeFromParent();
+                }
             }
-            
-            context.getMap().put(getClass(), records);
-            resolutionContext.removeFromParent();
         }
         
         return isRevoked(principal, input2, (Collection<Instant>) context.getMap().get(getClass()));
     }
+// Checkstyle: CyclomaticComplexity ON
     
     /**
      * Build an {@link AttributeResolutionContext} to use.

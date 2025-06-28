@@ -12,7 +12,7 @@
  * limitations under the License.
  */
 
-package net.shibboleth.idp.installer.plugin.impl;
+package net.shibboleth.idp.installer;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,7 +43,6 @@ import org.bouncycastle.openpgp.operator.jcajce.JcaPGPContentVerifierBuilderProv
 import org.bouncycastle.util.encoders.Hex;
 import org.slf4j.Logger;
 
-import net.shibboleth.idp.installer.InstallerSupport;
 import net.shibboleth.shared.annotation.constraint.NonnullAfterInit;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.AbstractInitializableComponent;
@@ -66,8 +65,8 @@ import net.shibboleth.shared.primitive.LoggerFactory;
     /** Explicit path to trust store.  */
     @NonnullAfterInit private String explicitTrustStore;
 
-    /** The plugin this is the trust store for. */
-    @NonnullAfterInit private String pluginId;
+    /** The plugin this is the trust store for.  NULL of this is general purpose usage. */
+    @Nullable private String pluginId;
 
     /** The key store. */
     @NonnullAfterInit private Path store;
@@ -292,10 +291,6 @@ import net.shibboleth.shared.primitive.LoggerFactory;
     protected void doInitialize() throws ComponentInitializationException {
         super.doInitialize();
 
-        if (pluginId == null) {
-            throw new ComponentInitializationException("Plugin Id not set up");
-        }
-
         if (explicitTrustStore != null) {
             store = InstallerSupport.pathOf(explicitTrustStore);
             if (!Files.exists(store)) {
@@ -303,14 +298,19 @@ import net.shibboleth.shared.primitive.LoggerFactory;
                 throw new ComponentInitializationException("Supplied trust store does not exist.");
             }
             backup = InstallerSupport.pathOf(explicitTrustStore + ".backup");
-            log.debug("Plugin {}: Loading explicit truststore {}", pluginId, explicitTrustStore);
+            log.debug("Loading explicit truststore {}", explicitTrustStore);
+
             try {
                 loadStore();
             } catch (final IOException e) {
-                log.error("Plugin {}: Could not load explicit trust store {}", pluginId, explicitTrustStore, e);
+                log.error("Could not load explicit trust store {}", explicitTrustStore, e);
                 throw new ComponentInitializationException(e);
             }
         } else {
+            if (pluginId == null) {
+                throw new ComponentInitializationException("Plugin Id not set up");
+            }
+
             if (idpHome == null) {
                 throw new ComponentInitializationException("IdP home not set up");
             }

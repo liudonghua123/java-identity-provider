@@ -76,7 +76,7 @@ public class IdPModuleTest {
     private IdPModule testModule;
     private ModuleContext context;
     
-    @BeforeMethod
+    @BeforeMethod(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void setUp() throws Exception {
         final ServiceLoader<IdPModule> loader = ServiceLoader.load(IdPModule.class);
         final Optional<Provider<IdPModule>> opt =
@@ -124,7 +124,7 @@ public class IdPModuleTest {
         }
     }
 
-    @AfterMethod
+    @AfterMethod(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void tearDown() throws IOException, InterruptedException {
         try {
             tearDownWorker();
@@ -136,7 +136,7 @@ public class IdPModuleTest {
     }
 
     
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testBadModules() {
         final ServiceLoader<IdPModule> loader = ServiceLoader.load(IdPModule.class);
 
@@ -160,7 +160,7 @@ public class IdPModuleTest {
         }
     }
     
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testModule() {
         Assert.assertEquals(testModule.getId(), "idp.test");
         Assert.assertEquals(testModule.getOwnerId(), "idp.test.plugin");
@@ -198,7 +198,7 @@ public class IdPModuleTest {
         Assert.assertEquals(testModule.getName(context), "Test module");
     }
 
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testEnableNoTree() throws ModuleException, IOException {
         testModule.enable(context);
         String xml = Files.readString(testHome.resolve("conf/test.xml"));
@@ -208,13 +208,13 @@ public class IdPModuleTest {
         Assert.assertEquals(vel, VEL_DATA);
     }
 
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testDisableNoTree() throws ModuleException {
         testModule.disable(context, true);
         testModule.disable(context, false);
     }
 
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testEnableClean() throws ModuleException, IOException {
         
         Files.createDirectory(testHome.resolve("conf"));
@@ -233,7 +233,7 @@ public class IdPModuleTest {
         Assert.assertEquals(testHome.resolve("views").toFile().listFiles().length, 0);
     }
 
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testEnableExistingSame() throws IOException, ModuleException, InterruptedException {
         Files.createDirectory(testHome.resolve("conf"));
         Files.createDirectory(testHome.resolve("views"));
@@ -270,7 +270,7 @@ public class IdPModuleTest {
         Assert.assertFalse(testHome.resolve("views/test.vm.idpnew").toFile().exists());
     }
 
-    @Test
+    @Test(enabled=RepositorySupport.ENABLE_GITWEB_TESTS)
     public void testEnableExistingDifferent() throws IOException, ModuleException {
         Files.createDirectory(testHome.resolve("conf"));
         Files.createDirectory(testHome.resolve("views"));

@@ -29,7 +29,7 @@ import net.shibboleth.shared.cli.AbstractCommandLineArguments;
 import net.shibboleth.shared.primitive.LoggerFactory;
 
 /**
- * Command line argumebnts for the "install" verb.
+ * Command line arguments for the "install" verb.
  */
 public class IdPInstallerArguments extends AbstractCommandLineArguments {
 

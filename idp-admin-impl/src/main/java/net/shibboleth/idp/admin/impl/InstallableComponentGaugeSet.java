@@ -83,26 +83,11 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
     /** IdP Version to check. */
     @NonnullAfterInit private InstallableComponentVersion idpVersion;
     
+    /** Is update check enabled.*/
+    private boolean updateCheckEnabled;
+    
     /** Constructor. */
     public InstallableComponentGaugeSet() {
-        gauges.put(MetricRegistry.name(DEFAULT_METRIC_NAME, "plugins", "list"),
-                new Gauge<Map<String, InstallableComponentVersion>>() {
-                    public Map<String, InstallableComponentVersion> getValue() {
-                        return getPluginList();
-                    }
-                });
-        gauges.put(MetricRegistry.name(DEFAULT_METRIC_NAME, "plugins", "details"),
-                new Gauge<Map<String, InstallableComponentDetails>>() {
-                    public Map<String, InstallableComponentDetails> getValue() {
-                        return getPluginDetails();
-                    }
-                });
-        gauges.put(MetricRegistry.name(DEFAULT_METRIC_NAME, "idp", "details"),
-                new Gauge<InstallableComponentDetails>() {
-                    public InstallableComponentDetails getValue() {
-                        return getIdPDetails();
-                    }
-                });
 
     }
     
@@ -125,6 +110,13 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
      */
     public void setHttpClient(@Nonnull final HttpClient client) {
         httpClient = Constraint.isNotNull(client, "HttpClient cannot be null");
+    }
+    
+    /** Set whether to check for IdP and Plugin updates.
+     * @param what whether to check or not
+     */
+    public void setUpdateCheckEnabled(boolean what) {
+        updateCheckEnabled = what;
     }
     
     /** 
@@ -260,6 +252,26 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
             idpVersion = new InstallableComponentVersion(5, 1, 2);
         } else {
             idpVersion = new InstallableComponentVersion(idpVersionStr); 
+        }
+        gauges.put(MetricRegistry.name(DEFAULT_METRIC_NAME, "plugins", "list"),
+                new Gauge<Map<String, InstallableComponentVersion>>() {
+                    public Map<String, InstallableComponentVersion> getValue() {
+                        return getPluginList();
+                    }
+                });
+        if (updateCheckEnabled) {
+            gauges.put(MetricRegistry.name(DEFAULT_METRIC_NAME, "plugins", "details"),
+                    new Gauge<Map<String, InstallableComponentDetails>>() {
+                        public Map<String, InstallableComponentDetails> getValue() {
+                            return getPluginDetails();
+                        }
+                    });
+            gauges.put(MetricRegistry.name(DEFAULT_METRIC_NAME, "idp", "details"),
+                    new Gauge<InstallableComponentDetails>() {
+                        public InstallableComponentDetails getValue() {
+                            return getIdPDetails();
+                        }
+                    });
         }
     }
 

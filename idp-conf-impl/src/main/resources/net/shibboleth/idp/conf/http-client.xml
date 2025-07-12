@@ -62,5 +62,14 @@
         p:requestTimeoutCorePoolSize="%{idp.httpclient.requestTimeoutCorePoolSize:20}" 
         p:maxConnectionsTotal="%{idp.httpclient.maxConnectionsTotal:100}"
         p:maxConnectionsPerRoute="%{idp.httpclient.maxConnectionsPerRoute:100}" />
+    <!--
+    This client is used for the "call home" services (mostly plugin and IdP status)
+    -->
+    <bean id="shibboleth.CallHomeHttpClient" parent="shibboleth.InternalHttpClient" lazy-init="true" destroy-method=""
+        p:connectionTimeout="%{idp.callhomeclient.connectionTimeout:PT1M}"
+        p:connectionRequestTimeout="%{idp.callhomeclient.connectionRequestTimeout:PT1M}"
+        p:socketTimeout="%{idp.callhomeclient.socketTimeout:PT1M}"
+        p:responseTimeout="%{idp.callhomeclient.responseTimeout:PT1M}"
+        p:requestTimeout="%{idp.callhomeclient.requestTimeout:#{null}}" />
 
 </beans>

@@ -70,7 +70,7 @@
     <!-- Active authentication result conditions. -->
     <bean id="shibboleth.Conditions.AuthenticationResult"
         class="net.shibboleth.idp.authn.context.logic.AuthenticationResultPredicate" abstract="true" />
-    <bean id="shibboleth.Conditions.PrincipalInnResult"
+    <bean id="shibboleth.Conditions.PrincipalInResult"
         class="net.shibboleth.idp.authn.context.logic.PrincipalInResultPredicate" abstract="true" />
     
     <!-- IdPAttribute conditions. -->

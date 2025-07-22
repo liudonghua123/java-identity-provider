@@ -60,9 +60,9 @@ public class ServiceTicketResponse {
     }
 
     /**
-     * Get the service that requested the ticket.
+     * Get the ticket issued to the service.
      * 
-     * @return the service that requested the ticket
+     * @return the ticket issued to the service
      */
     @Nonnull public String getTicket() {
         return serviceTicket;

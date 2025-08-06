@@ -85,7 +85,7 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
     
     /** Is update check enabled.*/
     private boolean updateCheckEnabled;
-    
+
     /** Constructor. */
     public InstallableComponentGaugeSet() {
 
@@ -118,7 +118,7 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
     public void setUpdateCheckEnabled(boolean what) {
         updateCheckEnabled = what;
     }
-    
+
     /** 
      * Null safe IdP Version.
      * 

@@ -7,7 +7,7 @@
     <parent>
         <groupId>net.shibboleth.idp</groupId>
         <artifactId>idp-parent</artifactId>
-        <version>5.1.5</version>
+        <version>5.1.6-SNAPSHOT</version>
     </parent>
 
     <name>Shibboleth IdP :: Spring Integration</name>

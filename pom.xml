@@ -19,7 +19,7 @@
 
     <groupId>net.shibboleth.idp</groupId>
     <artifactId>idp-parent</artifactId>
-    <version>5.1.5-SNAPSHOT</version>
+    <version>5.1.5</version>
     <packaging>pom</packaging>
 
     <modules>
@@ -63,15 +63,15 @@
     <properties>
         <shibboleth.projectName>java-identity-provider</shibboleth.projectName>
         <shib-shared.groupId>net.shibboleth</shib-shared.groupId>
-        <shib-shared.version>9.1.5-SNAPSHOT</shib-shared.version>
+        <shib-shared.version>9.1.5</shib-shared.version>
         <opensaml.groupId>org.opensaml</opensaml.groupId>
-        <opensaml.version>5.1.5-SNAPSHOT</opensaml.version>
+        <opensaml.version>5.1.5</opensaml.version>
         <shib-metadata.groupId>net.shibboleth</shib-metadata.groupId>
-        <shib-metadata.version>5.1.5-SNAPSHOT</shib-metadata.version>
+        <shib-metadata.version>5.1.5</shib-metadata.version>
         <shib-attribute.groupId>net.shibboleth</shib-attribute.groupId>
-        <shib-attribute.version>5.1.5-SNAPSHOT</shib-attribute.version>
+        <shib-attribute.version>5.1.5</shib-attribute.version>
         <shib-profile.groupId>net.shibboleth</shib-profile.groupId>
-        <shib-profile.version>5.1.5-SNAPSHOT</shib-profile.version>
+        <shib-profile.version>5.1.5</shib-profile.version>
         <checkstyle.configLocation>${project.basedir}/resources/checkstyle/checkstyle.xml</checkstyle.configLocation>
     </properties>
 

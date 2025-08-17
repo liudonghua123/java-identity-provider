@@ -148,7 +148,6 @@ public class InstallerPropertiesImpl  {
     private void setNoTidy() {
         final String noTidy = installerProperties.getProperty(InstallerProperties.NO_TIDY);
         tidy = noTidy == null;
-        log.info("Notidy = {} tidy={}", noTidy, tidy);
     }
 
     /**
@@ -179,7 +178,7 @@ public class InstallerPropertiesImpl  {
             setNoTidy();
             if (!isNoTidy()) {
                 idpPropertyFile.deleteOnExit();
-                log.info("Marked {} for delete on close", idpPropertyFile.getAbsolutePath());
+                log.debug("Marked {} for delete on close", idpPropertyFile.getAbsolutePath());
             }
         } else {
             setNoTidy();

@@ -144,6 +144,13 @@ public class InstallerPropertiesImpl  {
         };
     }
 
+    /** Set whether we tidy up behind ourselves. */
+    private void setNoTidy() {
+        final String noTidy = installerProperties.getProperty(InstallerProperties.NO_TIDY);
+        tidy = noTidy == null;
+        log.info("Notidy = {} tidy={}", noTidy, tidy);
+    }
+
     /**
      * Initialization routine.
      * 
@@ -169,13 +176,15 @@ public class InstallerPropertiesImpl  {
                 log.error("Could not load {}: {}", propertyFile.toAbsolutePath(), e.getMessage());
                 throw new ComponentInitializationException(e);
             }
+            setNoTidy();
             if (!isNoTidy()) {
                 idpPropertyFile.deleteOnExit();
+                log.info("Marked {} for delete on close", idpPropertyFile.getAbsolutePath());
             }
+        } else {
+            setNoTidy();
         }
 
-        final String noTidy = installerProperties.getProperty(InstallerProperties.NO_TIDY);
-        tidy = noTidy == null;
         final String setModeString = installerProperties.getProperty(InstallerProperties.PERFORM_SET_MODE);
         if (setModeString != null) {
             setGroupAndMode = Boolean.valueOf(setModeString);

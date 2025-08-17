@@ -232,6 +232,7 @@ public class V5Install {
                     final File mergeFile = mergePath.toFile();
                     if (!installerProps.isNoTidy()) {
                         mergeFile.deleteOnExit();
+                        log.debug("Marked {} for delete on close", mergeFile.getAbsolutePath());
                     }
                     try (final FileInputStream stream = new FileInputStream(mergeFile)) {
                         replacements.load(stream);

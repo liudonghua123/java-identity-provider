@@ -5,8 +5,10 @@
     <view-state id="ShowServiceLogoutView" view="cas/logoutService">
     	<attribute name="csrf_excluded" value="true" type="boolean"/>
         <on-render>
+            <set name="viewScope.xmltext" value="T(com.google.common.xml.XmlEscapers).xmlContentEscaper()" />
+            <set name="viewScope.encoder" value="T(net.shibboleth.shared.codec.HTMLEncoder)" />
             <set name="viewScope.logoutPropCtx"
-                 value="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.session.context.LogoutPropagationContext))" />
+                 value="opensamlProfileRequestContext.ensureSubcontext(T(net.shibboleth.idp.session.context.LogoutPropagationContext))" />
             <set name="viewScope.messageID" value="T(java.util.UUID).randomUUID()" />
             <set name="viewScope.issueInstant" value="T(net.shibboleth.shared.xml.DOMTypeSupport).instantToString(T(java.time.Instant).now())" />
         </on-render>
@@ -16,7 +18,7 @@
     <end-state id="proceed">
         <on-entry>
             <set name="requestScope.logoutPropCtx"
-                 value="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.session.context.LogoutPropagationContext))" />
+                 value="opensamlProfileRequestContext.ensureSubcontext(T(net.shibboleth.idp.session.context.LogoutPropagationContext))" />
             <evaluate expression="logoutPropCtx.setResultString('Success')" />
         </on-entry>
     </end-state>

@@ -146,6 +146,7 @@
         <on-entry>
             <evaluate expression="PopulateAuditContext" />
             <evaluate expression="WriteAuditLog" />
+            <set name="requestScope.encoder" value="T(net.shibboleth.shared.codec.HTMLEncoder)" />
             <set name="requestScope.service" value="flowScope.serviceTicketResponse.service" />
             <set name="requestScope.ticketParamName" value="flowScope.serviceTicketResponse.ticketParameterName" />
             <set name="requestScope.ticket" value="flowScope.serviceTicketResponse.ticket" />

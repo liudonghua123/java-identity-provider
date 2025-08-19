@@ -124,7 +124,7 @@ h+XNZ5oAql/cjrwDWw==
         <AssertionConsumerService Binding="urn:oasis:names:tc:SAML:1.0:profiles:artifact-01" Location="https://localhost/sp/SAML1/Artifact/ACS" index="11"/>
         <AssertionConsumerService Binding="urn:oasis:names:tc:SAML:1.0:profiles:artifact-01" Location="https://localhost:8443/sp/SAML1/Artifact/ACS" index="12"/>
         
-        <AssertionConsumerService Binding="https://www.apereo.org/cas/protocol/login" Location="https://localhost:8443/sp" index="13"/>
+        <AssertionConsumerService Binding="https://www.apereo.org/cas/protocol/login" Location="https://localhost/sp" index="13"/>
             
         <AttributeConsumingService isDefault="true" index="1">
         

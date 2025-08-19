@@ -67,7 +67,7 @@ public class SpringStatusMessageLookupFunctionTest {
     private class MockMessageSource implements MessageSource {
 
         /** {@inheritDoc} */
-        public String getMessage(@Nonnull String code, @Nullable Object[] args, @Nullable String defaultMessage, @Nonnull Locale locale) {
+        public String getMessage(@Nonnull String code, @Nullable Object[] args, @Nullable String defaultMessage, @Nullable Locale locale) {
             if (code.equals("Mappable")) {
                 return "Mapped";
             }
@@ -75,7 +75,7 @@ public class SpringStatusMessageLookupFunctionTest {
         }
 
         /** {@inheritDoc} */
-        public @Nonnull String getMessage(@Nonnull String code, @Nullable Object[] args, @Nonnull Locale locale) throws NoSuchMessageException {
+        public @Nonnull String getMessage(@Nonnull String code, @Nullable Object[] args, @Nullable Locale locale) throws NoSuchMessageException {
             if (code.equals("Mappable")) {
                 return "Mapped";
             }
@@ -83,7 +83,7 @@ public class SpringStatusMessageLookupFunctionTest {
         }
 
         /** {@inheritDoc} */
-        public @Nonnull String getMessage(@Nonnull MessageSourceResolvable resolvable, @Nonnull Locale locale) throws NoSuchMessageException {
+        public @Nonnull String getMessage(@Nonnull MessageSourceResolvable resolvable, @Nullable Locale locale) throws NoSuchMessageException {
             final String[] codes = resolvable.getCodes();
             assert codes != null && codes.length >=1;
             if (codes[0].equals("Mappable")) {

@@ -325,7 +325,7 @@ public abstract class AbstractProfileAction extends AbstractConditionalProfileAc
     /** {@inheritDoc} */
     @Override
     @Nullable public String getMessage(@Nonnull final String code, @Nullable final Object[] args,
-            @Nullable final String defaultMessage, @Nonnull final Locale locale) {
+            @Nullable final String defaultMessage, @Nullable final Locale locale) {
         if (messageSource != null) {
             return messageSource.getMessage(code, args, defaultMessage, locale);
         }
@@ -335,7 +335,7 @@ public abstract class AbstractProfileAction extends AbstractConditionalProfileAc
     /** {@inheritDoc} */
     @Override
     @Nonnull public String getMessage(@Nonnull final String code, @Nullable final Object[] args,
-            @Nonnull final Locale locale) {
+            @Nullable final Locale locale) {
         if (messageSource != null) {
             return messageSource.getMessage(code, args, locale);
         }
@@ -344,7 +344,8 @@ public abstract class AbstractProfileAction extends AbstractConditionalProfileAc
 
     /** {@inheritDoc} */
     @Override
-    @Nonnull public String getMessage(@Nonnull final MessageSourceResolvable resolvable, @Nonnull final Locale locale) {
+    @Nonnull public String getMessage(@Nonnull final MessageSourceResolvable resolvable,
+            @Nullable final Locale locale) {
         if (messageSource != null) {
             return messageSource.getMessage(resolvable, locale);
         }

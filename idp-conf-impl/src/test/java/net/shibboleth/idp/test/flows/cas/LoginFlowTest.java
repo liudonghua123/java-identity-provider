@@ -56,6 +56,7 @@ import net.shibboleth.profile.context.RelyingPartyContext;
 import net.shibboleth.profile.relyingparty.RelyingPartyConfiguration;
 import net.shibboleth.profile.relyingparty.RelyingPartyConfigurationResolver;
 import net.shibboleth.profile.relyingparty.VerifiedProfileCriterion;
+import net.shibboleth.shared.codec.HTMLEncoder;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.net.URISupport;
 import net.shibboleth.shared.resolver.CriteriaSet;
@@ -236,7 +237,7 @@ public class LoginFlowTest extends AbstractFlowTest {
         assertEquals(outcome.getId(), "PostBackToService");
         final MockHttpServletResponse mockResponse = (MockHttpServletResponse) externalContext.getNativeResponse();
         final String body = mockResponse.getContentAsString();
-        assertTrue(body.contains(String.format("<form action=\"%s\" method=\"post\">", service)));
+        assertTrue(body.contains(String.format("<form action=\"%s\" method=\"post\">", HTMLEncoder.encodeForHTMLAttribute(service))));
         assertTrue(body.contains("<input type=\"hidden\" name=\"ticket\" value=\"ST-"));
         final Matcher matcher = Pattern.compile("value=\"([^\"]+)").matcher(body);
         assertTrue(matcher.find());

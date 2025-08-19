@@ -1,5 +1,5 @@
 #include("cas/header.vm")
-  <cas:proxyFailure code="$proxyTicketResponse.errorCode">
-    $proxyTicketResponse.errorDetail
+  <cas:proxyFailure code="$xmlattr.escape($proxyTicketResponse.errorCode)">
+    $xmltext.escape($proxyTicketResponse.errorDetail)
   </cas:proxyFailure>
 #include("cas/footer.vm")

@@ -31,9 +31,9 @@
             </p>
         </noscript>
 
-        <form action="$service" method="post">
+        <form action="$encoder.encodeForHTMLAttribute($service)" method="post">
             <div>
-                <input type="hidden" name="$ticketParamName" value="$ticket"/>
+                <input type="hidden" name="$ticketParamName" value="$encoder.encodeForHTMLAttribute($ticket)"/>
             </div>
             <noscript>
                 <div>

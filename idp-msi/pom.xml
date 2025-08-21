@@ -7,7 +7,6 @@
     <parent>
         <groupId>net.shibboleth.idp</groupId>
         <artifactId>idp-parent</artifactId>
-        <!-- DO NO CHANGE VERSION without changing msi.version below -->
         <version>5.2.0-SNAPSHOT</version>
     </parent>
 
@@ -20,11 +19,12 @@
     <properties>
         <!-- where to put the jetty-base we are making -->
         <assemblyDirectory>${project.build.directory}/idp-jetty-base</assemblyDirectory>
-        <!-- msi Version  - CHANGE IN LOCKSTEP WITH THE VERSION ABOVE
-             99 is shorthand for SNAPSHOT
-        -->
-        <msi.version>5.2.0.0</msi.version>
         <supress.validation>false</supress.validation>
+	<!-- This is the fourth digit of the installer version.
+             We would only change this if reissued the installer for the same
+             IdP version -->
+	<msi.upgrade>0</msi.upgrade>
+        <maven-build-helper-plugin.version>3.6.1</maven-build-helper-plugin.version>
     </properties>
 
     <profiles>
@@ -63,7 +63,28 @@
                             </execution>
                         </executions>
                     </plugin>
-                    <!-- WIX  -->
+                    <!-- Version for Wix -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>${maven-build-helper-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>set-msi-version</id>
+                                <goals>
+                                    <goal>regex-property</goal>
+                                </goals>
+                                <configuration>
+                                    <value>${project.version}</value>
+                                    <name>msi.version</name>
+                                    <regex>-SNAPSHOT</regex>
+                                    <replacement/>
+                                    <failIfNoMatch>false</failIfNoMatch>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Build using Wix  -->
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
@@ -98,7 +119,7 @@
                                     <arguments>
                                         <argument>build</argument>
                                         <argument>src/main/wix/idp.vcxproj</argument>
-                                        <argument>/p:MsiVersion=${msi.version};IdpVersion=${project.version};SuppressValidation=${supress.validation}</argument>
+                                        <argument>/p:MsiVersion=${msi.version}.${msi.upgrade};IdpVersion=${project.version};SuppressValidation=${supress.validation}</argument>
                                     </arguments>
                                 </configuration>
                             </execution>
@@ -133,9 +154,9 @@
             <activation>
                 <activeByDefault>false</activeByDefault>
             </activation>
-	    <properties>
-		<maven-gpg-plugin.version>3.2.3</maven-gpg-plugin.version>
-	    </properties>
+            <properties>
+                <maven-gpg-plugin.version>3.2.3</maven-gpg-plugin.version>
+            </properties>
             <build>
                 <plugins>
                     <!-- Create gnupg-homedir and import secret key from env. -->

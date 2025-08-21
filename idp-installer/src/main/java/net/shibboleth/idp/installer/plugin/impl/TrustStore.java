@@ -55,7 +55,7 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * Code to handle (load, update, check) the trust store for an individual plugin.
  * a thin shim on BC.
  */
-@Deprecated(forRemoval = true, since = "5.1")
+@Deprecated(forRemoval = true, since = "5.2")
 @NotThreadSafe public final class TrustStore extends AbstractInitializableComponent {
 
     /** logger. */

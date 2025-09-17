@@ -260,6 +260,9 @@
                 <constructor-arg value="true" />
             </bean>
         </property>
+        <property name="requestedIdPAttributeNamesLookupStrategy">
+            <bean parent="shibboleth.MDDrivenSetProperty" p:propertyName="requestedIdPAttributeNames" />
+        </property>        
         <property name="attributeRecipientGroupIDLookupStrategy">
             <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
@@ -298,6 +301,9 @@
                 <constructor-arg value="true" />
             </bean>
         </property>
+        <property name="requestedIdPAttributeNamesLookupStrategy">
+            <bean parent="shibboleth.MDDrivenSetProperty" p:propertyName="requestedIdPAttributeNames" />
+        </property>        
         <property name="attributeRecipientGroupIDLookupStrategy">
             <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
@@ -344,6 +350,9 @@
                 </constructor-arg>
             </bean>
         </property>
+        <property name="requestedIdPAttributeNamesLookupStrategy">
+            <bean parent="shibboleth.MDDrivenSetProperty" p:propertyName="requestedIdPAttributeNames" />
+        </property>        
         <property name="attributeRecipientGroupIDLookupStrategy">
             <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
@@ -426,6 +435,9 @@
                 <constructor-arg value="true" />
             </bean>
         </property>
+        <property name="requestedIdPAttributeNamesLookupStrategy">
+            <bean parent="shibboleth.MDDrivenSetProperty" p:propertyName="requestedIdPAttributeNames" />
+        </property>        
         <property name="attributeRecipientGroupIDLookupStrategy">
             <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>
@@ -706,6 +718,9 @@
                 <constructor-arg value="false" />
             </bean>
         </property>
+        <property name="requestedIdPAttributeNamesLookupStrategy">
+            <bean parent="shibboleth.MDDrivenSetProperty" p:propertyName="requestedIdPAttributeNames" />
+        </property>        
         <property name="attributeRecipientGroupIDLookupStrategy">
             <bean parent="shibboleth.MDDrivenStringProperty" p:propertyName="attributeRecipientGroupID" />
         </property>

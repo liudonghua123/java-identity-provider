@@ -61,7 +61,12 @@ public final class ResolveAttributes extends AbstractProfileAction {
 
     /** Class logger. */
     @Nonnull private final Logger log = LoggerFactory.getLogger(ResolveAttributes.class);
-
+    
+    /**
+     * Strategy used to locate the {@link RelyingPartyContext} associated with a given {@link ProfileRequestContext}.
+     */
+    @Nonnull private Function<ProfileRequestContext,RelyingPartyContext> relyingPartyContextLookupStrategy;
+    
     /** Service used to get the resolver used to fetch attributes. */
     @Nonnull private final ReloadableService<AttributeResolver> attributeResolverService;
 
@@ -91,6 +96,9 @@ public final class ResolveAttributes extends AbstractProfileAction {
     
     /** Whether to create and populate {@link AttributeResolutionContext}. */
     private boolean createResolutionContext;
+    
+    /** Tracked type-specific profile configuration. */ 
+    @Nullable private AttributeResolvingProfileConfiguration profileConfiguration;
 
     /**
      * Constructor.
@@ -99,6 +107,8 @@ public final class ResolveAttributes extends AbstractProfileAction {
      */
     @SuppressWarnings("null")
     public ResolveAttributes(@Nonnull final ReloadableService<AttributeResolver> resolverService) {
+        relyingPartyContextLookupStrategy = new ChildContextLookup<>(RelyingPartyContext.class);
+        
         attributeResolverService = Constraint.isNotNull(resolverService, "AttributeResolver cannot be null");
         
         issuerLookupStrategy = new IssuerLookupFunction();
@@ -118,6 +128,22 @@ public final class ResolveAttributes extends AbstractProfileAction {
         createResolutionContext = true;
     }
 
+    /**
+     * Set the strategy used to locate the {@link RelyingPartyContext} associated with a given
+     * {@link ProfileRequestContext}.
+     * 
+     * @param strategy strategy used to locate the {@link RelyingPartyContext} associated with a given
+     *         {@link ProfileRequestContext}
+     *         
+     * @since 5.2.0
+     */
+    public void setRelyingPartyContextLookupStrategy(
+            @Nonnull final Function<ProfileRequestContext,RelyingPartyContext> strategy) {
+        checkSetterPreconditions();
+        relyingPartyContextLookupStrategy = Constraint.isNotNull(strategy,
+                "RelyingPartyContext lookup strategy cannot be null");
+    }
+    
     /**
      * Set the strategy used to lookup the issuer for this attribute resolution.
      * 
@@ -247,6 +273,11 @@ public final class ResolveAttributes extends AbstractProfileAction {
             }
         }
         
+        final RelyingPartyContext ctx = relyingPartyContextLookupStrategy.apply(profileRequestContext);
+        if (ctx != null && ctx.getProfileConfig() instanceof AttributeResolvingProfileConfiguration pc) {
+            profileConfiguration = pc;
+        }
+        
         return true;
     }
 
@@ -294,6 +325,7 @@ public final class ResolveAttributes extends AbstractProfileAction {
         }
     }
 
+// Checkstyle: CyclomaticComplexity OFF
     /**
      * Fill in the resolution context data.
      * 
@@ -306,12 +338,18 @@ public final class ResolveAttributes extends AbstractProfileAction {
         resolutionContext.setResolutionLabel(resolutionLabel);
         
         // Populate requested attributes, if not already set.
+        // Otherwise reference the directly provided strategy and if that does nothing,
+        // fall back to profile config if available.
         if (resolutionContext.getRequestedIdPAttributeNames() == null
                 || resolutionContext.getRequestedIdPAttributeNames().isEmpty()) {
             assert attributesLookupStrategy != null;
             final Collection<String> names = attributesLookupStrategy.apply(profileRequestContext);
-            assert names != null;
-            resolutionContext.setRequestedIdPAttributeNames(names);
+            if (names != null && !names.isEmpty()) {
+                resolutionContext.setRequestedIdPAttributeNames(names);
+            } else if (profileConfiguration != null) {
+                resolutionContext.setRequestedIdPAttributeNames(
+                        profileConfiguration.getRequestedIdPAttributeNames(profileRequestContext));
+            }
         }
         
         if (null != principalNameLookupStrategy) {
@@ -345,5 +383,6 @@ public final class ResolveAttributes extends AbstractProfileAction {
             }
         }
     }
+// Checkstyle: CyclomaticComplexity ON
     
 }

@@ -14,6 +14,7 @@
 
 package net.shibboleth.idp.saml.saml1.profile.config.impl;
 
+import java.util.Collection;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -22,10 +23,15 @@ import javax.annotation.Nullable;
 import org.opensaml.profile.context.ProfileRequestContext;
 import org.opensaml.profile.logic.NoIntegrityMessageChannelPredicate;
 
+import net.shibboleth.idp.attribute.IdPAttribute;
 import net.shibboleth.saml.profile.config.SAMLAssertionProducingProfileConfiguration;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
+import net.shibboleth.shared.annotation.constraint.NotLive;
+import net.shibboleth.shared.annotation.constraint.Unmodifiable;
+import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.logic.FunctionSupport;
+import net.shibboleth.shared.primitive.StringSupport;
 
 /** Configuration support for SAML 1 attribute query requests. */
 public class AttributeQueryProfileConfiguration extends AbstractSAML1AssertionProducingProfileConfiguration
@@ -34,6 +40,9 @@ public class AttributeQueryProfileConfiguration extends AbstractSAML1AssertionPr
     
     /** Name of profile counter. */
     @Nonnull @NotEmpty public static final String PROFILE_COUNTER = "net.shibboleth.idp.profiles.saml1.query.attribute";
+
+    /** Lookup strategy for requested IdP attribute names to pass into resolver. */
+    @Nonnull private Function<ProfileRequestContext,Collection<String>> requestedIdPAttributeNamesLookupStrategy;
     
     /** Lookup strategy for attribute recipient group ID. */
     @Nonnull private Function<ProfileRequestContext,String> attributeRecipientGroupIDLookupStrategy;
@@ -51,6 +60,7 @@ public class AttributeQueryProfileConfiguration extends AbstractSAML1AssertionPr
     protected AttributeQueryProfileConfiguration(@Nonnull @NotEmpty final String profileId) {
         super(profileId);
         setSignResponsesPredicate(new NoIntegrityMessageChannelPredicate());
+        requestedIdPAttributeNamesLookupStrategy = FunctionSupport.constant(null);
         attributeRecipientGroupIDLookupStrategy = FunctionSupport.constant(null);
     }
 
@@ -59,6 +69,45 @@ public class AttributeQueryProfileConfiguration extends AbstractSAML1AssertionPr
         return true;
     }
 
+    /** {@inheritDoc} */
+    @Nonnull @Unmodifiable @NotLive public Collection<String> getRequestedIdPAttributeNames(
+            @Nullable final ProfileRequestContext profileRequestContext) {
+        final Collection<String> names = requestedIdPAttributeNamesLookupStrategy.apply(profileRequestContext);
+        if (names != null) {
+            return CollectionSupport.copyToSet(names);
+        }
+        return CollectionSupport.emptySet();
+    }
+    
+    /**
+     * Set {@link IdPAttribute} names to resolve (if resolving attributes). 
+     * 
+     * @param names {@link IdPAttribute} names to resolve
+     * 
+     * @since 5.2.0
+     */
+    public void setRequestedIdPAttributeNames(@Nullable final Collection<String> names) {
+        if (names == null || names.isEmpty()) {
+            requestedIdPAttributeNamesLookupStrategy = FunctionSupport.constant(null);
+        } else {
+            requestedIdPAttributeNamesLookupStrategy = FunctionSupport.constant(
+                    CollectionSupport.copyToSet(StringSupport.normalizeStringCollection(names)));
+        }
+    }
+    
+    /**
+     * Lookup strategy for {@link IdPAttribute} names to resolve (if resolving attributes).
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setRequestedIdPAttributeNamesLookupStrategy(
+            @Nonnull final Function<ProfileRequestContext,Collection<String>> strategy) {
+        requestedIdPAttributeNamesLookupStrategy =
+                Constraint.isNotNull(strategy, "Requested IdPAttribute names lookup strategy cannot be null");
+    }
+    
     /** {@inheritDoc} */
     @Nullable public String getAttributeRecipientGroupID(@Nullable final ProfileRequestContext profileRequestContext) {
         return attributeRecipientGroupIDLookupStrategy.apply(profileRequestContext);

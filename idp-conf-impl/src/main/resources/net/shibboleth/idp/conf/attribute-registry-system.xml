@@ -36,10 +36,14 @@
         p:nameFromMetadataLookupStrategy-ref="SAML2MetadataNamingStrategy" />
 
     <bean id="SAML2StringNameIDTranscoder"
-        class="net.shibboleth.idp.saml.saml2.nameid.transcoding.impl.SAML2StringNameIDTranscoder" />
+        class="net.shibboleth.idp.saml.saml2.nameid.transcoding.impl.SAML2StringNameIDTranscoder"
+        p:serviceProviderNameLookupStrategy-ref="shibboleth.IssuerLookup.Simple"
+        p:identityProviderNameLookupStrategy-ref="shibboleth.RelyingPartyIdLookup.Simple" />
 
     <bean id="SAML2ScopedStringNameIDTranscoder"
-        class="net.shibboleth.idp.saml.saml2.nameid.transcoding.impl.SAML2ScopedStringNameIDTranscoder" />
+        class="net.shibboleth.idp.saml.saml2.nameid.transcoding.impl.SAML2ScopedStringNameIDTranscoder"
+        p:serviceProviderNameLookupStrategy-ref="shibboleth.IssuerLookup.Simple"
+        p:identityProviderNameLookupStrategy-ref="shibboleth.RelyingPartyIdLookup.Simple" />
 
     <bean id="SAML1MetadataNamingStrategy" parent="shibboleth.TagLookupSet"
         p:profileMetadataLookupStrategy-ref="shibboleth.EntityDescriptorLookup.RelyingParty"

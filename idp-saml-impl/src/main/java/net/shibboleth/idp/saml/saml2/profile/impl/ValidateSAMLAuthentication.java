@@ -128,6 +128,9 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
     /** Pluggable strategy function for generalized extraction of data. */
     @Nullable private Function<ProfileRequestContext,Collection<IdPAttribute>> attributeExtractionStrategy;
 
+    /** Whether to apply transcoder registry to NameID elements. */
+    private boolean decodeNameID;
+    
     /** An IdPAttribute ID to log as a "name" in place of the NameID for "info" purposes. */
     @Nullable @NotEmpty private String loggedAttributeId;
 
@@ -208,7 +211,22 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
     }
     
     /**
-     * An attribute ID to pull a "name" from for logging purposes.
+     * Sets whether to apply the {@link AttributeTranscoderRegistry} to any {@link NameID} elements in
+     * the assertion(s).
+     * 
+     *  <p>Defaults to false mainly for backward compatibility.</p>
+     *
+     * @param flag flag to set
+     * 
+     * @since 5.2.0
+     */
+    public void setDecodeNameID(final boolean flag) {
+        checkSetterPreconditions();
+        decodeNameID = flag;
+    }
+    
+    /**
+     * Set an attribute ID to pull a "name" from for logging purposes.
      * 
      * @param id attribute ID
      * 
@@ -478,8 +496,9 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
         return proxied;
     }
     
+// Checkstyle: CyclomaticComplexity OFF
     /**
-     * Process the inbound SAML Attributes.
+     * Process the inbound SAML Attributes and optionally NameID(s).
      * 
      * @param profileRequestContext current profile request context
      */
@@ -498,6 +517,19 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
             final Response response = (Response) imc.getMessage();
             assert response != null;
             for (final Assertion assertion : response.getAssertions()) {
+                if (decodeNameID) {
+                    final var subject = assertion.getSubject();
+                    if (subject != null) {
+                        final NameID nameid = subject.getNameID();
+                        if (nameid != null) {
+                            try {
+                                decodeNameID(component.getComponent(), profileRequestContext, nameid, mapped);
+                            } catch (final AttributeDecodingException e) {
+                                log.error("{} Error decoding inbound NameID", getLogPrefix(), e);
+                            }
+                        }
+                    }
+                }
                 for (final AttributeStatement statement : assertion.getAttributeStatements()) {
                     for (final Attribute designator : statement.getAttributes()) {
                         assert designator!=null;
@@ -527,6 +559,8 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
             filterAttributes(profileRequestContext);
         }
     }
+// Checkstyle: CyclomaticComplexity ON
+
     
     /**
      * Access the registry of transcoding rules to decode the input {@link Attribute}.
@@ -545,13 +579,45 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
         final Collection<TranscodingRule> transcodingRules = registry.getTranscodingRules(input);
         if (transcodingRules.isEmpty()) {
             log.debug("{} No transcoding rule for Attribute (Name '{}', NameFormat: '{}')", getLogPrefix(),
-                    input.getName(), input.getNameFormat() != null ? input.getNameFormat() : Attribute.UNSPECIFIED);
+                    input.getName(), input.getNameFormat());
             return;
         }
         
         for (final TranscodingRule rule : transcodingRules) {
             assert rule != null;
             final AttributeTranscoder<Attribute> transcoder = TranscoderSupport.getTranscoder(rule);
+            final IdPAttribute decodedAttribute = transcoder.decode(profileRequestContext, input, rule);
+            if (decodedAttribute != null) {
+                results.put(decodedAttribute.getId(), decodedAttribute);
+            }
+        }
+    }
+    
+    /**
+     * Access the registry of transcoding rules to decode the input {@link NameID}.
+     * 
+     * @param registry  registry of transcoding rules
+     * @param profileRequestContext current profile request context
+     * @param input input object
+     * @param results collection to add results to
+     * 
+     * @throws AttributeDecodingException if an error occurs or no results were obtained
+     * 
+     * @since 5.2.0
+     */
+    private void decodeNameID(@Nonnull final AttributeTranscoderRegistry registry,
+            @Nonnull final ProfileRequestContext profileRequestContext, @Nonnull final NameID input,
+            @Nonnull @Live final Multimap<String,IdPAttribute> results) throws AttributeDecodingException {
+        
+        final Collection<TranscodingRule> transcodingRules = registry.getTranscodingRules(input);
+        if (transcodingRules.isEmpty()) {
+            log.debug("{} No transcoding rule for NameID (Format: '{}')", getLogPrefix(), input.getFormat());
+            return;
+        }
+        
+        for (final TranscodingRule rule : transcodingRules) {
+            assert rule != null;
+            final AttributeTranscoder<NameID> transcoder = TranscoderSupport.getTranscoder(rule);
             final IdPAttribute decodedAttribute = transcoder.decode(profileRequestContext, input, rule);
             if (decodedAttribute != null) {
                 results.put(decodedAttribute.getId(), decodedAttribute);

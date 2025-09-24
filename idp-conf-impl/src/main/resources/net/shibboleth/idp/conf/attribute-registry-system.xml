@@ -35,6 +35,12 @@
         class="net.shibboleth.idp.saml.attribute.transcoding.impl.SAML2DateTimeAttributeTranscoder"
         p:nameFromMetadataLookupStrategy-ref="SAML2MetadataNamingStrategy" />
 
+    <bean id="SAML2StringNameIDTranscoder"
+        class="net.shibboleth.idp.saml.saml2.nameid.transcoding.impl.SAML2StringNameIDTranscoder" />
+
+    <bean id="SAML2ScopedStringNameIDTranscoder"
+        class="net.shibboleth.idp.saml.saml2.nameid.transcoding.impl.SAML2ScopedStringNameIDTranscoder" />
+
     <bean id="SAML1MetadataNamingStrategy" parent="shibboleth.TagLookupSet"
         p:profileMetadataLookupStrategy-ref="shibboleth.EntityDescriptorLookup.RelyingParty"
         p:propertyName="#{T(net.shibboleth.idp.saml.attribute.transcoding.SAML1AttributeTranscoder).METADATA_TAG_NAME}"
@@ -54,6 +60,7 @@
     <bean id="SAML1XMLObjectTranscoder"
         class="net.shibboleth.idp.saml.attribute.transcoding.impl.SAML1XMLObjectAttributeTranscoder"
         p:nameFromMetadataLookupStrategy-ref="SAML1MetadataNamingStrategy" />
+        
     
     <bean id="CASMetadataNamingStrategy" parent="shibboleth.TagLookupSet"
         p:profileMetadataLookupStrategy-ref="shibboleth.EntityDescriptorLookup.RelyingParty"

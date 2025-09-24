@@ -511,6 +511,12 @@
             <bean class="net.shibboleth.idp.cas.attribute.AbstractCASAttributeTranscoder.NamingFunction" />
         </constructor-arg>    
     </bean>
+    
+    <bean parent="shibboleth.RegistryNamingFunction" c:claz="org.opensaml.saml.saml2.core.NameID">
+        <constructor-arg name="function">
+            <bean class="net.shibboleth.idp.saml.saml2.nameid.transcoding.AbstractSAML2NameIDTranscoder.NamingFunction" />
+        </constructor-arg>    
+    </bean>
 
     <!-- Bean to inject into any view where we need Attribute assistance. -->
     <alias name="%{idp.attribute.helper:shibboleth.DefaultAttributeHelper}" alias="shibboleth.AttributeHelper"/>

@@ -61,12 +61,16 @@ public class ExtractActiveAuthenticationResults extends AbstractAuthenticationAc
     /** Lookup function for SessionContext. */
     @Nonnull private Function<ProfileRequestContext,SessionContext> sessionContextLookupStrategy;
     
+    /** Whether to populate {@link AuthenticationContext#setHintedName(String)} via the session. */
+    private boolean populateHintedNameFromSession;
+    
     /** Session to copy results from. */
     @NonnullBeforeExec private IdPSession session;
     
     /** Constructor. */
     public ExtractActiveAuthenticationResults() {
         sessionContextLookupStrategy = new ChildContextLookup<>(SessionContext.class);
+        populateHintedNameFromSession = true;
     }
     
     /**
@@ -79,6 +83,20 @@ public class ExtractActiveAuthenticationResults extends AbstractAuthenticationAc
         checkSetterPreconditions();
         sessionContextLookupStrategy = Constraint.isNotNull(strategy,
                 "SessionContext lookup strategy cannot be null");
+    }
+    
+    /**
+     * Set whether to populate {@link AuthenticationContext#setHintedName(String)} via the session.
+     * 
+     * <p>Defaults to true.</p>
+     * 
+     * @param flag flag to set
+     * 
+     * @since 5.2.0
+     */
+    public void setPopulateHintedNameFromSession(final boolean flag) {
+        checkSetterPreconditions();
+        populateHintedNameFromSession = flag;
     }
     
     /** {@inheritDoc} */
@@ -102,7 +120,7 @@ public class ExtractActiveAuthenticationResults extends AbstractAuthenticationAc
     protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final AuthenticationContext authenticationContext) {
 
-        if (authenticationContext.getHintedName() == null) {
+        if (populateHintedNameFromSession && authenticationContext.getHintedName() == null) {
             authenticationContext.setHintedName(session.getPrincipalName());
         }
         

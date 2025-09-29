@@ -42,8 +42,8 @@
     </bean>
     
     <bean id="ExtractActiveAuthenticationResults"
-        class="%{idp.session.activeResultExtraction:net.shibboleth.idp.session.impl.ExtractActiveAuthenticationResults}"
-        scope="prototype" />
+        class="net.shibboleth.idp.session.impl.ExtractActiveAuthenticationResults" scope="prototype"
+        p:populateHintedNameFromSession="%{idp.session.populateHintedName:true}" />
 
     <bean id="InitializeRequestedPrincipalContext"
         class="net.shibboleth.idp.authn.impl.InitializeRequestedPrincipalContext" scope="prototype"

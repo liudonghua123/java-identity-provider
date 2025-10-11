@@ -25,6 +25,10 @@
 	<!-- ========================================== -->
 
 	<!-- Example metadata provider. -->
+	
+	<MetadataProvider id="ALL"
+	                  xsi:type="FilesystemMetadataProvider"
+	                  metadataFile="v:/perforce/Juno/V5/java-identity-provider/idp-conf-impl/src/test/resources/metadata/all.xml"/>
 
     <MetadataProvider id="URLMD" xsi:type="ResourceBackedMetadataProvider" maxRefreshDelay="PT5M" indexesRef="testbed.MetadataIndexes" resourceRef="exampleMetadata">
         <MetadataFilter xsi:type="SignatureValidation" requireSignedRoot="false">

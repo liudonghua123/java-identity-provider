@@ -348,4 +348,12 @@
         class="net.shibboleth.profile.relyingparty.impl.CriteriaSelfEntityIDResolver"
         p:relyingPartyConfigurationResolver-ref="shibboleth.RelyingPartyResolverService" />
 
+    <bean id="AttributeQuerySupport.SelfEntityIDResolver" 
+        class="net.shibboleth.profile.relyingparty.impl.CriteriaSelfEntityIDResolver"
+        p:relyingPartyConfigurationResolver-ref="shibboleth.RelyingPartyResolverService" />
+
+    <bean id="AttributeQuerySupport.DecryptionConfigurationResolver" 
+        class="net.shibboleth.profile.relyingparty.impl.CriteriaDecryptionConfigurationResolver"
+        p:relyingPartyConfigurationResolver-ref="shibboleth.RelyingPartyResolverService" />
+
 </beans>

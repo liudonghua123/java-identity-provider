@@ -52,10 +52,8 @@
         <!-- Generic AssertionValidator -->
         <constructor-arg index="3" value="#{getObject('%{idp.attribute-resolver.dc.SAML.assertionValidator:}'.trim())}" />
         <!-- SignatureTrustEngine  -->
-        <!--  TODO this isn't working, prob b/c bean not in-scope for attribute resolver
-        <constructor-arg index="4" ref="shibboleth.ChainingSignatureTrustEngine" />
-        -->
-        <constructor-arg index="4" value="#{null}" /> <!-- TODO remove this when issue is fixed -->
+        <!-- This is null b/c in this case we use a dynamically-resolved engine in the ValidationContext -->
+        <constructor-arg index="4" value="#{null}" />
         <!-- SignaturePrevalidator -->
         <constructor-arg index="5">
             <bean class="org.opensaml.saml.security.impl.SAMLSignatureProfileValidator" />

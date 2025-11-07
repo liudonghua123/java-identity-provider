@@ -72,15 +72,13 @@
                 <util:constant static-field="org.opensaml.saml.saml2.core.AudienceRestriction.DEFAULT_ELEMENT_NAME" />
             </set>
         </property>
-        <!-- TODO need predicate impl for IOOC
         <property name="signatureRequired">
             <bean parent="shibboleth.Conditions.NOT">
                 <constructor-arg>
-                    <bean class="TODO" />
+                    <bean class="org.opensaml.saml.common.messaging.logic.InboundMessageSignedPredicate" p:presenceSatisfies="true" />
                 </constructor-arg>
             </bean>
         </property>
-        -->
     </bean>
         
     

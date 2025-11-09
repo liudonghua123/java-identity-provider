@@ -58,9 +58,9 @@ public class InstallableComponentPropertyCacheTest {
     private void writeFile(final String value) throws IOException {
         final Properties p = new Properties();
         p.put(KEY, value);
-        FileOutputStream f =new FileOutputStream(outputFile.toFile());
-        p.store(f, "Comment");
-        f.close();
+        try(final FileOutputStream f = new FileOutputStream(outputFile.toFile())) {
+            p.store(f, "Comment");
+        }
     }
 
     @Test public void testNone() throws IOException, ComponentInitializationException {

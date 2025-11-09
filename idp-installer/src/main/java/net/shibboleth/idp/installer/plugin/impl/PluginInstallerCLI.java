@@ -363,10 +363,10 @@ public final class PluginInstallerCLI extends AbstractIdPHomeAwareCommandLine<Pl
                        plugin.getPluginId(),
                        plugin.getMajorVersion(),plugin.getMinorVersion(), plugin.getPatchVersion()));
                 for (final String module:plugin.getRequiredModules()) {
-                                        if (!modules.contains(module)) {
-                                                getLogger().error("Plugin {} requires non-enabled module {}", plugin.getPluginId(), module);
-                                                result = AbstractCommandLine.RC_MODULE;
-                                        }
+                    if (!modules.contains(module)) {
+                        getLogger().error("Plugin {} requires non-enabled module {}", plugin.getPluginId(), module);
+                        result = AbstractCommandLine.RC_MODULE;
+                    }
                 }
                 if (fullList) {
                     printDetails(plugin);

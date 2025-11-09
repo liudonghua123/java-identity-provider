@@ -21,6 +21,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -53,6 +56,8 @@ public class InstallableComponentPropertyCache extends AbstractIdentifiableIniti
      */
     @NonnullAfterInit private Duration cacheLife;
 
+    @Nonnull private final ReadWriteLock readWriteLock = new ReentrantReadWriteLock(true);
+
     /** Set {@link #cacheLife}.
      * @param howLong what to set
      */
@@ -64,7 +69,9 @@ public class InstallableComponentPropertyCache extends AbstractIdentifiableIniti
 
     @Override
     protected void doInitialize() throws ComponentInitializationException {
-        Constraint.isNotNull(cacheLife, "Duration cache life was not set");
+        if (cacheLife == null) {
+            throw new ComponentInitializationException("Cache life was not specified was null");
+        }
     }
 
     /** Provide a shim on top of {@link InstallableComponentSupport#loadInfo(List, HttpClient, HttpClientSecurityParameters)}.
@@ -78,27 +85,51 @@ public class InstallableComponentPropertyCache extends AbstractIdentifiableIniti
                  @Nonnull final HttpClient client,
                  @Nullable final HttpClientSecurityParameters securityParameters) {
 
-        log.trace("Looking for {}", updateURLs);
+        log.trace("Looking for '{}'", updateURLs);
         if (updateURLs.isEmpty() || cacheLife.isZero()) {
             log.trace("No Key or zero cachelife");
             return InstallableComponentSupport.loadInfo(updateURLs, client, securityParameters);
         }
 
-        final Instant now = Instant.now();
-        final Pair<Instant, Properties> cachedValue = cache.get(updateURLs.get(0));
+        final Lock readLock = readWriteLock.readLock();
+        try {
+            readLock.lock();
 
-        if (cachedValue != null) {
-            log.trace("Cache hit, expired {} (now {})", cachedValue.getFirst(), now);
-            // if it expires after now
-            if (cachedValue.getFirst().isAfter(now)) {
-                return cachedValue.getSecond();
+            final Instant now = Instant.now();
+            Pair<Instant, Properties> cachedValue = cache.get(updateURLs.get(0));
+            if (cachedValue != null) {
+                log.trace("Cache hit: [expires: {} now: {}]", cachedValue.getFirst(), now);
+                // if it expires after now
+                if (cachedValue.getFirst().isAfter(now)) {
+                    return cachedValue.getSecond();
+                }
             }
+        } finally {
+            readLock.unlock();
         }
 
-        final Properties result = InstallableComponentSupport.loadInfo(updateURLs, client, securityParameters);
-        final Instant expires = now.plus(cacheLife);
-        log.trace("Caching , expires {}", expires);
-        cache.put(updateURLs.get(0), new Pair<>(expires, result));
-        return result;
+        log.trace("Cached entry not found or was out of date.");
+        final Lock writeLock = readWriteLock.readLock();
+        try {
+            writeLock.lock();
+            final Pair<Instant, Properties> cachedValue = cache.get(updateURLs.get(0));
+            final Instant now = Instant.now();
+            // lookup again time may have moved
+            if (cachedValue != null) {
+                log.trace("Cache hit: [expires: {} now: {}]", cachedValue.getFirst(), now);
+                // if it expires after now
+                if (cachedValue.getFirst().isAfter(now)) {
+                    return cachedValue.getSecond();
+                }
+            }
+            // ask the URL(s)
+            final Properties result = InstallableComponentSupport.loadInfo(updateURLs, client, securityParameters);
+            final Instant expires = now.plus(cacheLife);
+            log.trace("Caching entry with{} data [expires: {}]", result==null?"out":"", expires);
+            cache.put(updateURLs.get(0), new Pair<>(expires, result));
+            return result;
+        } finally {
+            writeLock.unlock();
+        }
     }
 }

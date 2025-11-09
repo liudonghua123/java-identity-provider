@@ -79,10 +79,13 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
 
     /** any security parameters needed. */
     @Nullable private HttpClientSecurityParameters securityParams;
-    
+
     /** IdP Version to check. */
     @NonnullAfterInit private InstallableComponentVersion idpVersion;
-    
+
+    /** The cache (to stop us going offsite). */
+    @NonnullAfterInit private InstallableComponentPropertyCache cache;
+
     /** Is update check enabled.*/
     private boolean updateCheckEnabled;
 
@@ -117,6 +120,13 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
      */
     public void setUpdateCheckEnabled(boolean what) {
         updateCheckEnabled = what;
+    }
+
+    /** Set the the bean which caches information we have phoned home about.
+     * @param what what to set
+     */
+    public void setCache(InstallableComponentPropertyCache what) {
+        cache = what;
     }
 
     /** 
@@ -201,7 +211,7 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
             }
         }
         assert httpClient != null;
-        final Properties result = InstallableComponentSupport.loadInfo(urls, httpClient, securityParams);
+        final Properties result = cache.loadInfo(urls, httpClient, securityParams);
         for (final URL url:urls) {
             // Note - negative caching too.
             pluginInfoCache.put(url, result);
@@ -217,8 +227,7 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
     @Nullable private InstallableComponentDetails getIdPDetails() {
         try {
             assert httpClient!=null;
-            final Properties properties =
-                    InstallableComponentSupport.loadInfo(idpUpdateUrls, httpClient, securityParams);
+            final Properties properties = cache.loadInfo(idpUpdateUrls, httpClient, securityParams);
             if (properties == null) {
                 log.warn("Could not locate IdP update information");
                 return null;
@@ -245,6 +254,10 @@ public class InstallableComponentGaugeSet extends AbstractIdentifiableInitializa
         if (httpClient == null) {
             throw new ComponentInitializationException("HttpClient was null");
         }
+        if (cache == null) {
+            throw new ComponentInitializationException("Cache was null");
+        }
+
         final String idpVersionStr = Version.getVersion();
         if (idpVersionStr == null) {
             // So things work inside Eclipse.

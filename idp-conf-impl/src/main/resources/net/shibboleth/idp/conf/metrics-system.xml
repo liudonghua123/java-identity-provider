@@ -84,6 +84,7 @@
         class="net.shibboleth.idp.admin.impl.InstallableComponentGaugeSet" lazy-init="true"
        p:updateCheckEnabled="%{idp.updateCheck.enable:true}"
        p:idpUpdateUrls-ref="%{idp.updateCheck.urls:shibboleth.IdPUpdateCheckUrls}"
+       p:cache-ref="shibboleth.InstallableComponent.CachedStatus"
        p:httpClient-ref="%{idp.updateCheck.httpClient:shibboleth.CallHomeHttpClient}"
        p:securityParams="#{ environment.containsProperty('idp.updateCheck.httpSecurityParameters') ? getObject('idp.updateCheck.httpSecurityParameters') :null}"/>
     

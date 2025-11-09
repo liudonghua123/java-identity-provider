@@ -60,6 +60,9 @@ public class ReportUpdateStatus extends AbstractIdentifiableInitializableCompone
     /** any security parameters needed. */
     @Nullable private HttpClientSecurityParameters securityParams;
 
+    /** The cache (to stop us going offsite if someone already has). */
+    @NonnullAfterInit private InstallableComponentPropertyCache cache;
+
     /** Set where to look.
      * @param urls what to set.
      */
@@ -92,11 +95,21 @@ public class ReportUpdateStatus extends AbstractIdentifiableInitializableCompone
         enabled = on;
     }
     
+    /** Set the cache of information we have phoned home about;
+     * @param what what to set
+     */
+    public void setCache(InstallableComponentPropertyCache what) {
+        cache = what;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected void doInitialize() throws ComponentInitializationException {
         if (!enabled) {
             return;
+        }
+        if (cache == null) {
+            throw new ComponentInitializationException("Cache not specified was null");
         }
         if (httpClient == null) {
             throw new ComponentInitializationException("HttpClient was not set");
@@ -123,7 +136,7 @@ public class ReportUpdateStatus extends AbstractIdentifiableInitializableCompone
             }
             @Nonnull final InstallableComponentVersion version = new InstallableComponentVersion(versionStr); 
             assert httpClient!=null;
-            final Properties properties = InstallableComponentSupport.loadInfo(updateUrls, httpClient, securityParams);
+            final Properties properties = cache.loadInfo(updateUrls, httpClient, securityParams);
             if (properties == null) {
                 log.warn("Could not locate IdP update information");
                 return;

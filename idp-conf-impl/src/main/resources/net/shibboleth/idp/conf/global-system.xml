@@ -523,4 +523,10 @@
 
     <bean id="shibboleth.DefaultAttributeHelper" class="net.shibboleth.idp.ui.helper.AttributeHelper"/>
 
+    <!-- cache for ReportUpdateStatus and InstallableComponentGuageSet -->
+    <bean id="shibboleth.InstallableComponent.CachedStatus"
+        class="net.shibboleth.idp.admin.impl.InstallableComponentPropertyCache"
+        depends-on="shibboleth.LoggingService"
+        p:cacheLife="%{idp.updateCheck.cacheInterval:PT24H}" />
+
 </beans>

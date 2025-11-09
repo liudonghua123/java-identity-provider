@@ -58,7 +58,7 @@ import net.shibboleth.shared.component.AbstractInitializableComponent;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.shared.resource.Resource;
-
+import net.shibboleth.idp.installer.InstallerProperties;
 /**
  * Parameters to metadata generation.
  */
@@ -92,22 +92,44 @@ public class InstalledMetadataParameters extends AbstractInitializableComponent
     /** The scope. */
     @Nullable private String scope;
 
+    /** The base URL for IdP endpoints. */
+    @NonnullAfterInit private String contextPath = InstallerProperties.DEFAULT_CONTEXT_PATH;
+
     /*
      * Static settings.
      */
     /** logout services. */
-    @Nonnull private final List<Pair<String, String>> logoutServices = CollectionSupport.listOf(
-            new Pair<>("Redirect/","/idp/profile/SAML2/Redirect/SLO"),
-            new Pair<>("POST/","/idp/profile/SAML2/POST/SLO"));
+    @Nonnull private List<Pair<String, String>> logoutServices;
 
     /** sso services. */
-    @Nonnull private final List<Pair<String, String>> ssoServices = CollectionSupport.listOf(
-            new Pair<>("SimpleSign/","/idp/profile/SAML2/POST-SimpleSign/SSO"),
-            new Pair<>("Redirect/","/idp/profile/SAML2/Redirect/SSO"),
-            new Pair<>("POST/","/idp/profile/SAML2/POST/SSO"));
+    @Nonnull private List<Pair<String, String>> ssoServices;
 
     /** artifact services. */
     @Nonnull private final List<Pair<String, String>> artifactServices = CollectionSupport.emptyList();
+
+    /** Setup services lists {@link #logoutServices} {#link {@link #ssoServices}, consulting {@link #contextPath}. */
+    private void setupSevices() {
+        logoutServices = CollectionSupport.singletonList(
+                new Pair<>("Redirect/", contextPath + "/profile/SAML2/SOAP/Redirect/SLO"),
+                new Pair<>("POST/", contextPath + "/profile/SAML2/POST/SLO"));
+
+        ssoServices = CollectionSupport.listOf(
+                new Pair<>("SimpleSign/", contextPath + "/profile/SAML2/POST-SimpleSign/SSO"),
+                new Pair<>("Redirect/", contextPath + "/profile/SAML2/Redirect/SSO"),
+                new Pair<>("POST/", contextPath + "/profile/SAML2/POST/SSO"));        
+    }
+    
+    /**
+     * Sets the context path for IdP endpoints.
+     *
+     * @param what what to set.
+     */
+    public void setContextPath(@Nonnull final String what) {
+        contextPath = what;
+        if (isInitialized()) {
+            setupSevices();
+        }
+    }
 
     /** {@inheritDoc} */
     protected void doInitialize() throws ComponentInitializationException {
@@ -117,6 +139,7 @@ public class InstalledMetadataParameters extends AbstractInitializableComponent
         if (dnsName == null || dnsName.isEmpty()) {
             throw new ComponentInitializationException("DNS name not specified");
         }
+        setupSevices() ;
     }
 
     /**

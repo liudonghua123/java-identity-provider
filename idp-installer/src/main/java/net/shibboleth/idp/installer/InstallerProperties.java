@@ -76,8 +76,13 @@ public final class InstallerProperties {
     /** Whether to tidy up after ourselves. */
     @Nonnull @NotEmpty public static final String NO_TIDY = "idp.no.tidy";
 
+    /** The base URL for IdP endpoints. */
+    @Nonnull @NotEmpty public static final String CONTEXT_PATH = "idp.context.path";
+
     /** Key size for all installer-generated keys. */
     public static final int DEFAULT_KEY_SIZE = 3072;
-
+    
+    /** The default context path */
+    public static final String DEFAULT_CONTEXT_PATH = "/idp";
 
 }

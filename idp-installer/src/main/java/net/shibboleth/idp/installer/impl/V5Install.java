@@ -509,6 +509,7 @@ public class V5Install {
         final InstalledMetadataParameters parameters =
                 context.getBean("IdPConfiguration", InstalledMetadataParameters.class);
         parameters.setDnsName(installerProps.getHostName());
+        parameters.setContextPath(installerProps.getContextPath());
         final VelocityEngine engine = context.getBean("VelocityEngine", VelocityEngine.class);
         log.debug("Parameters {}", parameters);
         try (final Writer sink = new FileWriter(metadataFile)) {

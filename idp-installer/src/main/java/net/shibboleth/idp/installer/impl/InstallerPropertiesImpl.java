@@ -485,6 +485,19 @@ public class InstallerPropertiesImpl  {
     }
 
     /**
+     * Get the context path URL for IdP endpoints.
+     * 
+     * @return the base URL
+     */
+    @Nonnull public String getContextPath() {
+        String result = installerProperties.getProperty(InstallerProperties.CONTEXT_PATH);
+        if (result == null) {
+            result = InstallerProperties.DEFAULT_CONTEXT_PATH;
+        }
+        return result;
+    }
+
+    /**
      * Get the password for the keystore for this installation.
      * 
      * @return the password.
@@ -536,7 +549,7 @@ public class InstallerPropertiesImpl  {
         result.addAll(Arrays.asList(modules));
         return CollectionSupport.copyToSet(result);
     }
-    
+
     /** Get the modules to enable before ant install.
      * @return the modules
      */

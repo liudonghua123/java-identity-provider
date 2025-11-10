@@ -16,10 +16,11 @@ package net.shibboleth.idp.profile;
 
 import javax.annotation.Nonnull;
 
+import net.shibboleth.profile.relyingparty.RelyingPartyConfiguration;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 
 /**
- * Constants to use for audit logging fields stored in an {@link net.shibboleth.profile.context.AuditContext}.
+ * Constants to use for IdP audit logging fields stored in an {@link net.shibboleth.profile.context.AuditContext}.
  */
 public final class IdPAuditFields {
 
@@ -53,6 +54,9 @@ public final class IdPAuditFields {
     /** User Agent field. */
     @Nonnull @NotEmpty public static final String USER_AGENT = "UA";
 
+    /** {@link RelyingPartyConfiguration} bean ID field. @since 5.2.0 */
+    @Nonnull @NotEmpty public static final String RELYING_PARTY_CONFIG = "RPC";
+    
     /** Profile field. */
     @Nonnull @NotEmpty public static final String PROFILE = "P";
 

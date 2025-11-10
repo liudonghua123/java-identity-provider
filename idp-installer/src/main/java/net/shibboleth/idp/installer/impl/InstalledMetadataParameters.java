@@ -109,7 +109,7 @@ public class InstalledMetadataParameters extends AbstractInitializableComponent
 
     /** Setup services lists {@link #logoutServices} {#link {@link #ssoServices}, consulting {@link #contextPath}. */
     private void setupSevices() {
-        logoutServices = CollectionSupport.singletonList(
+        logoutServices = CollectionSupport.listOf(
                 new Pair<>("Redirect/", contextPath + "/profile/SAML2/SOAP/Redirect/SLO"),
                 new Pair<>("POST/", contextPath + "/profile/SAML2/POST/SLO"));
 

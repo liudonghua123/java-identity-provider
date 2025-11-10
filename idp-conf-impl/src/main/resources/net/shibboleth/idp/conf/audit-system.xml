@@ -1394,6 +1394,18 @@
                 </entry>
                 <entry>
                     <key>
+                        <util:constant static-field="net.shibboleth.idp.profile.IdPAuditFields.RELYING_PARTY_CONFIG"/>
+                    </key>
+                    <bean parent="shibboleth.Functions.Compose"
+                            c:f-ref="shibboleth.ChildLookup.RelyingParty">
+                        <constructor-arg name="g">
+                            <bean parent="shibboleth.Functions.Expression"
+                                c:_0="#input?.getConfiguration()?.getId()" />
+                        </constructor-arg>
+                    </bean>
+                </entry>
+                <entry>
+                    <key>
                         <util:constant static-field="net.shibboleth.idp.authn.AuthnAuditFields.AUTHN_FLOW_ID"/>
                     </key>
                     <bean class="net.shibboleth.idp.authn.audit.impl.AuthenticationFlowAuditExtractor" />
@@ -1497,6 +1509,18 @@
                     <bean parent="shibboleth.Functions.Constant">
                         <constructor-arg>
                             <util:constant static-field="net.shibboleth.idp.cas.config.AbstractProtocolConfiguration.PROTOCOL_URI" />
+                        </constructor-arg>
+                    </bean>
+                </entry>
+                <entry>
+                    <key>
+                        <util:constant static-field="net.shibboleth.idp.profile.IdPAuditFields.RELYING_PARTY_CONFIG"/>
+                    </key>
+                    <bean parent="shibboleth.Functions.Compose"
+                            c:f-ref="shibboleth.ChildLookup.RelyingParty">
+                        <constructor-arg name="g">
+                            <bean parent="shibboleth.Functions.Expression"
+                                c:_0="#input?.getConfiguration()?.getId()" />
                         </constructor-arg>
                     </bean>
                 </entry>

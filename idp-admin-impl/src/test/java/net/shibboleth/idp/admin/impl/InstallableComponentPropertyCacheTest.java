@@ -69,7 +69,9 @@ public class InstallableComponentPropertyCacheTest {
         final InstallableComponentPropertyCache cache = new InstallableComponentPropertyCache();
         cache.setCacheLife(Duration.ZERO);
         cache.initialize();
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "none");
+        final Properties info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "none");
     }
 
     @Test public void testFiveSeconds() throws IOException, ComponentInitializationException, InterruptedException {
@@ -77,11 +79,17 @@ public class InstallableComponentPropertyCacheTest {
         final InstallableComponentPropertyCache cache = new InstallableComponentPropertyCache();
         cache.setCacheLife(Duration.ofSeconds(5));
         cache.initialize();
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "pre5secs");
+        Properties info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "pre5secs");
         writeFile("post5secs");
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "pre5secs");
+        info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "pre5secs");
         Thread.sleep(1000*6);
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "post5secs");
+        info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "post5secs");
     }
 
     @Test public void testOneHour() throws IOException, ComponentInitializationException, InterruptedException {
@@ -89,11 +97,17 @@ public class InstallableComponentPropertyCacheTest {
         final InstallableComponentPropertyCache cache = new InstallableComponentPropertyCache();
         cache.setCacheLife(Duration.ofMinutes(60));
         cache.initialize();
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "prehour");
+        Properties info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "prehour");
         writeFile("posthour");
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "prehour");
+        info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "prehour");
         Thread.sleep(1000*6);
-        assertEquals(cache.loadInfo(urls, dummyClient, dummyParams).get(KEY), "prehour");
+        info = cache.loadInfo(urls, dummyClient, dummyParams);
+        assert info != null;
+        assertEquals(info.get(KEY), "prehour");
     }
-}
 
+}

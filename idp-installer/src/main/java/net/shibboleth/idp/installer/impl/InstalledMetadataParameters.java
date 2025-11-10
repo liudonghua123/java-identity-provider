@@ -96,8 +96,9 @@ public class InstalledMetadataParameters extends AbstractInitializableComponent
      * Static settings.
      */
     /** logout services. */
-    @Nonnull private final List<Pair<String, String>> logoutServices = CollectionSupport.singletonList(
-            new Pair<>("SOAP/","/idp/profile/SAML2/SOAP/ArtifactResolution"));
+    @Nonnull private final List<Pair<String, String>> logoutServices = CollectionSupport.listOf(
+            new Pair<>("Redirect/","/idp/profile/SAML2/Redirect/SLO"),
+            new Pair<>("POST/","/idp/profile/SAML2/POST/SLO"));
 
     /** sso services. */
     @Nonnull private final List<Pair<String, String>> ssoServices = CollectionSupport.listOf(

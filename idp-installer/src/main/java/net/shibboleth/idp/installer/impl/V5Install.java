@@ -640,7 +640,7 @@ public class V5Install {
 
         /**
          * Helper method for {@link #execute()} to generate the backchannel keystore.
-         *
+         * @deprecated We really do not need backchannel stuff in V6
          * @throws BuildException if badness occurs.
          */
         private void generateKeyStore() {

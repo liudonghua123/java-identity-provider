@@ -91,30 +91,30 @@
 
     <decision-state id="TestForReadGlobalAttributeConsentFromStorage">
         <if test="attributeReleaseFlowDescriptor.globalConsentAllowed"
-            then="ReadGlobalAttributeConsentFromStorage" else="PopulateConsentContext" />
+            then="ReadGlobalAttributeConsentFromStorage" else="TestForIsPassiveAndNoStorageRecords" />
     </decision-state>
 
     <action-state id="ReadGlobalAttributeConsentFromStorage">
         <evaluate expression="ReadGlobalAttributeConsentFromStorage" />
         <evaluate expression="'proceed'" />
         
-        <transition on="proceed" to="TestForIsPassiveAndNoStorageRecords" />
+        <transition on="proceed" to="TestForGlobalAttributeConsent" />
     </action-state>
+
+
+    <!-- If global consent has been given by user, skip the rest of the flow. -->
+
+    <decision-state id="TestForGlobalAttributeConsent">
+        <if test="GlobalAttributeConsentPredicate.test(opensamlProfileRequestContext)"
+            then="proceed" else="TestForIsPassiveAndNoStorageRecords" />
+    </decision-state>
 
 
     <!-- Respond with NoPassive if IsPassive and no storage records were read. -->
 
     <decision-state id="TestForIsPassiveAndNoStorageRecords">
         <if test="opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.authn.context.AuthenticationContext)).isPassive() and opensamlProfileRequestContext.getSubcontext(T(net.shibboleth.idp.consent.context.ConsentContext)).getPreviousConsents().isEmpty()"
-            then="NoPassive" else="TestForGlobalAttributeConsent" />
-    </decision-state>
-
-
-    <!-- If global consent has been given by user, skip the rest of the flow. -->
-    
-    <decision-state id="TestForGlobalAttributeConsent">
-        <if test="GlobalAttributeConsentPredicate.test(opensamlProfileRequestContext)"
-            then="proceed" else="PopulateConsentContext" />
+            then="NoPassive" else="PopulateConsentContext" />
     </decision-state>
 
 

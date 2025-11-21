@@ -41,15 +41,26 @@ public class TestEnvironmentApplicationContextInitializer
     /** Class logger. */
     @Nonnull private final Logger log = LoggerFactory.getLogger(TestEnvironmentApplicationContextInitializer.class);
 
-    /** {@inheritDoc} */
-    @Override public void initialize(@Nonnull final ConfigurableApplicationContext applicationContext) {
-        final MockPropertySource mock = new MockPropertySource();
+    /**
+     * Add properties for tests.
+     * 
+     * <p>Subclasses may override this to add their own properties or replace these.</p>
+     * 
+     * @param mock property source
+     */
+    protected void addProperties(@Nonnull final MockPropertySource mock) {
         mock.setProperty("idp.home", "classpath:/net/shibboleth/idp/module");
         mock.setProperty("idp.webflows", "classpath*:/flows");
         mock.setProperty("idp.storage.htmlLocalStorage", "false");
         mock.setProperty("idp.session.trackSPSessions", "false");
         mock.setProperty("idp.session.secondaryServiceIndex", "false");
         mock.setProperty("idp.service.metadata.resources", "testbed.MetadataResolverResources");
+    }
+    
+    /** {@inheritDoc} */
+    @Override public void initialize(@Nonnull final ConfigurableApplicationContext applicationContext) {
+        final MockPropertySource mock = new MockPropertySource();
+        addProperties(mock);
         applicationContext.getEnvironment().getPropertySources().addFirst(mock);
         log.info("Prepending properties '{}'", mock.getSource());
     }

@@ -15,6 +15,7 @@
 package net.shibboleth.idp.cli;
 
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -33,7 +34,7 @@ import net.shibboleth.shared.annotation.constraint.NotEmpty;
 
 
 /**
- * Entry point for command line attribute utility.
+ * Entry point for generic command line utility.
  */
 public final class CLI {
 
@@ -138,6 +139,8 @@ public final class CLI {
             final String msg = e.getMessage();
             assert msg != null;
             errorAndExit(msg);
+        } catch (final FileNotFoundException e) {
+            errorAndExit(e.getMessage() + " returned File Not Found error (check IDP_BASE_URL?)");
         } catch (final IOException e) {
             errorAndExit((url != null ? "(" + url.toString() + ") " : "") + e.getMessage());
         }

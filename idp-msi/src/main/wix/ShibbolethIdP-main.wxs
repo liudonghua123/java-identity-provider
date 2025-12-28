@@ -18,7 +18,7 @@
         <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize" />
         <MediaTemplate EmbedCab="yes" />
 
-        <Launch Condition="UCRTBASE_DLL" Message="C run time libraray not installed" />
+        <Launch Condition="UCRTBASE_DLL" Message="C run time library not installed" />
 	<Launch Condition="JAVA_EXECUTABLE" Message="JDK not installed" />
 
         <!-- Information for the properties page of the msi -->

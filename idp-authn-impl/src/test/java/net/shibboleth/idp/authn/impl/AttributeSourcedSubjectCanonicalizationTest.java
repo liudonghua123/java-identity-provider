@@ -96,7 +96,7 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         
         final String event = action.apply(scc);
         
-        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertNull(event);
         Assert.assertNull(scc.getPrincipalName());
     }
 
@@ -109,7 +109,7 @@ public class AttributeSourcedSubjectCanonicalizationTest extends BaseAuthenticat
         
         final String event = action.apply(scc);
         
-        Assert.assertEquals(event, AuthnEventIds.INVALID_SUBJECT);
+        Assert.assertNull(event);
         Assert.assertNull(scc.getPrincipalName());
     }
 

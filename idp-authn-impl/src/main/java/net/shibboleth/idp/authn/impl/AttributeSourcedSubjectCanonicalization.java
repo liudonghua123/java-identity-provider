@@ -278,8 +278,8 @@ public class AttributeSourcedSubjectCanonicalization extends AbstractSubjectCano
             }
         }
         
-        log.info("{} Attribute sources {} did not produce a usable identifier", getLogPrefix(), attributeSourceIds);
-        return AuthnEventIds.INVALID_SUBJECT;
+        log.debug("{} Attribute sources {} did not produce a usable identifier", getLogPrefix(), attributeSourceIds);
+        return null;
     }
     
     /**

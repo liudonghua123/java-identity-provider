@@ -33,7 +33,7 @@ import net.shibboleth.shared.logic.PredicateSupport;
 import net.shibboleth.shared.primitive.StringSupport;
 
 /**
- * A descriptor for a subject canonicalization flow.
+ * A descriptor for a subject canonicalization flow or {@link SubjectCanonicalizer} implementation.
  * 
  * <p>
  * A flow models a sequence of profile actions that performs canonicalization of a {@link javax.security.auth.Subject}
@@ -41,6 +41,9 @@ import net.shibboleth.shared.primitive.StringSupport;
  * include an activation predicate to indicate their suitability based on the content of the context tree, particularly
  * the required {@link SubjectCanonicalizationContext} child context.
  * </p>
+ * 
+ * <p>Since 5.2, a more common alternative to a flow is to implement the functional {@link SubjectCanonicalizer}
+ * interface, which allows a procedural implementation when there is no particular reason to leverage a web flow.</p>
  */
 public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableInitializableComponent implements
         FlowDescriptor, Predicate<ProfileRequestContext> {

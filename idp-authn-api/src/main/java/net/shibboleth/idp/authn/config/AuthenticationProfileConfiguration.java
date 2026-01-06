@@ -53,7 +53,10 @@ public interface AuthenticationProfileConfiguration extends ProfileConfiguration
      * @param profileRequestContext current profile request context
      * 
      * @return  a set of authentication flow IDs to allow 
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     @ConfigurationSetting(name="authenticationFlows")
     @Nonnull @NotLive @Unmodifiable Set<String> getAuthenticationFlows(
             @Nullable final ProfileRequestContext profileRequestContext);

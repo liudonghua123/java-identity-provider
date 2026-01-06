@@ -52,8 +52,10 @@ import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.logic.FunctionSupport;
 import net.shibboleth.shared.logic.PredicateSupport;
+import net.shibboleth.shared.primitive.DeprecationSupport;
 import net.shibboleth.shared.primitive.LangBearingString;
 import net.shibboleth.shared.primitive.StringSupport;
+import net.shibboleth.shared.primitive.DeprecationSupport.ObjectType;
 
 /**
  * A descriptor for an administrative flow.
@@ -566,6 +568,7 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
     }
     
     /** {@inheritDoc} */
+    @Deprecated(since="5.2.0", forRemoval=true)
     @Nonnull @NotLive @Unmodifiable public Set<String> getAuthenticationFlows(
             @Nullable final ProfileRequestContext profileRequestContext) {
         final Set<String> flows = authenticationFlowsLookupStrategy.apply(profileRequestContext);
@@ -579,8 +582,13 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
      * Set the authentication flows to use.
      * 
      * @param flows   flow identifiers to use
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlows(@Nullable final Collection<String> flows) {
+        DeprecationSupport.warnOnce(ObjectType.CONFIGURATION, "setAuthenticationFlows", "relying-party.xml",
+                "setDefaultAuthenticationMethods");
 
         if (flows != null) {
             authenticationFlowsLookupStrategy =
@@ -594,9 +602,15 @@ public class BasicAdministrativeFlowDescriptor extends AbstractInterceptorAwareP
      * Set a lookup strategy for the authentication flows to use.
      *
      * @param strategy  lookup strategy
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlowsLookupStrategy(
             @Nonnull final Function<ProfileRequestContext,Set<String>> strategy) {
+        DeprecationSupport.warnOnce(ObjectType.CONFIGURATION, "setAuthenticationFlowsLookupStrategy",
+                "relying-party.xml", "setDefaultAuthenticationMethodsLookupStrategy");
+
         authenticationFlowsLookupStrategy = Constraint.isNotNull(strategy, "Lookup strategy cannot be null");
     }
 

@@ -36,6 +36,8 @@ import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.logic.FunctionSupport;
 import net.shibboleth.shared.logic.PredicateSupport;
+import net.shibboleth.shared.primitive.DeprecationSupport;
+import net.shibboleth.shared.primitive.DeprecationSupport.ObjectType;
 import net.shibboleth.shared.primitive.StringSupport;
 
 /**
@@ -125,6 +127,7 @@ public class LoginConfiguration extends AbstractProtocolConfiguration
     }
     
     /** {@inheritDoc} */
+    @Deprecated(since="5.2.0", forRemoval=true)
     @Nonnull @NotLive @Unmodifiable public Set<String> getAuthenticationFlows(
             @Nullable final ProfileRequestContext profileRequestContext) {
         
@@ -139,8 +142,14 @@ public class LoginConfiguration extends AbstractProtocolConfiguration
      * Set the authentication flows to use.
      * 
      * @param flows   flow identifiers to use
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlows(@Nullable final Collection<String> flows) {
+        DeprecationSupport.warnOnce(ObjectType.CONFIGURATION, "setAuthenticationFlows", "relying-party.xml",
+                "setDefaultAuthenticationMethods");
+        
         if (flows != null) {
             authenticationFlowsLookupStrategy =
                     FunctionSupport.constant(Set.copyOf(StringSupport.normalizeStringCollection(flows)));
@@ -153,9 +162,15 @@ public class LoginConfiguration extends AbstractProtocolConfiguration
      * Set a lookup strategy for the authentication flows to use.
      *
      * @param strategy  lookup strategy
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlowsLookupStrategy(
             @Nonnull final Function<ProfileRequestContext,Set<String>> strategy) {
+        DeprecationSupport.warnOnce(ObjectType.CONFIGURATION, "setAuthenticationFlowsLookupStrategy",
+                "relying-party.xml", "setDefaultAuthenticationMethodsLookupStrategy");
+
         authenticationFlowsLookupStrategy = Constraint.isNotNull(strategy, "Lookup strategy cannot be null");
     }
     

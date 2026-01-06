@@ -958,6 +958,7 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
     }
 
     /** {@inheritDoc} */
+    @Deprecated(since="5.2.0", forRemoval=true)
     @Nonnull @NotLive @Unmodifiable public Set<String> getAuthenticationFlows(
             @Nullable final ProfileRequestContext profileRequestContext) {
         final Set<String> flows = authenticationFlowsLookupStrategy.apply(profileRequestContext);
@@ -971,8 +972,14 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
      * Set the authentication flows to use.
      * 
      * @param flows   flow identifiers to use
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlows(@Nullable final Collection<String> flows) {
+        DeprecationSupport.warnOnce(ObjectType.CONFIGURATION, "setAuthenticationFlows", "relying-party.xml",
+                "setDefaultAuthenticationMethods");
+        
         if (flows != null) {
             authenticationFlowsLookupStrategy =
                     FunctionSupport.constant(
@@ -988,9 +995,15 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
      * @param strategy  lookup strategy
      * 
      * @since 3.3.0
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlowsLookupStrategy(
             @Nonnull final Function<ProfileRequestContext,Set<String>> strategy) {
+        DeprecationSupport.warnOnce(ObjectType.CONFIGURATION, "setAuthenticationFlowsLookupStrategy",
+                "relying-party.xml", "setDefaultAuthenticationMethodsLookupStrategy");
+
         authenticationFlowsLookupStrategy = Constraint.isNotNull(strategy, "Lookup strategy cannot be null");
     }
 

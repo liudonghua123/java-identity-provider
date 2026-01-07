@@ -172,7 +172,9 @@ public final class CLI {
         System.err.println(errorMessage);
         if (conn != null) {
             try (final InputStream err = conn.getErrorStream()) {
-                outputStream(err, System.err);
+                if (err != null) {
+                    outputStream(err, System.err);
+                }
             } catch (final IOException e) {
             }
         }

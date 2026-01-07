@@ -29,7 +29,7 @@ import net.shibboleth.shared.collection.CollectionSupport;
 import org.opensaml.profile.context.ProfileRequestContext;
 
 /**
- * A function that returns {@link AuthenticationProfileConfiguration#getAuthenticationFlows}()
+ * A function that returns {@link AuthenticationProfileConfiguration#getAuthenticationFlows(ProfileRequestContext)}
  * if such a profile is available from a {@link RelyingPartyContext} obtained via a lookup function,
  * by default a child of the {@link ProfileRequestContext}.
  * 

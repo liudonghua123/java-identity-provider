@@ -15,6 +15,7 @@
 package net.shibboleth.idp.saml.saml1.profile.config.impl;
 
 import java.security.Principal;
+import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -27,7 +28,9 @@ import javax.annotation.Nullable;
 import org.opensaml.profile.context.ProfileRequestContext;
 
 import net.shibboleth.idp.attribute.IdPAttribute;
+import net.shibboleth.idp.authn.AuthenticationResult;
 import net.shibboleth.idp.authn.config.AuthenticationProfileConfiguration;
+import net.shibboleth.shared.annotation.ConfigurationSetting;
 import net.shibboleth.shared.annotation.constraint.NonNegative;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.annotation.constraint.NotLive;
@@ -63,6 +66,9 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
     
     /** Whether to mandate forced authentication for the request. */
     @Nonnull private Predicate<ProfileRequestContext> forceAuthnPredicate;
+    
+    /** Lookup function for max-age setting. */
+    @Nonnull private Function<ProfileRequestContext,Duration> maxAgeLookupStrategy;
 
     /** Lookup function to supply default authentication methods. */
     @Nonnull private Function<ProfileRequestContext,Collection<Principal>>
@@ -102,6 +108,7 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
         defaultAuthenticationMethodsLookupStrategy = FunctionSupport.constant(null);
         nameIDFormatPrecedenceLookupStrategy = FunctionSupport.constant(null);
         forceAuthnPredicate = PredicateSupport.alwaysFalse();
+        maxAgeLookupStrategy = FunctionSupport.constant(null);
         proxyCountLookupStrategy = FunctionSupport.constant(null);
     }
 
@@ -244,6 +251,35 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
         forceAuthnPredicate = Constraint.isNotNull(condition, "Forced authentication predicate cannot be null");
     }
 
+    /** {@inheritDoc} */
+    @ConfigurationSetting(name="maxAge")
+    @Nullable public Duration getMaxAge(@Nullable final ProfileRequestContext profileRequestContext) {
+        return maxAgeLookupStrategy.apply(profileRequestContext);
+    }
+    
+    /**
+     * Sets allowed duration between an {@link AuthenticationResult} creation and its reuse for this request.
+     * 
+     * @param maxAge allowed duration
+     * 
+     * @since 5.2.0
+     */
+    public void setMaxAge(@Nullable final Duration maxAge) {
+        maxAgeLookupStrategy = FunctionSupport.constant(maxAge);
+    }
+
+    /**
+     * Sets lookup strategy for the allowed duration between an {@link AuthenticationResult} creation
+     * and its reuse for this request.
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setMaxAgeLookupStrategy(@Nonnull final Function<ProfileRequestContext,Duration> strategy) {
+        maxAgeLookupStrategy = Constraint.isNotNull(strategy, "Lookup strategy cannot be null");
+    }
+    
     /** {@inheritDoc} */
     @Nonnull @NotLive @Unmodifiable public List<Principal> getDefaultAuthenticationMethods(
             @Nullable final ProfileRequestContext profileRequestContext) {

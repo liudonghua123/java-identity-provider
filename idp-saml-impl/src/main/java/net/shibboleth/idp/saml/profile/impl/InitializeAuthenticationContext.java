@@ -14,6 +14,7 @@
 
 package net.shibboleth.idp.saml.profile.impl;
 
+import java.time.Duration;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -36,6 +37,7 @@ import org.opensaml.saml.saml2.core.Subject;
 import org.slf4j.Logger;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.idp.authn.config.navigate.ForceAuthnProfileConfigPredicate;
+import net.shibboleth.idp.authn.config.navigate.MaxAgeLookupFunction;
 import net.shibboleth.idp.authn.context.AuthenticationContext;
 import net.shibboleth.idp.authn.context.SubjectContext;
 import net.shibboleth.idp.profile.AbstractProfileAction;
@@ -75,6 +77,9 @@ public class InitializeAuthenticationContext extends AbstractProfileAction {
     /** Strategy used to determine proxy count from configuration. */
     @Nonnull private Function<ProfileRequestContext,Integer> proxyCountLookupStrategy;
     
+    /** Strategy used to determine max-age from configuration. */
+    @Nonnull private Function<ProfileRequestContext,Duration> maxAgeLookupStrategy;
+    
     /** Strategy used to locate the {@link AuthnRequest} to operate on, if any. */
     @Nonnull private Function<ProfileRequestContext,AuthnRequest> requestLookupStrategy;
     
@@ -87,6 +92,7 @@ public class InitializeAuthenticationContext extends AbstractProfileAction {
         forceAuthnPredicate = new ForceAuthnProfileConfigPredicate();
         ignoreScopingPredicate = new IgnoreScopingProfileConfigPredicate();
         proxyCountLookupStrategy = new ProxyCountLookupFunction();
+        maxAgeLookupStrategy = new MaxAgeLookupFunction();
         final Function<ProfileRequestContext,AuthnRequest> rls =
                 new MessageLookup<>(AuthnRequest.class).compose(new InboundMessageContextLookup());
         assert rls != null;
@@ -141,6 +147,18 @@ public class InitializeAuthenticationContext extends AbstractProfileAction {
     public void setProxyCountLookupStrategy(@Nonnull final Function<ProfileRequestContext,Integer> strategy) {
         checkSetterPreconditions();
         proxyCountLookupStrategy = Constraint.isNotNull(strategy, "Proxy count lookup strategy cannot be null");
+    }
+
+    /**
+     * Set the lookup function to apply to derive max-age from the configuration.
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setMaxAgeLookupStrategy(@Nonnull final Function<ProfileRequestContext,Duration> strategy) {
+        checkSetterPreconditions();
+        maxAgeLookupStrategy = Constraint.isNotNull(strategy, "Max-Age lookup strategy cannot be null");
     }
     
     /**
@@ -202,6 +220,9 @@ public class InitializeAuthenticationContext extends AbstractProfileAction {
         if (!authnCtx.isForceAuthn()) {
             authnCtx.setForceAuthn(forceAuthnPredicate.test(profileRequestContext));
         }
+        
+        // This is not something SAML supports but we supplement with the local config.
+        authnCtx.setMaxAge(maxAgeLookupStrategy.apply(profileRequestContext));
         
         // Merge requested and pre-configured proxy count.
         

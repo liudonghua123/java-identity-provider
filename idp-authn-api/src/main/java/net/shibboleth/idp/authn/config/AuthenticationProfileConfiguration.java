@@ -15,6 +15,7 @@
 package net.shibboleth.idp.authn.config;
 
 import java.security.Principal;
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 
@@ -23,6 +24,7 @@ import javax.annotation.Nullable;
 
 import org.opensaml.profile.context.ProfileRequestContext;
 
+import net.shibboleth.idp.authn.AuthenticationResult;
 import net.shibboleth.profile.config.ProfileConfiguration;
 import net.shibboleth.shared.annotation.ConfigurationSetting;
 import net.shibboleth.shared.annotation.constraint.NonNegative;
@@ -87,6 +89,22 @@ public interface AuthenticationProfileConfiguration extends ProfileConfiguration
      */
     @ConfigurationSetting(name="forceAuthn")
     boolean isForceAuthn(@Nullable final ProfileRequestContext profileRequestContext);
+    
+    /**
+     * Get duration since an {@link AuthenticationResult} was created that allows it to be
+     * reused for this request.
+     * 
+     * <p>If null, no constraint is applied.</p>
+     * 
+     * @param profileRequestContext profile request context
+     * 
+     * @return allowable duration
+     * 
+     * @since 5.2.0
+     */
+    @Nullable default Duration getMaxAge(@Nullable final ProfileRequestContext profileRequestContext) {
+        return null;
+    }
     
     /**
      * Gets the maximum number of times an assertion may be proxied outbound and/or

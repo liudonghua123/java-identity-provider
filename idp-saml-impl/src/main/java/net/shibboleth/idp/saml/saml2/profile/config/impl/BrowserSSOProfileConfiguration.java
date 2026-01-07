@@ -26,10 +26,12 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.shibboleth.idp.attribute.IdPAttribute;
+import net.shibboleth.idp.authn.AuthenticationResult;
 import net.shibboleth.idp.authn.config.AuthenticationProfileConfiguration;
 import net.shibboleth.idp.saml.profile.config.logic.ProxyAwareForceAuthnPredicate;
 import net.shibboleth.idp.saml.saml2.profile.config.navigate.ProxyAwareAuthnContextComparisonLookupFunction;
 import net.shibboleth.idp.saml.saml2.profile.config.navigate.ProxyAwareDefaultAuthenticationMethodsLookupFunction;
+import net.shibboleth.shared.annotation.ConfigurationSetting;
 import net.shibboleth.shared.annotation.constraint.NonNegative;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.annotation.constraint.NotLive;
@@ -75,6 +77,9 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
     /** Whether to mandate forced authentication for the request. */
     @Nonnull private Predicate<ProfileRequestContext> forceAuthnPredicate;
 
+    /** Lookup function for max-age setting. */
+    @Nonnull private Function<ProfileRequestContext,Duration> maxAgeLookupStrategy;
+    
     /** Whether to compare client and assertion addresses on inbound SSO. */
     @Nonnull private Predicate<ProfileRequestContext> checkAddressPredicate;
 
@@ -174,6 +179,7 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
         includeAttributeStatementPredicate = PredicateSupport.alwaysTrue();
         ignoreScoping = PredicateSupport.alwaysFalse();
         forceAuthnPredicate = new ProxyAwareForceAuthnPredicate();
+        maxAgeLookupStrategy = FunctionSupport.constant(null);
         checkAddressPredicate = PredicateSupport.alwaysTrue();
         checkInResponseToPredicate = PredicateSupport.alwaysTrue();
         skipEndpointValidationWhenSignedPredicate = PredicateSupport.alwaysFalse();
@@ -368,6 +374,35 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
         forceAuthnPredicate = Constraint.isNotNull(condition, "Forced authentication predicate cannot be null");
     }
 
+    /** {@inheritDoc} */
+    @ConfigurationSetting(name="maxAge")
+    @Nullable public Duration getMaxAge(@Nullable final ProfileRequestContext profileRequestContext) {
+        return maxAgeLookupStrategy.apply(profileRequestContext);
+    }
+    
+    /**
+     * Sets allowed duration between an {@link AuthenticationResult} creation and its reuse for this request.
+     * 
+     * @param maxAge allowed duration
+     * 
+     * @since 5.2.0
+     */
+    public void setMaxAge(@Nullable final Duration maxAge) {
+        maxAgeLookupStrategy = FunctionSupport.constant(maxAge);
+    }
+
+    /**
+     * Sets lookup strategy for the allowed duration between an {@link AuthenticationResult} creation
+     * and its reuse for this request.
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setMaxAgeLookupStrategy(@Nonnull final Function<ProfileRequestContext,Duration> strategy) {
+        maxAgeLookupStrategy = Constraint.isNotNull(strategy, "Lookup strategy cannot be null");
+    }
+    
     /** {@inheritDoc} */
     public boolean isCheckAddress(@Nullable final ProfileRequestContext profileRequestContext) {
         return checkAddressPredicate.test(profileRequestContext);

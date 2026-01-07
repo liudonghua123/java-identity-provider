@@ -78,6 +78,10 @@ public class BuildAuthenticationContextAction
                 ac.setForceAuthn(config.isForceAuthn(profileRequestContext));
             }
         }
+
+        if (config != null) {
+            ac.setMaxAge(config.getMaxAge(profileRequestContext));
+        }
         
         if (!ac.isForceAuthn()) {
             ac.setIsPassive(request.isGateway());

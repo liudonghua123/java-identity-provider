@@ -323,6 +323,9 @@
                 <constructor-arg value="false" />
             </bean>
         </property>
+        <property name="maxAgeLookupStrategy">
+            <bean parent="shibboleth.MDDrivenDurationProperty" p:propertyName="maxAge" />
+        </property>
         <property name="defaultAuthenticationMethodsLookupStrategy">
             <bean parent="shibboleth.MDDrivenListProperty" p:propertyName="defaultAuthenticationMethods"
                 p:propertyType="#{T(net.shibboleth.idp.saml.authn.principal.AuthenticationMethodPrincipal)}" />
@@ -466,6 +469,9 @@
                     <bean class="net.shibboleth.idp.saml.profile.config.logic.ProxyAwareForceAuthnPredicate" />
                 </constructor-arg>
             </bean>
+        </property>
+        <property name="maxAgeLookupStrategy">
+            <bean parent="shibboleth.MDDrivenDurationProperty" p:propertyName="maxAge" />
         </property>
         <property name="checkAddressPredicate">
             <bean class="net.shibboleth.shared.logic.PredicateSupport" factory-method="fromFunction">
@@ -786,6 +792,9 @@
                 </constructor-arg>
                 <constructor-arg value="false" />
             </bean>
+        </property>
+        <property name="maxAgeLookupStrategy">
+            <bean parent="shibboleth.MDDrivenDurationProperty" p:propertyName="maxAge" />
         </property>
         <property name="storeConsentInTicketsPredicate">
             <bean class="net.shibboleth.shared.logic.PredicateSupport" factory-method="fromFunction">

@@ -171,9 +171,15 @@ public final class CLI {
     private static void errorAndExit(@Nonnull final String errorMessage, @Nullable final HttpURLConnection conn) {
         System.err.println(errorMessage);
         if (conn != null) {
-            try (final InputStream err = conn.getErrorStream()) {
-                if (err != null) {
-                    outputStream(err, System.err);
+            try {
+                final String status = conn.getResponseMessage();
+                if (status != null) {
+                    System.err.println(status);
+                }
+                try (final InputStream err = conn.getErrorStream()) {
+                    if (err != null) {
+                        outputStream(err, System.err);
+                    }
                 }
             } catch (final IOException e) {
             }

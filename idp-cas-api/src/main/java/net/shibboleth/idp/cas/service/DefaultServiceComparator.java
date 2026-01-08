@@ -28,8 +28,11 @@ import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.primitive.LoggerFactory;
 
 /**
- * Default comparator implementation for comparing CAS service URLs. URL comparison is case-insensitive and supports
- * ignoring predefined URL path parameters. The common session marker <em>;jessionid=value</em> is ignored by default.
+ * Default comparator implementation for comparing CAS service URLs. URL comparison is case-insensitive by default
+ * and supports ignoring predefined URL path parameters. The common session marker <em>;jessionid=value</em> is
+ * ignored by default.
+ * 
+ * <p>A future version MAY change the default to case-sensitive.</p>
  *
  * @author Marvin S. Addison
  */
@@ -41,6 +44,9 @@ public class DefaultServiceComparator implements Comparator<String> {
     /** Ignored patterns in path part of URL. */
     @Nonnull private final Pattern[] ignoredPatterns;
 
+    /**  Whether the check should be case-sensitive. */
+    private boolean caseSensitive;
+    
     /** Creates a new instance that ignores <em>;jsessionid=value</em>. */
     public DefaultServiceComparator() {
         this("jsessionid");
@@ -58,6 +64,17 @@ public class DefaultServiceComparator implements Comparator<String> {
             ignoredPatterns[i] = Pattern.compile(";" + parameterNames[i] + "(?:=[^;/]+)?", Pattern.CASE_INSENSITIVE);
         }
     }
+    
+    /**
+     * Sets whether the eventual comparison is case-sensitive.
+     * 
+     * <p>Defaults to false.</p>
+     * 
+     * @param flag
+     */
+    public void setCaseSensitive(final boolean flag) {
+        caseSensitive = flag;
+    }
 
     /** {@inheritDoc} */
     public int compare(final String a, final String b) {
@@ -70,7 +87,12 @@ public class DefaultServiceComparator implements Comparator<String> {
                 return 1;
             }
         }
-        return stripPathParameters(a).compareToIgnoreCase(stripPathParameters(b));
+        
+        if (caseSensitive) {
+            return stripPathParameters(a).compareTo(stripPathParameters(b));
+        } else {
+            return stripPathParameters(a).compareToIgnoreCase(stripPathParameters(b));
+        }
     }
 
     /**

@@ -108,6 +108,9 @@ public class ServiceTicketResponse {
         // TODO: Get this call out of here, Spring has patched it 3 times and counting.
         // If the original call doesn't even check for duplicate parameter names in the original URL
         // I doubt this is even bulletproof, though I don't know the CAS spec enough to say.
+        // What I do know now is that we can't replace this unless we ensure the addition of the
+        // ticket parameter does not require re-encoding the existing values as CAS protocol
+        // depends on that not being changed by the IdP. This is horrendous, but is simply how it works.
         final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(serviceURL);
         builder.queryParam(getTicketParameterName(), serviceTicket);
         return builder.build().toUriString();

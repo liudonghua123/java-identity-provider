@@ -74,7 +74,7 @@ public class ValidateRenewAction extends AbstractCASProtocolAction<TicketValidat
 
         if (ticket instanceof ServiceTicket) {
             if (request.isRenew() != ((ServiceTicket) ticket).isRenew()) {
-                log.debug("{} Renew=true requested at validation time but ticket not issued with renew=true",
+                log.warn("{} Renew=true requested at validation time but ticket not issued with renew=true",
                         getLogPrefix());
                 ActionSupport.buildEvent(profileRequestContext, ProtocolError.TicketNotFromRenew.event(this));
                 return;

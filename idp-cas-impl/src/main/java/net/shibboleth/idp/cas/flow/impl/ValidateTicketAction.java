@@ -122,7 +122,7 @@ public class ValidateTicketAction extends AbstractCASProtocolAction<TicketValida
                 log.debug("{} Found and removed {} from ticket store", getLogPrefix(), ticketId);
             }
         } catch (final RuntimeException e) {
-            log.debug("{} CAS ticket retrieval failed with error: {}", getLogPrefix(), e);
+            log.warn("{} CAS ticket retrieval failed with error: {}", getLogPrefix(), e);
             ActionSupport.buildEvent(profileRequestContext, ProtocolError.TicketRetrievalError.event(this));
             return;
         }
@@ -134,7 +134,7 @@ public class ValidateTicketAction extends AbstractCASProtocolAction<TicketValida
 
         if (validateConfig.getServiceComparator(profileRequestContext).compare(
                 ticket.getService(), request.getService()) != 0) {
-            log.debug("{} Service issued for {} does not match {}", getLogPrefix(), ticket.getService(),
+            log.warn("{} Service issued for {} does not match {}", getLogPrefix(), ticket.getService(),
                     request.getService());
             ActionSupport.buildEvent(profileRequestContext, ProtocolError.ServiceMismatch.event(this));
             return;

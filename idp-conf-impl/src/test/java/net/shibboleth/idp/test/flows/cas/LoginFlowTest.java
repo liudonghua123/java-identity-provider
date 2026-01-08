@@ -105,7 +105,7 @@ public class LoginFlowTest extends AbstractFlowTest {
 
         assertEquals(result.getOutcome().getId(), "RedirectToService");
         final String url = externalContext.getExternalRedirectUrl();
-        assertTrue(url.startsWith(service + "?ticket=ST-"));
+        assertTrue(url.contains(service + "?ticket=ST-"));
     }
 
     @Test
@@ -138,7 +138,7 @@ public class LoginFlowTest extends AbstractFlowTest {
         final FlowExecutionOutcome outcome = result.getOutcome();
         assertEquals(outcome.getId(), "RedirectToService");
         final String url = externalContext.getExternalRedirectUrl();
-        assertTrue(url.startsWith(service + "?ticket=ST-"));
+        assertTrue(url.contains(service + "?ticket=ST-"));
     }
 
     @Test

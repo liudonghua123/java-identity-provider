@@ -14,13 +14,11 @@
 
 package net.shibboleth.idp.cas.protocol;
 
-import java.net.MalformedURLException;
-
 import javax.annotation.Nonnull;
 
-import net.shibboleth.shared.collection.Pair;
+import org.springframework.web.util.UriComponentsBuilder;
+
 import net.shibboleth.shared.logic.Constraint;
-import net.shibboleth.shared.net.URLBuilder;
 
 /**
  * CAS protocol response message for a successfully granted service ticket.
@@ -28,7 +26,6 @@ import net.shibboleth.shared.net.URLBuilder;
  * @author Marvin S. Addison
  */
 public class ServiceTicketResponse {
-    
     /** Service URL. */
     @Nonnull private final String serviceURL;
 
@@ -108,13 +105,12 @@ public class ServiceTicketResponse {
      * @return URL that may be used to redirect to a service with a granted ticket
      */
     @Nonnull public String getRedirectUrl() {
-        try {
-            final URLBuilder builder = new URLBuilder(serviceURL);
-            builder.getQueryParams().add(new Pair<>(getTicketParameterName(), serviceTicket));
-            return builder.buildURL();
-        } catch (final MalformedURLException e) {
-            throw new IllegalArgumentException(e);
-        }
+        // TODO: Get this call out of here, Spring has patched it 3 times and counting.
+        // If the original call doesn't even check for duplicate parameter names in the original URL
+        // I doubt this is even bulletproof, though I don't know the CAS spec enough to say.
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(serviceURL);
+        builder.queryParam(getTicketParameterName(), serviceTicket);
+        return builder.build().toUriString();
     }
 
 }

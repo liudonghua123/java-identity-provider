@@ -148,7 +148,7 @@ public class ReloadServiceConfiguration extends AbstractProfileAction {
     /**
      * Default strategy locates a bean identified with a flow-scope parameter in the web flow application context.
      */
-    private class WebFlowApplicationContextLookupStrategy
+    private final class WebFlowApplicationContextLookupStrategy
             implements Function<ProfileRequestContext,ReloadableService<?>> {
 
         /** {@inheritDoc} */

@@ -172,10 +172,6 @@ public final class CLI {
         System.err.println(errorMessage);
         if (conn != null) {
             try {
-                final String status = conn.getResponseMessage();
-                if (status != null) {
-                    System.err.println(status);
-                }
                 try (final InputStream err = conn.getErrorStream()) {
                     if (err != null) {
                         outputStream(err, System.err);

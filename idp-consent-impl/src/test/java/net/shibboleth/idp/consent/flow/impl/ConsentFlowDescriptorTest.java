@@ -51,11 +51,11 @@ public class ConsentFlowDescriptorTest {
     @Test public void testLifetime() {
         Duration lifetime = Duration.ofSeconds(1);
         descriptor.setLifetime(lifetime);
-        Assert.assertEquals(descriptor.getLifetime(), lifetime);
+        Assert.assertEquals(descriptor.getLifetime(null), lifetime);
 
         lifetime = Duration.ZERO;
         descriptor.setLifetime(lifetime);
-        Assert.assertEquals(descriptor.getLifetime(), lifetime);
+        Assert.assertEquals(descriptor.getLifetime(null), lifetime);
     }
 
     @Test public void testMaxStoredRecords() {

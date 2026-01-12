@@ -78,7 +78,7 @@ public class CreateResult extends AbstractConsentIndexedStorageAction {
             final Map<String, Consent> currentConsents = consentContext.getCurrentConsents();
             final String value = getStorageSerializer().serialize(currentConsents);
 
-            final Duration lifetime = flowDescriptor.getLifetime();
+            final Duration lifetime = flowDescriptor.getLifetime(profileRequestContext);
             final Instant expiration;
             if (lifetime == null) {
                 expiration = null;

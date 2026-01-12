@@ -15,10 +15,16 @@
 package net.shibboleth.idp.consent.flow.impl;
 
 import java.time.Duration;
+import java.util.function.Function;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.opensaml.profile.context.ProfileRequestContext;
+
 import net.shibboleth.idp.profile.interceptor.ProfileInterceptorFlowDescriptor;
+import net.shibboleth.shared.logic.Constraint;
+import net.shibboleth.shared.logic.FunctionSupport;
 
 /**
  * Descriptor for a consent flow.
@@ -32,7 +38,7 @@ public class ConsentFlowDescriptor extends ProfileInterceptorFlowDescriptor {
     private boolean compareValues;
 
     /** Time to expire consent storage records. Default value: null/infinite. */
-    @Nullable private Duration lifetime;
+    @Nullable private Function<ProfileRequestContext,Duration> lifetimeLookupStrategy;
 
     /** Maximum number of records stored in the storage service. */
     private int maxStoredRecords;
@@ -58,14 +64,30 @@ public class ConsentFlowDescriptor extends ProfileInterceptorFlowDescriptor {
     }
 
     /**
-     * Time to expire consent storage records.
+     * Gets time to expire consent storage records.
      * 
      * @return time to expire consent storage records, null for infinite.
+     * 
+     * <p>This is deprecated in favor of {@link #getLifetime(ProfileRequestContext)}.</p>
+     * 
+     * @deprecated
      */
+    @Deprecated(since="5.2.0", forRemoval=true)
     @Nullable public Duration getLifetime() {
-        return lifetime;
+        return lifetimeLookupStrategy.apply(null);
     }
 
+    /**
+     * Gets time to expire consent storage records.
+     * 
+     * @param profileRequestContext profile request context
+     * 
+     * @return lifetime, or null for infinite
+     */
+    @Nullable public Duration getLifetime(@Nullable final ProfileRequestContext profileRequestContext) {
+        return lifetimeLookupStrategy.apply(profileRequestContext);
+    }
+    
     /**
      * Get the maximum number of records to keep in the storage service if the expanded size threshold is not met.
      * 
@@ -110,9 +132,21 @@ public class ConsentFlowDescriptor extends ProfileInterceptorFlowDescriptor {
      */
     public void setLifetime(@Nullable final Duration consentLifetime) {
         checkSetterPreconditions();
-        lifetime = consentLifetime;
+        lifetimeLookupStrategy = FunctionSupport.constant(consentLifetime);
     }
 
+    /**
+     * Set lookup strategy  for time to expire consent storage records.
+     * 
+     * @param strategy lookup strategy
+     * 
+     * @since 5.2.0
+     */
+    public void setLifetimeLookupStrategy(@Nonnull final Function<ProfileRequestContext,Duration> strategy) {
+        checkSetterPreconditions();
+        lifetimeLookupStrategy = Constraint.isNotNull(strategy, "Lifetime lookup strategy cannot be null");
+    }
+    
     /**
      * Set the maximum number of records to keep in the storage service if the expanded size threshold is not met.
      * 

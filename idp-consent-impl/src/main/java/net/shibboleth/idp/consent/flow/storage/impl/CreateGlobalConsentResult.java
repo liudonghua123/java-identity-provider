@@ -59,7 +59,7 @@ public class CreateGlobalConsentResult extends AbstractConsentIndexedStorageActi
             final String storageContext = getStorageContext();
             final String storageKey = getStorageKey();
             assert flowDescriptor!=null && storageContext!= null &&storageKey!= null; 
-            final Duration lifetime = flowDescriptor.getLifetime();
+            final Duration lifetime = flowDescriptor.getLifetime(profileRequestContext);
             final Instant expiration;
             if (lifetime == null) {
                 expiration = null;

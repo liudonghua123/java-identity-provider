@@ -52,6 +52,7 @@ public class ConsentFlowDescriptor extends ProfileInterceptorFlowDescriptor {
     /** Constructor. */
     public ConsentFlowDescriptor() {
         expandedStorageThreshold = 1024 * 1024;
+        lifetimeLookupStrategy = FunctionSupport.constant(null);
     }
 
     /**

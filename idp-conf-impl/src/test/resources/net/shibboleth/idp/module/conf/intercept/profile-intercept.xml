@@ -14,11 +14,6 @@
 
     <!-- The tests rely on this bean being available. -->
     
-    <bean id="shibboleth.AvailableInterceptFlows" parent="shibboleth.DefaultInterceptFlows" lazy-init="true">
-        <property name="sourceList">
-            <list merge="true">
-            </list>
-        </property>
-    </bean>
+    <util:list id="shibboleth.AvailableInterceptFlows" />
 
 </beans>

@@ -130,6 +130,9 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
 
     /** Whether to apply transcoder registry to NameID elements. */
     private boolean decodeNameID;
+
+    /** Whether to accept decoded attributes that no filter rules applied to. */
+    private boolean acceptUnfilteredAttributes;
     
     /** An IdPAttribute ID to log as a "name" in place of the NameID for "info" purposes. */
     @Nullable @NotEmpty private String loggedAttributeId;
@@ -223,6 +226,21 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
     public void setDecodeNameID(final boolean flag) {
         checkSetterPreconditions();
         decodeNameID = flag;
+    }
+    
+    /**
+     * Set whether to accept decoded {@link IdPAttribute} objects pulled from the assertions if
+     * no filtering rule applied to them.
+     * 
+     * <p>This is a variant of the original SP's "wildcard" rule support to allow non-enumerated
+     * attributes to be accepted.</p>
+     * 
+     * @param flag
+     */
+    public void setAcceptUnfilteredAttributes(final boolean flag) {
+        checkSetterPreconditions();
+        
+        acceptUnfilteredAttributes = flag;
     }
     
     /**
@@ -626,7 +644,7 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
     }
     
     /**
-     * Check for inbound attributes and apply filtering.
+     * Filter inbound attributes.
      * 
      * @param profileRequestContext current profile request context
      */
@@ -668,6 +686,7 @@ public class ValidateSAMLAuthentication extends AbstractValidationAction {
         
         filterContext.setDirection(Direction.INBOUND)
             .setPrefilteredIdPAttributes(ac.getUnfilteredIdPAttributes())
+            .setIncludeUnfilteredAttributes(acceptUnfilteredAttributes)
             .setMetadataResolver(metadataResolver)
             .setRequesterMetadataContextLookupStrategy(null)
             .setIssuerMetadataContextLookupStrategy(

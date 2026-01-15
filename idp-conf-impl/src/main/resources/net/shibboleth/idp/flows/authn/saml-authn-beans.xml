@@ -459,6 +459,7 @@
         p:resultCachingPredicate="#{getObject('shibboleth.authn.SAML.resultCachingPredicate')}"        
         p:attributeExtractionStrategy="#{getObject('shibboleth.authn.SAML.attributeExtractionStrategy')}"
         p:decodeNameID="%{idp.authn.SAML.decodeNameID:false}"
+        p:acceptUnfilteredAttributes="%{idp.authn.SAML.acceptUnfilteredAttributes:false}"
         p:loggedAttributeId="%{idp.authn.SAML.loggedAttributeId:}" />
 
     <bean id="UsableC14NFlows" parent="shibboleth.CommaDelimStringArray" c:_0="%{idp.authn.SAML.c14n.flows:}" />

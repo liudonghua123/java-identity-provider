@@ -67,6 +67,12 @@
         <property name="requireEntityIssuer">
             <ref bean="shibboleth.Conditions.TRUE" />
         </property>
+        <property name="validIssuers">
+            <bean class="net.shibboleth.idp.attribute.resolver.dc.saml.plugin.impl.ValidIssuersLookupFunction" />
+        </property>
+        <property name="selfEntityID">
+            <bean class="net.shibboleth.idp.attribute.resolver.dc.saml.plugin.impl.SelfEntityIDLookupFunction" />
+        </property>
         <property name="requiredConditions">
             <set>
                 <util:constant static-field="org.opensaml.saml.saml2.core.AudienceRestriction.DEFAULT_ELEMENT_NAME" />

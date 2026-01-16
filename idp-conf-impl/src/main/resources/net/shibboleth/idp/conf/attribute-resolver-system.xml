@@ -45,6 +45,7 @@
             <util:list>
                 <bean class="org.opensaml.saml.saml2.assertion.impl.BearerSubjectConfirmationValidator" />
                 <bean class="org.opensaml.saml.saml2.assertion.impl.HolderOfKeySubjectConfirmationValidator" />
+                <bean class="org.opensaml.saml.saml2.assertion.impl.SenderVouchersSubjectConfirmationValidator" />
             </util:list>
         </constructor-arg>
         <!-- Statement validators. -->

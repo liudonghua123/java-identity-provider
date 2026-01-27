@@ -250,6 +250,7 @@
                 <value>idp.httpclient.filecaching.maxCacheEntries</value>
                 <value>idp.httpclient.filecaching.maxCacheEntrySize</value>
                 <value>idp.httpclient.filecaching.cacheDirectory</value>
+                <value>idp.session.activeResultExtraction</value>
             </list>
         </property>
     </bean>

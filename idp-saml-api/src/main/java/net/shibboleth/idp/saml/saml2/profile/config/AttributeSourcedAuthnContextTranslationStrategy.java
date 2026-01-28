@@ -97,7 +97,7 @@ public class AttributeSourcedAuthnContextTranslationStrategy extends AbstractIni
     }
     
     /**
-     * Sets the mappings to transform {@StringAttributeValue} data into different values for use as
+     * Sets the mappings to transform {@link StringAttributeValue} data into different values for use as
      * context class references.
      * 
      * <p>Note that null keys are ignored, but null values are allowed, which suppresses the mapping

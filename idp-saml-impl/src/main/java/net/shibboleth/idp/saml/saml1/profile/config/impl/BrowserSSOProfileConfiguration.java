@@ -357,7 +357,7 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML1AssertionProduc
      * 
      * @since 3.3.0
      * 
-     * @Deprecated(since="5.2.0", forRemoval=true)
+     * @deprecated(since="5.2.0", forRemoval=true)
      */
     @Deprecated(since="5.2.0", forRemoval=true)
     public void setAuthenticationFlowsLookupStrategy(

@@ -82,7 +82,8 @@
         </property>
     </bean>
 
-    <bean id="shibboleth.AttributeRegistryService" parent="shibboleth.ReloadableService" 
+    <bean id="shibboleth.AttributeRegistryService" parent="shibboleth.ReloadableService"
+            depends-on="shibboleth.OpenSAMLConfig" 
             p:serviceConfigurations-ref="ExtendedAttributeRegistryResources"
 	        p:failFast="%{idp.service.attribute.registry.failFast:%{idp.service.failFast:false}}"
 	        p:reloadCheckDelay="%{idp.service.attribute.registry.checkInterval:PT0S}">

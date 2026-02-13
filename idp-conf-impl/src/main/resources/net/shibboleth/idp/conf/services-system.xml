@@ -131,6 +131,7 @@
     </bean>
 
     <bean id="shibboleth.RelyingPartyResolverService" parent="shibboleth.ReloadableService"
+            depends-on="shibboleth.RoleDescriptorResolver"
             p:serviceConfigurations-ref="ExtendedRelyingPartyResolverResources"
             p:failFast="%{idp.service.relyingparty.failFast:%{idp.service.failFast:false}}"
             p:reloadCheckDelay="%{idp.service.relyingparty.checkInterval:PT0S}">
@@ -249,5 +250,21 @@
     <bean id="shibboleth.CASMetadataServiceRegistry"
           class="net.shibboleth.idp.cas.service.impl.MetadataServiceRegistry"
           c:resolver-ref="shibboleth.RoleDescriptorResolver" />
+          
+    <!--
+    Dependencies of SAML data connector.
+    
+    These need to be here rather than inside the AttributeResolver to avoid creating a loop
+    between three of our services (AttributeResolver -> RelyingPartyResolver -> MetadataResolver)
+    because we have plugin features that add a MetadataResolver -> AttributeResolver dependency.
+    -->
+    
+    <bean id="shibboleth.SAMLDataConnector.SelfEntityIDResolver" 
+        class="net.shibboleth.profile.relyingparty.impl.CriteriaSelfEntityIDResolver"
+        p:relyingPartyConfigurationResolver-ref="shibboleth.RelyingPartyResolverService" />
+    
+    <bean id="shibboleth.SAMLDataConnector.DecryptionConfigurationResolver" 
+        class="net.shibboleth.profile.relyingparty.impl.CriteriaDecryptionConfigurationResolver"
+        p:relyingPartyConfigurationResolver-ref="shibboleth.RelyingPartyResolverService" />
           
  </beans>

@@ -61,7 +61,7 @@
     </bean>
 
     <bean id="shibboleth.AttributeResolverService" parent="shibboleth.ReloadableService" 
-            depends-on="shibboleth.VelocityEngine"
+            depends-on="shibboleth.VelocityEngine,shibboleth.OpenSAMLConfig"
             p:serviceConfigurations-ref="ExtendedAttributeResolverResources"
             p:failFast="%{idp.service.attribute.resolver.failFast:%{idp.service.failFast:false}}"
             p:reloadCheckDelay="%{idp.service.attribute.resolver.checkInterval:PT0S}">

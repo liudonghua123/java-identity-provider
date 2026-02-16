@@ -59,7 +59,7 @@
             <path>/</path>
             <http-only>true</http-only>
             <secure>true</secure>
-            <!-- Uncomment when deploying on EE10/Servlet6. -->
+            <!-- Uncomment if needed when deploying on EE10/Servlet6+. -->
             <!--
             <attribute>
                 <attribute-name>SameSite</attribute-name>

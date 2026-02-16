@@ -88,6 +88,55 @@
         <jdbc:script location="classpath:/test/test-jdbc.sql"/>
     </jdbc:initialize-database>
 
+    <!-- Used by unit test to detect any regressions in IDP-2434. -->
+    <util:list id="shibboleth.AvailableAuthenticationFlows">
+        <!-- This one uses the legacy id syntax for the component. -->
+        <bean id="authn/SPNEGO" parent="shibboleth.AuthenticationFlow"
+                p:flowId="authn/SPNEGO-Test"
+                p:order="42"
+                p:nonBrowserSupported="%{idp.authn.SPNEGO.nonBrowserSupported:false}"
+                p:passiveAuthenticationSupported="%{idp.authn.SPNEGO.passiveAuthenticationSupported:false}"
+                p:forcedAuthenticationSupported="%{idp.authn.SPNEGO.forcedAuthenticationSupported:false}"
+                p:proxyRestrictionsEnforced="%{idp.authn.SPNEGO.proxyRestrictionsEnforced:%{idp.authn.enforceProxyRestrictions:true}}"
+                p:proxyScopingEnforced="%{idp.authn.SPNEGO.proxyScopingEnforced:false}"
+                p:discoveryRequired="%{idp.authn.SPNEGO.discoveryRequired:false}"
+                p:lifetime="%{idp.authn.SPNEGO.lifetime:%{idp.authn.defaultLifetime:PT1H}}"
+                p:inactivityTimeout="%{idp.authn.SPNEGO.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
+                p:reuseCondition-ref="#{'%{idp.authn.SPNEGO.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
+                p:activationCondition-ref="#{'%{idp.authn.SPNEGO.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+                p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.SPNEGO.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+                p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.SPNEGO.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
+                p:subjectDecorator="#{getObject('%{idp.authn.SPNEGO.subjectDecorator:}'.trim())}">
+            <property name="supportedPrincipalsByString">
+                <bean parent="shibboleth.CommaDelimStringArray"
+                    c:_0="#{'%{idp.authn.SPNEGO.supportedPrincipals:}'.trim()}" />
+            </property>
+        </bean>
+    
+        <!-- This one uses the newer p:id syntax for the component. -->
+        <bean p:id="authn/X509" parent="shibboleth.AuthenticationFlow"
+                p:flowId="authn/X509-Test"
+                p:order="43"
+                p:nonBrowserSupported="%{idp.authn.X509.nonBrowserSupported:false}"
+                p:passiveAuthenticationSupported="%{idp.authn.X509.passiveAuthenticationSupported:false}"
+                p:forcedAuthenticationSupported="%{idp.authn.X509.forcedAuthenticationSupported:false}"
+                p:proxyRestrictionsEnforced="%{idp.authn.X509.proxyRestrictionsEnforced:%{idp.authn.enforceProxyRestrictions:true}}"
+                p:proxyScopingEnforced="%{idp.authn.X509.proxyScopingEnforced:false}"
+                p:discoveryRequired="%{idp.authn.X509.discoveryRequired:false}"
+                p:lifetime="%{idp.authn.X509.lifetime:%{idp.authn.defaultLifetime:PT1H}}"
+                p:inactivityTimeout="%{idp.authn.X509.inactivityTimeout:%{idp.authn.defaultTimeout:PT30M}}"
+                p:reuseCondition-ref="#{'%{idp.authn.X509.reuseCondition:shibboleth.Conditions.TRUE}'.trim()}"
+                p:activationCondition-ref="#{'%{idp.authn.X509.activationCondition:shibboleth.Conditions.TRUE}'.trim()}"
+                p:resultLifetimeLookupStrategy-ref="#{'%{idp.authn.X509.lifetimeStrategy:NullDurationLookupStrategy}'.trim()}"
+                p:resultTimeoutLookupStrategy-ref="#{'%{idp.authn.X509.inactivityTimeoutStrategy:NullDurationLookupStrategy}'.trim()}"
+                p:subjectDecorator="#{getObject('%{idp.authn.X509.subjectDecorator:}'.trim())}">
+            <property name="supportedPrincipalsByString">
+                <bean parent="shibboleth.CommaDelimStringArray"
+                    c:_0="#{'%{idp.authn.X509.supportedPrincipals:}'.trim()}" />
+            </property>
+        </bean>        
+    </util:list>
+
     <!--
     <bean id="testbed.MemcachedStorageService"
           class="org.opensaml.storage.impl.memcached.MemcachedStorageService"

@@ -69,6 +69,7 @@ import com.google.common.net.HttpHeaders;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import net.shibboleth.idp.authn.impl.AuthenticationFlowDescriptorManager;
 import net.shibboleth.idp.spring.IdPPropertiesApplicationContextInitializer;
 import net.shibboleth.idp.test.PreferFileSystemApplicationContextInitializer;
 import net.shibboleth.idp.test.PreferFileSystemContextLoader;
@@ -183,6 +184,10 @@ public abstract class AbstractFlowTest extends AbstractTestNGSpringContextTests 
 
     /** SP certificate wired via test/test-beans.xml. */
     @Autowired @Qualifier("test.sp.X509Certificate") protected X509CertificateFactoryBean certFactoryBean;
+    
+    /** Component manager for login flows to test for handling of bean overrides. */
+    @Autowired @Qualifier("shibboleth.AuthenticationFlowDescriptorManager")
+    AuthenticationFlowDescriptorManager authnFlowManager;
 
     /**
      * {@link HttpServletRequestResponseContext#clearCurrent()}

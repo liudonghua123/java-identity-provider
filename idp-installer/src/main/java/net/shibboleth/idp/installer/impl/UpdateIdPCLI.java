@@ -63,7 +63,7 @@ import net.shibboleth.shared.spring.httpclient.resource.HTTPResource;
 public class UpdateIdPCLI extends AbstractIdPHomeAwareCommandLine<UpdateIdPArguments> {
 
     /** The place we publish our keys. */
-    @Nonnull public static final String SHIBBOLETH_SIGNING_KEYS = "http://shibboleth.net/downloads/PGP_KEYS";
+    @Nonnull public static final String SHIBBOLETH_SIGNING_KEYS = "https://shibboleth.net/downloads/PGP_KEYS";
 
     /** Logger. */
     @Nullable private Logger log;

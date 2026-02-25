@@ -24,7 +24,6 @@ import com.google.common.base.Strings;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.AbstractIdentifiableInitializableComponent;
 import net.shibboleth.shared.component.ComponentInitializationException;
-import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.shared.security.DataExpiredException;
 import net.shibboleth.shared.security.DataSealer;
@@ -61,7 +60,7 @@ public abstract class BaseCryptoTransientDecoder extends AbstractIdentifiableIni
      */
     public void setDataSealer(@Nullable final DataSealer sealer) {
         checkSetterPreconditions();
-        dataSealer = Constraint.isNotNull(sealer, "DataSealer cannot be null");
+        dataSealer = sealer;
     }
 
     /** {@inheritDoc} */

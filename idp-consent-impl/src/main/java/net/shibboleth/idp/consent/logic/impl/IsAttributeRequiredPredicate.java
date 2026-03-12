@@ -112,7 +112,7 @@ public class IsAttributeRequiredPredicate implements Predicate<IdPAttribute> {
                     final List<AttributesMapContainer> maps = acs.getObjectMetadata().get(AttributesMapContainer.class);
                     if (maps != null && !maps.isEmpty()) {
                         if (maps.size() > 1) {
-                            log.warn("More than one set of mapped attributes found, using the first.");
+                            log.error("More than one set of mapped attributes found, using the first.");
                         }
                         return maps.get(0).get();
                     }

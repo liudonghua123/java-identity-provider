@@ -32,6 +32,9 @@ REM   /t means recursive
 echo Setting owner to %OWNER_ID%
 icacls "%~dp0\.." /t /setowner %OWNER_ID% /q
 
+echo Reset acls to default
+icacls "%~dp0\.." /t /reset /q
+
 if ERRORLEVEL 1 (
    echo Error: Could not set ownership
    goto done

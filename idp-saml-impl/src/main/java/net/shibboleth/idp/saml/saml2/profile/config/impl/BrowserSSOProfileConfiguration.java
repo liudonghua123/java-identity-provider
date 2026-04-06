@@ -733,8 +733,8 @@ public class BrowserSSOProfileConfiguration extends AbstractSAML2AssertionProduc
             @Nullable final ProfileRequestContext profileRequestContext) {
         final Duration amount = maximumTimeSinceAuthnLookupStrategy.apply(profileRequestContext);
         Constraint.isFalse(amount != null && amount.isNegative(),
-                "Maximum time since authentication must be greater than or equal to 0");
-        return amount;
+                "Maximum time since authentication must be null or non-negative");
+        return amount != null && !amount.isZero() ? amount : null;
     }
 
     /**

@@ -90,7 +90,7 @@ public class AddAttributeStatementToAssertion extends BaseAddAttributeStatementT
     @Override protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext) {
         try {
             final AttributeStatement statement = buildAttributeStatement(profileRequestContext,
-                    getAttributeContext().getIdPAttributes().values());
+                    getAttributesToEncode(profileRequestContext));
             if (statement == null) {
                 log.debug("{} No AttributeStatement was built, nothing to do", getLogPrefix());
                 return;
@@ -226,7 +226,7 @@ public class AddAttributeStatementToAssertion extends BaseAddAttributeStatementT
      * an existing or new assertion in the response is returned, depending on the action setting. If the
      * outbound message is anything else, null is returned.</p>
      */
-    private class AssertionStrategy implements Function<ProfileRequestContext,Assertion> {
+    private final class AssertionStrategy implements Function<ProfileRequestContext,Assertion> {
 
         /** {@inheritDoc} */
         @Nullable public Assertion apply(@Nullable final ProfileRequestContext input) {

@@ -129,9 +129,12 @@
     <bean id="InitializeOutboundMessageContext"
         class="net.shibboleth.idp.saml.profile.impl.InitializeOutboundMessageContext" scope="prototype" />
     
+    <bean id="ResolverTestUnfilteredPredicate" class="net.shibboleth.idp.profile.impl.ResolverTestUnfilteredPredicate" />
+    
     <bean id="AddSAML1AttributeStatementToAssertion"
             class="net.shibboleth.idp.saml.saml1.profile.impl.AddAttributeStatementToAssertion" scope="prototype"
-            p:transcoderRegistry-ref="shibboleth.AttributeRegistryService">
+            p:transcoderRegistry-ref="shibboleth.AttributeRegistryService"
+            p:useUnfilteredAttributesPredicate-ref="ResolverTestUnfilteredPredicate">
         <property name="identifierGeneratorLookupStrategy">
             <bean class="net.shibboleth.profile.config.navigate.IdentifierGenerationStrategyLookupFunction"
                 p:defaultIdentifierGenerationStrategy-ref="shibboleth.DefaultIdentifierGenerationStrategy" />
@@ -156,7 +159,8 @@
 
     <bean id="AddSAML2AttributeStatementToAssertion"
             class="net.shibboleth.idp.saml.saml2.profile.impl.AddAttributeStatementToAssertion" scope="prototype"
-            p:transcoderRegistry-ref="shibboleth.AttributeRegistryService">
+            p:transcoderRegistry-ref="shibboleth.AttributeRegistryService"
+            p:useUnfilteredAttributesPredicate-ref="ResolverTestUnfilteredPredicate">
         <property name="identifierGeneratorLookupStrategy">
             <bean class="net.shibboleth.profile.config.navigate.IdentifierGenerationStrategyLookupFunction"
                 p:defaultIdentifierGenerationStrategy-ref="shibboleth.DefaultIdentifierGenerationStrategy" />

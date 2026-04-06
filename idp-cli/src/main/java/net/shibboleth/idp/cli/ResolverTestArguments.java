@@ -14,8 +14,8 @@
 
 package net.shibboleth.idp.cli;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -85,23 +85,14 @@ public class ResolverTestArguments extends AbstractCommandLineArguments {
         if (saml1) {
             if (saml2 || protocol != null) {
                 throw new IllegalArgumentException("The saml1, saml2, and protocol options are mutually exclusive");
-            } else if (unfiltered) {
-                throw new IllegalArgumentException(
-                        "The unfiltered option is mutually exclusive with the protocol options");
             }
         } else if (saml2) {
             if (saml1 || protocol != null) {
                 throw new IllegalArgumentException("The saml1, saml2, and protocol options are mutually exclusive");
-            } else if (unfiltered) {
-                throw new IllegalArgumentException(
-                        "The unfiltered option is mutually exclusive with the protocol options");
             }
         } else if (protocol != null) {
             if (saml1 || saml2) {
                 throw new IllegalArgumentException("The saml1, saml2, and protocol options are mutually exclusive");
-            } else if (unfiltered) {
-                throw new IllegalArgumentException(
-                        "The unfiltered option is mutually exclusive with the protocol options");
             }
         }
     }
@@ -121,24 +112,24 @@ public class ResolverTestArguments extends AbstractCommandLineArguments {
             builder.append('?');
         }
         
-        try {
-            builder.append("requester=").append(URLEncoder.encode(requester, "UTF-8"));
-            builder.append("&principal=").append(URLEncoder.encode(principal, "UTF-8"));
-            final Integer idx = index;
-            if (idx != null) {
-                builder.append("&acsIndex").append(idx.toString());
-            }
-            if (saml1) {
-                builder.append("&saml1");
-            } else if (saml2) {
-                builder.append("&saml2");
-            } else if (protocol != null) {
-                builder.append("&protocol=").append(URLEncoder.encode(protocol, "UTF-8"));
-            } else if (unfiltered) {
-                builder.append("&unfiltered");
-            }
-        } catch (final UnsupportedEncodingException e) {
-            // UTF-8 is a required encoding. 
+        builder.append("requester=").append(URLEncoder.encode(requester, StandardCharsets.UTF_8));
+        builder.append("&principal=").append(URLEncoder.encode(principal, StandardCharsets.UTF_8));
+        
+        final Integer idx = index;
+        if (idx != null) {
+            builder.append("&acsIndex").append(idx.toString());
+        }
+        
+        if (unfiltered) {
+            builder.append("&unfiltered");
+        }
+        
+        if (saml1) {
+            builder.append("&saml1");
+        } else if (saml2) {
+            builder.append("&saml2");
+        } else if (protocol != null) {
+            builder.append("&protocol=").append(URLEncoder.encode(protocol, StandardCharsets.UTF_8));
         }
         
         return builder;

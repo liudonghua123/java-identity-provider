@@ -16,6 +16,7 @@ package net.shibboleth.idp.saml.profile.impl;
 
 import java.util.Collection;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 
@@ -43,6 +44,7 @@ import net.shibboleth.shared.annotation.constraint.NonnullBeforeExec;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.logic.Constraint;
+import net.shibboleth.shared.logic.PredicateSupport;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.shared.security.IdentifierGenerationStrategy;
 import net.shibboleth.shared.service.ReloadableService;
@@ -74,6 +76,9 @@ public abstract class BaseAddAttributeStatementToAssertion<T extends SAMLObject>
      * result in an {@link net.shibboleth.idp.profile.IdPEventIds#UNABLE_ENCODE_ATTRIBUTE} transition.
      */
     private boolean ignoringUnencodableAttributes;
+    
+    /** Whether to use the unfiltered set of attributes. */
+    @Nonnull private Predicate<ProfileRequestContext> useUnfilteredAttributesPredicate;
 
     /** Strategy used to locate the {@link IdentifierGenerationStrategy} to use. */
     @NonnullAfterInit private Function<ProfileRequestContext,IdentifierGenerationStrategy> idGeneratorLookupStrategy;
@@ -102,6 +107,7 @@ public abstract class BaseAddAttributeStatementToAssertion<T extends SAMLObject>
     public BaseAddAttributeStatementToAssertion() {
         statementInOwnAssertion = false;
         ignoringUnencodableAttributes = true;
+        useUnfilteredAttributesPredicate = PredicateSupport.alwaysFalse();
         final Function<ProfileRequestContext,AttributeContext> acls =
                 new ChildContextLookup<>(AttributeContext.class).compose(
                         new ChildContextLookup<>(RelyingPartyContext.class));
@@ -157,6 +163,19 @@ public abstract class BaseAddAttributeStatementToAssertion<T extends SAMLObject>
     public void setIgnoringUnencodableAttributes(final boolean flag) {
         checkSetterPreconditions();
         ignoringUnencodableAttributes = flag;
+    }
+    
+    /**
+     * Set condition for whether to encode the unfiltered attribute set instead of the filtered set.
+     * 
+     * <p>Defaults to false, used only in specialized cases, not the main SAML profiles.</p>
+     * 
+     * @param condition condition to set
+     */
+    public void setUseUnfilteredAttributesPredicate(@Nonnull final Predicate<ProfileRequestContext> condition) {
+        checkSetterPreconditions();
+        useUnfilteredAttributesPredicate =
+                Constraint.isNotNull(condition, "Unfiltered attributes condition cannot be null");
     }
 
     /**
@@ -215,13 +234,18 @@ public abstract class BaseAddAttributeStatementToAssertion<T extends SAMLObject>
     }
     
     /**
-     * Get the {@link AttributeContext} to encode.
+     * Get the collection to encode.
      * 
-     * @return the context to encode
+     * @param profileRequestContext profile request context 
+     * 
+     * @return the collection to encode
      */
-    @Nonnull public AttributeContext getAttributeContext() {
+    @Nonnull public Collection<IdPAttribute> getAttributesToEncode(
+            @Nonnull final ProfileRequestContext profileRequestContext) {
         assert isPreExecuteCalled();
-        return Constraint.isNotNull(attributeCtx, "AttributeContext has not been initialized yet");
+        Constraint.isNotNull(attributeCtx, "AttributeContext has not been initialized yet");
+        return useUnfilteredAttributesPredicate.test(profileRequestContext) ?
+                attributeCtx.getUnfilteredIdPAttributes().values() : attributeCtx.getIdPAttributes().values();
     }
 
     /**

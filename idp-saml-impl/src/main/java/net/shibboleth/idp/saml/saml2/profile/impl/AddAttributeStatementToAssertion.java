@@ -121,6 +121,7 @@ public class AddAttributeStatementToAssertion extends BaseAddAttributeStatementT
             
             log.debug("{} Adding constructed AttributeStatement to Assertion {} ", getLogPrefix(), id);
         } catch (final AttributeEncodingException e) {
+            log.error("{} Failure encoding an IdPAttribute", getLogPrefix(), e);
             ActionSupport.buildEvent(profileRequestContext, IdPEventIds.UNABLE_ENCODE_ATTRIBUTE);
         }
     }

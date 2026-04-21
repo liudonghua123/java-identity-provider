@@ -9,10 +9,7 @@
         </encoder>
     </appender>
 
-    <logger name="net.shibboleth.idp.consent" level="DEBUG" />
-
-    <root>
-        <level value="WARN" />
+    <root level="warn">
         <appender-ref ref="STDOUT" />
     </root>
     

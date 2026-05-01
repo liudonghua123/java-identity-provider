@@ -49,12 +49,6 @@
             <version>${slf4j.version}</version>
             <scope>runtime</scope>
         </dependency>
-        <!-- Support for logback SMTP appender. -->
-        <dependency>
-            <groupId>com.sun.mail</groupId>
-            <artifactId>jakarta.mail</artifactId>
-            <scope>runtime</scope>
-        </dependency>
         <!-- Support for logback evaluator filter. -->
         <dependency>
             <groupId>org.codehaus.janino</groupId>

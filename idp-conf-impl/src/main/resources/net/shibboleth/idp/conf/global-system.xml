@@ -294,6 +294,14 @@
                 </entry>
             </map>
         </property>
+        <property name="builderAttributes">
+            <map>
+                <entry key="jdk.xml.elementAttributeLimit" value-type="java.lang.Integer"
+                       value="#{'%{idp.xml.elementAttributeLimit:30}'.trim()}" />
+                <entry key="jdk.xml.maxElementDepth" value-type="java.lang.Integer"
+                       value="#{'%{idp.xml.maxElementDepth:25}'.trim()}" />
+            </map>
+        </property>
     </bean>
     
     <alias name="%{idp.xml.metadata.parserPool:shibboleth.MetadataParserPool}" alias="shibboleth.ParserPool.Metadata"/>
@@ -318,6 +326,14 @@
                 <entry key="http://javax.xml.XMLConstants/feature/secure-processing">
                     <util:constant static-field="java.lang.Boolean.TRUE" />
                 </entry>
+            </map>
+        </property>
+        <property name="builderAttributes">
+            <map>
+                <entry key="jdk.xml.elementAttributeLimit" value-type="java.lang.Integer"
+                       value="#{'%{idp.xml.metadata.elementAttributeLimit:100}'.trim()}" />
+                <entry key="jdk.xml.maxElementDepth" value-type="java.lang.Integer"
+                       value="#{'%{idp.xml.metadata.maxElementDepth:25}'.trim()}" />
             </map>
         </property>
     </bean>

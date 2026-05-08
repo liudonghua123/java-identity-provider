@@ -296,6 +296,32 @@
         </property>
     </bean>
     
+    <alias name="%{idp.xml.metadata.parserPool:shibboleth.MetadataParserPool}" alias="shibboleth.ParserPool.Metadata"/>
+    
+    <bean id="shibboleth.MetadataParserPool" class="net.shibboleth.shared.xml.impl.BasicParserPool"
+            depends-on="shibboleth.LoggingService" lazy-init="true"
+            p:maxPoolSize="100"
+            p:coalescing="true"
+            p:ignoreComments="true"
+            p:ignoreElementContentWhitespace="true"
+            p:namespaceAware="true"
+            p:entityResolver="#{%{idp.xml.metadata.strictEntityResolution:true} ? getObject('shibboleth.ThrowingEntityResolver') : null}"
+            p:securityManagerAttributeName="http://apache.org/xml/properties/security-manager">
+        <property name="builderFeatures">
+            <map>
+                <entry key="http://apache.org/xml/features/disallow-doctype-decl">
+                    <util:constant static-field="java.lang.Boolean.TRUE" />
+                </entry>
+                <entry key="http://apache.org/xml/features/validation/schema/normalized-value">
+                    <util:constant static-field="java.lang.Boolean.FALSE" />
+                </entry>
+                <entry key="http://javax.xml.XMLConstants/feature/secure-processing">
+                    <util:constant static-field="java.lang.Boolean.TRUE" />
+                </entry>
+            </map>
+        </property>
+    </bean>
+    
     <bean id="shibboleth.ThrowingEntityResolver"
         class="net.shibboleth.shared.xml.impl.ThrowingEntityResolver" lazy-init="true" />
 

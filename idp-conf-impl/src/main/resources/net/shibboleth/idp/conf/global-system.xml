@@ -191,6 +191,7 @@
     <bean id="shibboleth.OpenSAMLConfig" class="net.shibboleth.profile.spring.impl.OpenSAMLConfigBean"
         depends-on="systemPrereqs,shibboleth.LoggingService"
         p:parserPool-ref="shibboleth.ParserPool"
+        p:decryptionParserPool-ref="shibboleth.ParserPool.Decryption"
         p:metricRegistry-ref="shibboleth.metrics.MetricRegistry"
         p:contextLookAsideMap-ref="shibboleth.ContextLookAsideMap" />
 
@@ -334,6 +335,45 @@
                        value="#{'%{idp.xml.metadata.elementAttributeLimit:100}'.trim()}" />
                 <entry key="jdk.xml.maxElementDepth" value-type="java.lang.Integer"
                        value="#{'%{idp.xml.metadata.maxElementDepth:25}'.trim()}" />
+            </map>
+        </property>
+    </bean>
+    
+    <alias name="%{idp.xml.decryption.parserPool:shibboleth.DecryptionParserPool}" alias="shibboleth.ParserPool.Decryption"/>
+    
+    <bean id="shibboleth.DecryptionParserPool" class="net.shibboleth.shared.xml.impl.BasicParserPool"
+            depends-on="shibboleth.LoggingService" lazy-init="true"
+            p:maxPoolSize="100"
+            p:coalescing="true"
+            p:ignoreComments="true"
+            p:ignoreElementContentWhitespace="true"
+            p:namespaceAware="true"
+            p:entityResolver="#{%{idp.xml.decryption.strictEntityResolution:true} ? getObject('shibboleth.ThrowingEntityResolver') : null}"
+            p:securityManagerAttributeName="http://apache.org/xml/properties/security-manager">
+        <property name="builderFeatures">
+            <map>
+                <!-- This is the one needed for decryption. -->
+                <entry key="http://apache.org/xml/features/dom/defer-node-expansion">
+                    <util:constant static-field="java.lang.Boolean.FALSE" />
+                </entry>
+
+                <entry key="http://apache.org/xml/features/disallow-doctype-decl">
+                    <util:constant static-field="java.lang.Boolean.TRUE" />
+                </entry>
+                <entry key="http://apache.org/xml/features/validation/schema/normalized-value">
+                    <util:constant static-field="java.lang.Boolean.FALSE" />
+                </entry>
+                <entry key="http://javax.xml.XMLConstants/feature/secure-processing">
+                    <util:constant static-field="java.lang.Boolean.TRUE" />
+                </entry>
+            </map>
+        </property>
+        <property name="builderAttributes">
+            <map>
+                <entry key="jdk.xml.elementAttributeLimit" value-type="java.lang.Integer"
+                       value="#{'%{idp.xml.decryption.elementAttributeLimit:30}'.trim()}" />
+                <entry key="jdk.xml.maxElementDepth" value-type="java.lang.Integer"
+                       value="#{'%{idp.xml.decryption.maxElementDepth:25}'.trim()}" />
             </map>
         </property>
     </bean>

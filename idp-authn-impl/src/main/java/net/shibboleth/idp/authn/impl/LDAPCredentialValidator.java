@@ -125,17 +125,6 @@ public class LDAPCredentialValidator extends AbstractUsernamePasswordCredentialV
 
     /** {@inheritDoc} */
     @Override
-    protected void doDestroy() {
-        /* authenticator is closed by LDAPAuthenticationFactoryBean#destroyInstance
-        if (authenticator != null) {
-            authenticator.close();
-        }
-        */
-        super.doDestroy();
-    }
-
-    /** {@inheritDoc} */
-    @Override
     @Nullable protected Subject doValidate(@Nonnull final ProfileRequestContext profileRequestContext,
             @Nonnull final AuthenticationContext authenticationContext,
             @Nonnull final UsernamePasswordContext usernamePasswordContext,

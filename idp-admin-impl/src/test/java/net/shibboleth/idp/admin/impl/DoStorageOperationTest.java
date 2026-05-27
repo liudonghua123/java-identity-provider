@@ -14,6 +14,8 @@
 
 package net.shibboleth.idp.admin.impl;
 
+import static org.testng.Assert.assertFalse;
+
 import java.io.IOException;
 import java.text.ParseException;
 import java.time.Duration;
@@ -41,6 +43,7 @@ import net.shibboleth.idp.profile.testing.ActionTestingSupport;
 import net.shibboleth.idp.profile.testing.RequestContextBuilder;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.testing.ConstantSupplier;
 
 /**
@@ -104,8 +107,8 @@ public class DoStorageOperationTest {
      */
     @AfterMethod
     public void tearDown() {
-        action.destroy();
-        storageService.destroy();
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(action));
+        AnnotationsSupport.callPreDestroyAnnotation(storageService);
     }
 
     /**

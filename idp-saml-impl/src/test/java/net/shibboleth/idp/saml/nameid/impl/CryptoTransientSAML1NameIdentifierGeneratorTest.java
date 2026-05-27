@@ -14,6 +14,8 @@
 
 package net.shibboleth.idp.saml.nameid.impl;
 
+import static org.testng.Assert.assertFalse;
+
 import java.io.IOException;
 import java.time.Duration;
 
@@ -22,6 +24,7 @@ import net.shibboleth.idp.profile.testing.RequestContextBuilder;
 import net.shibboleth.profile.context.RelyingPartyContext;
 import net.shibboleth.profile.relyingparty.RelyingPartyConfiguration;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.security.DataSealer;
 import net.shibboleth.shared.security.impl.BasicKeystoreKeyStrategy;
 import net.shibboleth.shared.spring.resource.ResourceHelper;
@@ -83,9 +86,9 @@ public class CryptoTransientSAML1NameIdentifierGeneratorTest extends OpenSAMLIni
     }
     
     @AfterMethod public void tearDown() {
-        generator.destroy();
-        transientGenerator.destroy();
-        sealer.destroy();
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(generator));
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(transientGenerator));
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(sealer));
     }
 
     @Test public void testNoPrincipal() throws Exception {        

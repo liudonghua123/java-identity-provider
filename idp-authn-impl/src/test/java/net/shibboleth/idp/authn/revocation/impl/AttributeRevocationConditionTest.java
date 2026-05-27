@@ -14,6 +14,8 @@
 
 package net.shibboleth.idp.authn.revocation.impl;
 
+import static org.testng.Assert.assertFalse;
+
 import java.time.Instant;
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -32,6 +34,7 @@ import net.shibboleth.idp.authn.impl.testing.BaseAuthenticationContextTest;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.logic.FunctionSupport;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.service.ReloadableService;
 import net.shibboleth.shared.service.ServiceableComponent;
 
@@ -63,7 +66,7 @@ public class AttributeRevocationConditionTest extends BaseAuthenticationContextT
     
     @AfterMethod
     public void tearDown() {
-        condition.destroy();
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(condition));
     }
     
     

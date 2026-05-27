@@ -14,6 +14,8 @@
 
 package net.shibboleth.idp.cas.attribute.transcoding.impl;
 
+import static org.testng.Assert.assertFalse;
+
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
@@ -42,6 +44,7 @@ import net.shibboleth.idp.cas.attribute.Attribute;
 import net.shibboleth.idp.cas.attribute.CASAttributeTranscoder;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.testing.MockApplicationContext;
 
 /** {@link CASDateTimeAttributeTranscoder} unit test. */
@@ -77,8 +80,7 @@ public class CASDateTimeAttributeTranscoderTest {
     }
     
     @AfterClass public void tearDown() {
-        registry.destroy();
-        registry = null;
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(registry));
     }
 
     @Test public void emptyEncode() throws Exception {

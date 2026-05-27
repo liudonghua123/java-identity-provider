@@ -19,6 +19,9 @@ import net.shibboleth.idp.profile.testing.RequestContextBuilder;
 import net.shibboleth.profile.context.RelyingPartyContext;
 import net.shibboleth.profile.relyingparty.RelyingPartyConfiguration;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
+
+import static org.testng.Assert.assertFalse;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
 import org.opensaml.profile.context.ProfileRequestContext;
@@ -58,9 +61,9 @@ public class StoredTransientSAML1NameIdentifierGeneratorTest extends OpenSAMLIni
     }
     
     @AfterMethod public void tearDown() {
-        store.destroy();
-        transientGenerator.destroy();
-        generator.destroy();
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(generator));
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(transientGenerator));
+        AnnotationsSupport.callPreDestroyAnnotation(store);
     }
 
     @Test public void testNoPrincipal() throws Exception {        

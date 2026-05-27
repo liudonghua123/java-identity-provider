@@ -37,6 +37,8 @@ import org.opensaml.saml.common.binding.SAMLBindingSupport;
 import org.opensaml.saml.common.messaging.context.SAMLMessageReceivedEndpointContext;
 import org.opensaml.saml.saml2.core.AuthnRequest;
 import org.slf4j.Logger;
+
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.shared.servlet.HttpServletRequestValidator;
 
@@ -289,7 +291,7 @@ public class SAMLAuthnController extends AbstractInitializableComponent {
                 messageContext.addSubcontext(new SAMLMessageReceivedEndpointContext(httpRequest));
                 nestedPRC.setInboundMessageContext(messageContext);
             } finally {
-                decoder.destroy();
+                assert ! AnnotationsSupport.hasPreDestroyAnnotation(decoder);
             }
         } catch (final MessageDecodingException | ComponentInitializationException e) {
             log.error("Unable to decode SAML response", e);

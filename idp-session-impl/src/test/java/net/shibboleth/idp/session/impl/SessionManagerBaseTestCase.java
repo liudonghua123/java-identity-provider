@@ -14,6 +14,9 @@
 
 package net.shibboleth.idp.session.impl;
 
+import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertTrue;
+
 import java.time.Duration;
 
 import javax.annotation.Nonnull;
@@ -22,6 +25,7 @@ import net.shibboleth.idp.session.SessionException;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.net.CookieManager;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.security.IdentifierGenerationStrategy;
 import net.shibboleth.shared.security.IdentifierGenerationStrategy.ProviderType;
 import net.shibboleth.shared.servlet.impl.HttpServletRequestResponseContext;
@@ -79,8 +83,9 @@ public class SessionManagerBaseTestCase extends OpenSAMLInitBaseTestCase {
     }
     
     @AfterClass public void tearDown() {
-        sessionManager.destroy();
-        storageService.destroy();
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(sessionManager));
+        assertTrue(AnnotationsSupport.hasPreDestroyAnnotation(storageService));
+        AnnotationsSupport.callPreDestroyAnnotation(storageService);
     }
     
     /**

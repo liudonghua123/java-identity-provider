@@ -14,6 +14,8 @@
 
 package net.shibboleth.idp.cas.attribute.transcoding.impl;
 
+import static org.testng.Assert.assertFalse;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -38,6 +40,7 @@ import net.shibboleth.idp.cas.attribute.Attribute;
 import net.shibboleth.idp.cas.attribute.CASAttributeTranscoder;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.testing.MockApplicationContext;
 
 import org.testng.Assert;
@@ -82,7 +85,7 @@ public class CASScopedStringAttributeTranscoderTest {
     }
     
     @AfterClass public void tearDown() {
-        registry.destroy();
+        assertFalse(AnnotationsSupport.hasPreDestroyAnnotation(registry));
         registry = null;
     }
 

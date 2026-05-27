@@ -15,7 +15,9 @@
 package net.shibboleth.idp.cas.service.impl;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 
 import java.time.Duration;
 import java.util.Timer;
@@ -38,6 +40,7 @@ import org.testng.annotations.Test;
 import net.shibboleth.idp.cas.service.Service;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.resource.Resource;
 import net.shibboleth.shared.spring.resource.ResourceHelper;
 import net.shibboleth.shared.xml.ParserPool;
@@ -97,7 +100,8 @@ public class MetadataServiceRegistryTest {
 
     @AfterClass
     public void tearDown() {
-        metadataResolver.destroy();
+        assertTrue(AnnotationsSupport.hasPreDestroyAnnotation(metadataResolver));
+        AnnotationsSupport.callPreDestroyAnnotation(metadataResolver);
     }
 
     @Test(dataProvider = "parameters")

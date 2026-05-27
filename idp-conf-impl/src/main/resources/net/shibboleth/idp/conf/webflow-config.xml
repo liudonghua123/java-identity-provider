@@ -193,14 +193,14 @@
     <bean id="profileRequestContextFlowExecutionListener"
           class="net.shibboleth.idp.profile.support.ProfileRequestContextFlowExecutionListener" />
 
-	<bean id="csrfTokenFlowExecutionListener" init-method="initialize" destroy-method="destroy"
+	<bean id="csrfTokenFlowExecutionListener" init-method="initialize"
           class="net.shibboleth.idp.ui.csrf.impl.CSRFTokenFlowExecutionListener" p:csrfTokenManager-ref="shibboleth.CSRFTokenManager"
           p:enabled="%{idp.csrf.enabled:false}"
           p:tokenPerFlow="%{idp.csrf.token.perFlow:false}"
           p:viewRequiresCSRFTokenPredicate-ref="shibboleth.DefaultViewRequiresCSRFTokenPredicate"
           p:eventRequiresCSRFTokenValidationPredicate-ref="shibboleth.DefaultEventRequiresCSRFTokenValidationPredicate"/>
-    
-   	<bean id="shibboleth.CSRFTokenManager" init-method="initialize" destroy-method="destroy"
+
+    <bean id="shibboleth.CSRFTokenManager" init-method="initialize"
         class="net.shibboleth.idp.ui.csrf.CSRFTokenManager"
         p:csrfParameterName="%{idp.csrf.token.parameter:csrf_token}"/>
    	

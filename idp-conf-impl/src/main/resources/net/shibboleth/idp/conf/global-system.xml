@@ -37,10 +37,20 @@
     <bean id="shibboleth.IdentifiableBeanPostProcessor"
         class="net.shibboleth.shared.spring.config.IdentifiableBeanPostProcessor" />
 
+    <!-- This BeanPostProcessor tells Spring to listen to @PreDestroy. -->
+    <bean id="shibboleth.CommonAnnotationBeanPostProcessor"
+        class="org.springframework.context.annotation.CommonAnnotationBeanPostProcessor" />
+
+    <util:list id="shibboleth.BeanPostProcessors">
+        <ref bean="shibboleth.IdentifiableBeanPostProcessor" />
+        <ref bean="shibboleth.CommonAnnotationBeanPostProcessor" />
+    </util:list>
+
     <!-- This BeanFactoryPostProcessor rewrites class and parent references to relocated classes or beans. -->
     <bean id="shibboleth.RelocatedBeanFactoryPostProcessor"
         class="net.shibboleth.shared.spring.config.RelocatedBeanFactoryPostProcessor"
         p:classes-ref="shibboleth.RelocatedClassMap"/>
+
 
     <util:map id="shibboleth.RelocatedClassMap">
         <!-- At present all of these are being added for V5 and would be removable for V6. -->

@@ -18,7 +18,7 @@
         class="net.shibboleth.shared.spring.service.ReloadableSpringService" 
         p:failFast="%{idp.service.failFast:false}"
         p:reloadCheckDelay="PT0S"
-        p:beanPostProcessors-ref="shibboleth.IdentifiableBeanPostProcessor"
+        p:beanPostProcessors-ref="shibboleth.BeanPostProcessors"
         p:beanFactoryPostProcessors-ref="shibboleth.BeanFactoryPostProcessors" />
 
     <!--

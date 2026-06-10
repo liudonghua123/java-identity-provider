@@ -183,6 +183,18 @@
         </property>
     </bean>
 
+    <bean id="shibboleth.authn.TOTP.AccountLockoutManager"
+        parent="shibboleth.StorageBackedAccountLockoutManager"
+        p:maxAttempts="5"
+        p:counterInterval="PT5M"
+        p:lockoutDuration="PT5M"
+        p:extendLockoutDuration="false"
+        p:lockoutKeyStrategy-ref="custom.TOTPLockoutStrategy" />
+
+    <bean id="custom.TOTPLockoutStrategy" parent="shibboleth.ContextFunctions.Expression"
+      c:_1="#input.ensureSubcontext(T(net.shibboleth.idp.authn.context.AuthenticationContext)).ensureSubcontext(T(net.shibboleth.idp.plugin.authn.totp.context.TOTPContext)).getUsername() + '!' + #custom.get().getRemoteAddr()"
+      p:customObject-ref="shibboleth.HttpServletRequestSupplier"/>
+
     <bean id="shibboleth.ExtensionSchemas" parent="shibboleth.DefaultExtensionSchemas">
         <property name="sourceList">
             <list merge="true">

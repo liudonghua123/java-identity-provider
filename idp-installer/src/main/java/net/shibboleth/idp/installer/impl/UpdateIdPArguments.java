@@ -240,7 +240,7 @@ public class UpdateIdPArguments extends AbstractIdPHomeAwareCommandLineArguments
         out.println();
         out.println(String.format("  %-22s %s", "-d, --downloadDir <directory>",
                 "Download the distribution for an available update"));
-        out.println(String.format("  %-22s %s", "-fd, --force-download <file>",
+        out.println(String.format("  %-22s %s", "-fd, --force-download <version>",
                 "Specify the version to be downloaded by -d"));
         out.println();
         out.println(String.format("  %-22s %s", "-l, --list", "list all available versions"));

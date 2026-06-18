@@ -428,7 +428,7 @@ public class V5Install {
      */
     protected void enableModules() throws BuildException {
         final ModuleContext moduleContext = ensureModuleContext();
-        final Iterator<IdPModule> modules = ServiceLoader.load(IdPModule.class).iterator();
+        final Iterator<IdPModule> modules = ServiceLoader.load(IdPModule.class, currentState.getInstalledPluginsLoader()).iterator();
 
         while (modules.hasNext()) {
             try {

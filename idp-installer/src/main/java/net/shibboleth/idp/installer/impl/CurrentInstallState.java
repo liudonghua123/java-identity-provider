@@ -136,7 +136,7 @@ public final class CurrentInstallState extends AbstractInitializableComponent {
         assert td != null;
         final ModuleContext moduleContext = new ModuleContext(td);
         enabledModules = new HashSet<>();
-        final Iterator<IdPModule> modules = ServiceLoader.load(IdPModule.class).iterator();
+        final Iterator<IdPModule> modules = ServiceLoader.load(IdPModule.class, getInstalledPluginsLoader()).iterator();
         while (modules.hasNext()) {
             final IdPModule module = modules.next();
             if (module.isEnabled(moduleContext)) {

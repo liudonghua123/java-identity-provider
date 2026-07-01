@@ -119,7 +119,7 @@ public final class SAMLAuditFields {
     /** Signed inbound message field. @since 4.0.0 */
     @Nonnull @NotEmpty public static final String SIGNING = "XX";
 
-    /** Encryption field. */
+    /** Encrypted assertion indicator field. */
     @Nonnull @NotEmpty public static final String ENCRYPTION = "X";
 
     /** Encryption algorithm field. */

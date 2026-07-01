@@ -31,6 +31,7 @@ import javax.security.auth.Subject;
 
 import org.ldaptive.LdapAttribute;
 import org.ldaptive.LdapEntry;
+import org.ldaptive.auth.ext.PasswordPolicyAccountState;
 import org.ldaptive.jaas.LdapPrincipal;
 import org.opensaml.profile.context.ProfileRequestContext;
 import org.opensaml.profile.testing.RequestContextBuilder;
@@ -410,6 +411,60 @@ public class DefaultAuthenticationResultSerializerTest {
         assertEquals(
                 ((LdapPrincipal) result.getSubject().getPrincipals().iterator().next()).getLdapEntry(),
                 ((LdapPrincipal) result2.getSubject().getPrincipals().iterator().next()).getLdapEntry());
+        assertTrue(result2.getReuseCondition().test(prc));
+    }
+
+    @Test public void testLdapWithAccountState() throws Exception {
+        serializer.initialize();
+        flowDescriptor.initialize();
+
+        final AuthenticationResult result = createResult(flowDescriptor, new Subject());
+        final LdapEntry entry = new LdapEntry();
+        entry.setDn("uid=1234,ou=people,dc=shibboleth,dc=net");
+        final LdapAttribute givenName = new LdapAttribute();
+        givenName.setName("givenName");
+        givenName.addStringValues("Bob", "Robert");
+        entry.addAttributes(
+                new LdapAttribute("cn", "Bob Cobb"),
+                givenName,
+                new LdapAttribute("sn", "Cobb"),
+                new LdapAttribute("mail", "bob@shibboleth.net"));
+        final PasswordPolicyAccountState accountState = new PasswordPolicyAccountState(5);
+        result.getSubject().getPrincipals().add(new LdapPrincipal("bob", LdapEntry.sort(entry), accountState));
+
+        final ProfileRequestContext prc = getProfileRequestContext(CollectionSupport.singletonList(flowDescriptor));
+        assertTrue(result.getReuseCondition().test(prc));
+
+        final String s = flowDescriptor.serialize(result);
+        final String s2 = fileToString(DATAPATH + "LDAPAuthenticationAccountStateResult.json");
+        assertEquals(s, s2);
+
+        final AuthenticationResult result2 = flowDescriptor.deserialize(1, CONTEXT, KEY, s2,
+                Instant.ofEpochMilli(ACTIVITY)
+                    .plus(flowDescriptor.getInactivityTimeout())
+                    .plus(AuthenticationFlowDescriptor.STORAGE_EXPIRATION_OFFSET)
+                    .toEpochMilli());
+
+        assertEquals(result.getAuthenticationFlowId(), result2.getAuthenticationFlowId());
+        assertEquals(result.getAuthenticationInstant(), result2.getAuthenticationInstant());
+        assertEquals(result.getLastActivityInstant(), result2.getLastActivityInstant());
+        assertEquals(result.getSubject(), result2.getSubject());
+        assertEquals(
+                ((LdapPrincipal) result.getSubject().getPrincipals().iterator().next()).getLdapEntry(),
+                ((LdapPrincipal) result2.getSubject().getPrincipals().iterator().next()).getLdapEntry());
+        assertEquals(
+                ((LdapPrincipal) result.getSubject().getPrincipals().iterator().next()).getAccountState().getError(),
+                ((LdapPrincipal) result2.getSubject().getPrincipals().iterator().next()).getAccountState().getError());
+        assertEquals(
+                ((LdapPrincipal) result.getSubject().getPrincipals().iterator().next())
+                    .getAccountState().getWarning().getExpiration(),
+                ((LdapPrincipal) result2.getSubject().getPrincipals().iterator().next())
+                    .getAccountState().getWarning().getExpiration());
+        assertEquals(
+                ((LdapPrincipal) result.getSubject().getPrincipals().iterator().next())
+                    .getAccountState().getWarning().getLoginsRemaining(),
+                ((LdapPrincipal) result2.getSubject().getPrincipals().iterator().next())
+                    .getAccountState().getWarning().getLoginsRemaining());
         assertTrue(result2.getReuseCondition().test(prc));
     }
 

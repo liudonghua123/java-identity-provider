@@ -18,14 +18,18 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.security.Principal;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.ThreadSafe;
+import javax.security.auth.login.LoginException;
 import jakarta.json.Json;
-import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonBuilderFactory;
 import jakarta.json.JsonException;
@@ -39,6 +43,7 @@ import jakarta.json.stream.JsonGenerator;
 
 import org.ldaptive.LdapAttribute;
 import org.ldaptive.LdapEntry;
+import org.ldaptive.auth.AccountState;
 import org.ldaptive.jaas.LdapPrincipal;
 import org.slf4j.Logger;
 
@@ -60,13 +65,17 @@ public class LDAPPrincipalSerializer extends AbstractPrincipalSerializer<String>
     /** Field name of principal entry. */
     @Nonnull @NotEmpty private static final String PRINCIPAL_ENTRY_FIELD = "LDAPE";
 
+    /** Field name of principal account state. */
+    @Nonnull @NotEmpty private static final String PRINCIPAL_ACCOUNT_STATE_FIELD = "LDAPAS";
+
     /** Pattern used to determine if input is supported. */
-    private static final Pattern JSON_PATTERN = Pattern.compile("^\\{\"LDAPN\":.*,\"LDAPE\":.*\\}$");
+    private static final Pattern JSON_PATTERN = Pattern.compile(
+      "^\\{(\"LDAPN\":.+)(,\"LDAPE\":.+)?(,\"LDAPAS\":.+)?\\}$");
 
     /** Class logger. */
     @Nonnull private final Logger log = LoggerFactory.getLogger(LDAPPrincipalSerializer.class);
     
-    /** JSON object bulder factory. */
+    /** JSON object builder factory. */
     @Nonnull private final JsonBuilderFactory objectBuilderFactory;
 
     /** Constructor. */
@@ -100,6 +109,34 @@ public class LDAPPrincipalSerializer extends AbstractPrincipalSerializer<String>
                 }
                 gen.write(PRINCIPAL_ENTRY_FIELD, objectBuilder.build());
             }
+            final AccountState accountState = ((LdapPrincipal) principal).getAccountState();
+            if (accountState != null) {
+                final JsonObjectBuilder objectBuilder = getJsonObjectBuilder();
+                if (accountState.getWarnings() != null) {
+                    final JsonArrayBuilder warningsBuilder = getJsonArrayBuilder();
+                    for (final AccountState.Warning warning : accountState.getWarnings()) {
+                        final JsonObjectBuilder warningBuilder = getJsonObjectBuilder();
+                        if (warning.getExpiration() != null) {
+                            warningBuilder.add(
+                                "exp", warning.getExpiration().format(DateTimeFormatter.ISO_ZONED_DATE_TIME));
+                        }
+                        warningBuilder.add("loginsRemaining", warning.getLoginsRemaining());
+                        warningsBuilder.add(warningBuilder);
+                    }
+                    objectBuilder.add("warnings", warningsBuilder.build());
+                }
+                if (accountState.getErrors() != null) {
+                    final JsonArrayBuilder errorsBuilder = getJsonArrayBuilder();
+                    for (final AccountState.Error error : accountState.getErrors()) {
+                        final JsonObjectBuilder errorBuilder = getJsonObjectBuilder();
+                        errorBuilder.add("code", error.getCode());
+                        errorBuilder.add("msg", error.getMessage());
+                        errorsBuilder.add(errorBuilder);
+                    }
+                    objectBuilder.add("errors", errorsBuilder.build());
+                }
+                gen.write(PRINCIPAL_ACCOUNT_STATE_FIELD, objectBuilder.build());
+            }
             gen.writeEnd();
         }
         final String result = sink.toString();
@@ -122,7 +159,7 @@ public class LDAPPrincipalSerializer extends AbstractPrincipalSerializer<String>
                 throw new IOException("Found invalid data structure while parsing LdapPrincipal");
             }
             
-            final JsonObject obj = (JsonObject) st;
+            final JsonObject obj = st.asJsonObject();
             final JsonString str = obj.getJsonString(PRINCIPAL_NAME_FIELD);
             if (str != null) {
                 if (!Strings.isNullOrEmpty(str.getString())) {
@@ -135,14 +172,45 @@ public class LDAPPrincipalSerializer extends AbstractPrincipalSerializer<String>
                                 entry.setDn(((JsonString) e.getValue()).getString());
                             } else {
                                 final LdapAttribute attr = new LdapAttribute(e.getKey());
-                                for (final JsonValue v : (JsonArray) e.getValue()) {
+                                for (final JsonValue v : e.getValue().asJsonArray()) {
                                     attr.addStringValues(((JsonString) v).getString());
                                 }
                                 entry.addAttributes(attr);
                             }
                         }
                     }
-                    return new LdapPrincipal(str.getString(), entry);
+                    AccountState accountState = null;
+                    final JsonObject jsonAccountState = obj.getJsonObject(PRINCIPAL_ACCOUNT_STATE_FIELD);
+                    if (jsonAccountState != null) {
+                        final List<AccountState.Error> errors = new ArrayList<>();
+                        final List<AccountState.Warning> warnings = new ArrayList<>();
+                        for (final Map.Entry<String, JsonValue> e : jsonAccountState.entrySet()) {
+                            if ("errors".equalsIgnoreCase(e.getKey())) {
+                                for (final JsonValue v : e.getValue().asJsonArray()) {
+                                    final JsonObject o = v.asJsonObject();
+                                    errors.add(new DeserializedError(o.getInt("code"), o.getString("msg")));
+                                }
+                            } else if ("warnings".equalsIgnoreCase(e.getKey())) {
+                                for (final JsonValue v : e.getValue().asJsonArray()) {
+                                    final JsonObject o = v.asJsonObject();
+                                    ZonedDateTime zdt = null;
+                                    if (o.containsKey("exp")) {
+                                        zdt = ZonedDateTime.parse(
+                                            o.getString("exp"), DateTimeFormatter.ISO_ZONED_DATE_TIME);
+                                    }
+                                    int lr = -1;
+                                    if (o.containsKey("loginsRemaining")) {
+                                        lr = o.getInt("loginsRemaining");
+                                    }
+                                    warnings.add(new AccountState.DefaultWarning(zdt, lr));
+                                }
+                            }
+                        }
+                        accountState = new AccountState(
+                            warnings.isEmpty() ? null : warnings.toArray(new AccountState.Warning[0]),
+                            errors.isEmpty() ? null : errors.toArray(new AccountState.Error[0]));
+                    }
+                    return new LdapPrincipal(str.getString(), entry, accountState);
                 }
                 log.warn("Skipping null/empty LdapPrincipal");
             }
@@ -174,4 +242,22 @@ public class LDAPPrincipalSerializer extends AbstractPrincipalSerializer<String>
         return result;
     }
 
+    /** Error implementation that stores deserialized properties. */
+    private record DeserializedError(int code, String message) implements AccountState.Error {
+
+        @Override
+        public int getCode() {
+            return code;
+        }
+
+        @Override
+        public String getMessage() {
+            return message;
+        }
+
+        @Override
+        public void throwSecurityException() throws LoginException {
+            throw new UnsupportedOperationException("This method is not supported");
+        }
+    }
 }

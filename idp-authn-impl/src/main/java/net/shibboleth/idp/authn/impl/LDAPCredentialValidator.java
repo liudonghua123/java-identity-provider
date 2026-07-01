@@ -223,7 +223,10 @@ public class LDAPCredentialValidator extends AbstractUsernamePasswordCredentialV
         
         final Subject subject = new Subject();
         subject.getPrincipals().add(
-                new LdapPrincipal(usernamePasswordContext.getTransformedUsername(), ldapResponse.getLdapEntry()));
+            new LdapPrincipal(
+                usernamePasswordContext.getTransformedUsername(),
+                ldapResponse.getLdapEntry(),
+                ldapResponse.getAccountState()));
         return super.populateSubject(subject, usernamePasswordContext);
     }
 

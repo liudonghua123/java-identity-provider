@@ -76,6 +76,9 @@ public final class InstallerProperties {
     /** Whether to tidy up after ourselves. */
     @Nonnull @NotEmpty public static final String NO_TIDY = "idp.no.tidy";
 
+    /** Whether to update plugin modules. */
+    @Nonnull @NotEmpty public static final String NO_UPDATE_PLUGIN_MODULES = "idp.no.update.plugin.modules";
+
     /** The base URL for IdP endpoints. */
     @Nonnull @NotEmpty public static final String CONTEXT_PATH = "idp.context.path";
 

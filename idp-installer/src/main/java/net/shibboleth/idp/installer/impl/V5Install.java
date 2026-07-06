@@ -27,6 +27,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Properties;
 import java.util.ServiceConfigurationError;
@@ -428,13 +429,20 @@ public class V5Install {
      */
     protected void enableModules() throws BuildException {
         final ModuleContext moduleContext = ensureModuleContext();
-        final Iterator<IdPModule> modules = ServiceLoader.load(IdPModule.class, currentState.getInstalledPluginsLoader()).iterator();
+        final Iterator<IdPModule> modules;
+        if (installerProps.isUpdatePluginModules()) {
+            modules = ServiceLoader.load(IdPModule.class, currentState.getInstalledPluginsLoader()).iterator();
+        } else {
+            modules = ServiceLoader.load(IdPModule.class).iterator();
+        }
 
+        final Set<String> enabledModules = new HashSet<>(currentState.getEnabledModules());
+        log.info("Enabled Modules {}", enabledModules);
         while (modules.hasNext()) {
             try {
                 final IdPModule module = modules.next();
                 final String id = module.getId();
-                if (currentState.getEnabledModules().contains(id)) {
+                if (enabledModules.contains(id)) {
                     log.debug("Re-enabling Module {}", id);
                     try {
                         module.enable(moduleContext, true);
@@ -442,6 +450,7 @@ public class V5Install {
                         log.error("Error re-enabling module {}", id, e);
                         throw new BuildException(e);
                     }
+                    enabledModules.remove(id);
                 }
                 if (currentState.getInstalledVersion() == null && installerProps.getModulesToEnable().contains(id)) {
                     try {
@@ -453,6 +462,13 @@ public class V5Install {
                 }
             } catch (final ServiceConfigurationError e) {
                 log.error("Error loading modules", e);
+            }
+        }
+        log.info("Enabled Modules {}", enabledModules);
+        if (!enabledModules.isEmpty()) {
+            log.info("The following modules have not been re-enabled");
+            for (final String moduleId : enabledModules) {
+                log.info("\t{}", moduleId);
             }
         }
     }

@@ -119,6 +119,10 @@ public class IdPInstallerCLI extends AbstractCommandLine<IdPInstallerArguments> 
             System.setProperty(InstallerProperties.NO_PROMPT, "true");
         }
 
+        if (args.isNoPluginModuleUpdate()) {
+            System.setProperty(InstallerProperties.NO_UPDATE_PLUGIN_MODULES, "true");
+        }
+
         setIfNotNull(args.getPropertyFile(), InstallerProperties.PROPERTY_SOURCE_FILE);
         setIfNotNull(args.getTargetDirectory(), InstallerProperties.TARGET_DIR);
         setIfNotNull(args.getHostName(), InstallerProperties.HOST_NAME);

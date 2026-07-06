@@ -107,6 +107,9 @@ public class InstallerPropertiesImpl  {
     /** whether to tidy up. */
     private boolean tidy = true;
 
+    /** whether to update plugin modules. */
+    private boolean updatePluginModules = true;
+
     /** whether to tidy up. */
     private boolean setGroupAndMode = true;
 
@@ -187,6 +190,10 @@ public class InstallerPropertiesImpl  {
 
         String value = installerProperties.getProperty(InstallerProperties.NO_PROMPT);
         noPrompt = value != null;
+
+        value = installerProperties.getProperty(InstallerProperties.NO_UPDATE_PLUGIN_MODULES);
+        // Note we swap here from "NO<thing>" to "Is<thing>
+        updatePluginModules = value == null;
 
         value = installerProperties.getProperty(InstallerProperties.KEY_SIZE);
         if (value == null) {
@@ -361,6 +368,13 @@ public class InstallerPropertiesImpl  {
     */
     public boolean isSetGroupAndMode() {
         return setGroupAndMode;
+    }
+
+    /** Do we update modules for discovered plugins?
+     * @return true (default) if we want to.
+     */
+    public boolean isUpdatePluginModules() {
+        return updatePluginModules;
     }
 
     /**

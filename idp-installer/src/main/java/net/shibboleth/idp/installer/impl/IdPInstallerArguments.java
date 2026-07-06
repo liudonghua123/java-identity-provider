@@ -48,6 +48,10 @@ public class IdPInstallerArguments extends AbstractCommandLineArguments {
     @Parameter(names= {"--noPrompt"})
     private boolean noPrompt;
 
+    /** Suppress Prompts. */
+    @Parameter(names= {"--noPluginUpdate"})
+    private boolean noPluginModuleUpdate;
+
     /** DNS name of the IdP. */
     @Parameter(names= {"-h", "--hostName"})
     private String hostName;
@@ -95,6 +99,14 @@ public class IdPInstallerArguments extends AbstractCommandLineArguments {
      */
     public boolean isUnattended() {
         return noPrompt;
+    }
+
+    /** Are we suppressing plugin module updates ?
+     *
+     *  @return true if we are not updating plugin module updates.
+     */
+    public boolean isNoPluginModuleUpdate() {
+        return noPluginModuleUpdate;
     }
 
     /** Get the target Directory. 
@@ -192,6 +204,7 @@ public class IdPInstallerArguments extends AbstractCommandLineArguments {
         out.println(String.format("  %-22s %s", "-kp, --keystorePassword", "Password for the generated KeyStore"));
         out.println(String.format("  %-22s %s", "-sp, --sealerPassword", "Password for the generated Data Sealer"));
         out.println(String.format("  %-22s %s", "--noPrompt", "Unattended Install"));
+        out.println(String.format("  %-22s %s", "--noPluginUpdate", "Do NOT update the modules contributes by plugins"));
 
         out.println(String.format("  %-22s %s", "-hc, --http-client",
                 "Bean name for an http client (for Module and Plugin Operations"));

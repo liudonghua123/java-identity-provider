@@ -46,7 +46,7 @@ public final class Version {
      */
     @Nullable public static String getVersion() {
         if (VERSION == null) {
-            return "5.2.0";
+            return "5.3.0";
         }
         return VERSION;
     }

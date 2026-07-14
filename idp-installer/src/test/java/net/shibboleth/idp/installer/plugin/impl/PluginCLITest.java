@@ -39,7 +39,7 @@ import net.shibboleth.shared.spring.httpclient.resource.HTTPResource;
 public class PluginCLITest extends BasePluginTest {
     private final static boolean RunInstallTests = false;
     
-    private final String PLUGIN_DISTRO = "http://test.shibboleth.net/downloads/identity-provider/plugins/oidc-common/3.1.0/oidc-common-dist-3.1.0.tar.gz";
+    private final String PLUGIN_DISTRO = "http://shibboleth.net/downloads/identity-provider/plugins/oidc-common/3.1.0/oidc-common-dist-3.1.0.tar.gz";
 
     private final String PLUGIN_IDS[] = { "net.shibboleth.oidc.common", "net.shibboleth.idp.plugin.authn.oidc.rp"};
 

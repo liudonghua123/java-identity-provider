@@ -84,7 +84,8 @@
         class="net.shibboleth.idp.attribute.transcoding.TranscodingRule" abstract="true" />
         
     <bean id="shibboleth.TranscodingRuleLoader"
-        class="net.shibboleth.idp.attribute.transcoding.impl.TranscodingRuleLoader" abstract="true" />
+        class="net.shibboleth.idp.attribute.transcoding.impl.TranscodingRuleLoader" abstract="true"
+        c:failFast="%{idp.service.attribute.registry.failFast:false}" />
 
     <bean id="shibboleth.TranscodingProperties" lazy-init="true"
             class="org.springframework.beans.factory.config.PropertiesFactoryBean">

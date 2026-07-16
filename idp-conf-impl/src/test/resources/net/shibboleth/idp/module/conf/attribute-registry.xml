@@ -22,12 +22,13 @@
     -->
 
     <!--
-    Default directory for custom mappings, commented due to classpath usage in tests.
+    Default directory for custom mappings.
+    
+    This uses the "resource" variant constructor so errors are trapped when
+    running some tests.
     -->
-    <!--
     <bean parent="shibboleth.TranscodingRuleLoader"
-        c:dir="%{idp.home}/conf/attributes/custom"
+        c:resource="%{idp.home}/conf/attributes/custom"
         c:extensions="#{{'.txt', '.props', '.properties', '.rule'}}" />
-    -->
     
 </beans>

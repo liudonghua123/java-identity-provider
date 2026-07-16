@@ -29,6 +29,7 @@
     -->
     <bean parent="shibboleth.TranscodingRuleLoader"
         c:resource="%{idp.home}/conf/attributes/custom"
-        c:extensions="#{{'.txt', '.props', '.properties', '.rule'}}" />
+        c:extensions="#{{'.txt', '.props', '.properties', '.rule'}}"
+        c:failFast="false" />
     
 </beans>

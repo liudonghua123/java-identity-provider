@@ -22,6 +22,10 @@ import java.util.Map;
 
 import javax.annotation.Nonnull;
 
+import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
 import net.shibboleth.idp.attribute.AttributeEncodingException;
 import net.shibboleth.idp.attribute.ByteAttributeValue;
 import net.shibboleth.idp.attribute.IdPAttribute;
@@ -39,11 +43,6 @@ import net.shibboleth.idp.cas.attribute.CASAttributeTranscoder;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.testing.MockApplicationContext;
-
-import org.testng.Assert;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.Test;
 
 /** {@link CASScopedStringAttributeTranscoder} unit test. */
 @SuppressWarnings("javadoc")
@@ -81,11 +80,6 @@ public class CASScopedStringAttributeTranscoderTest {
         registry.initialize();
     }
     
-    @AfterClass public void tearDown() {
-        registry.destroy();
-        registry = null;
-    }
-
     @Test public void emptyEncode() throws Exception {
         final IdPAttribute inputAttribute = new IdPAttribute(ATTR_ID);
 

@@ -25,6 +25,7 @@ import net.shibboleth.idp.authn.impl.testing.BaseAuthenticationContextTest;
 import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.shared.logic.FunctionSupport;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 
 import org.opensaml.storage.impl.MemoryStorageService;
 import org.opensaml.storage.impl.StorageServiceRevocationCache;
@@ -65,9 +66,9 @@ public class RevocationCacheConditionTest extends BaseAuthenticationContextTest 
     
     @AfterMethod
     public void tearDown() {
-        condition.destroy();
-        revocationCache.destroy();
-        storageService.destroy();
+        AnnotationsSupport.callOnTeardownAnnotations(storageService);
+        AnnotationsSupport.callOnTeardownAnnotations(revocationCache);
+        AnnotationsSupport.callOnTeardownAnnotations(condition);
     }
     
     

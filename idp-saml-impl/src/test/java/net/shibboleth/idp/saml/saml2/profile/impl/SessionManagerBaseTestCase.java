@@ -17,17 +17,6 @@ package net.shibboleth.idp.saml.saml2.profile.impl;
 import java.time.Duration;
 
 import javax.annotation.Nonnull;
-import jakarta.servlet.http.Cookie;
-import net.shibboleth.idp.session.SessionException;
-import net.shibboleth.idp.session.impl.StorageBackedSessionManager;
-import net.shibboleth.shared.annotation.constraint.NotEmpty;
-import net.shibboleth.shared.component.ComponentInitializationException;
-import net.shibboleth.shared.net.CookieManager;
-import net.shibboleth.shared.security.IdentifierGenerationStrategy;
-import net.shibboleth.shared.security.IdentifierGenerationStrategy.ProviderType;
-import net.shibboleth.shared.servlet.impl.HttpServletRequestResponseContext;
-import net.shibboleth.shared.servlet.impl.ThreadLocalHttpServletRequestSupplier;
-import net.shibboleth.shared.servlet.impl.ThreadLocalHttpServletResponseSupplier;
 
 import org.opensaml.core.testing.OpenSAMLInitBaseTestCase;
 import org.opensaml.storage.impl.MemoryStorageService;
@@ -35,6 +24,19 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
+
+import jakarta.servlet.http.Cookie;
+import net.shibboleth.idp.session.SessionException;
+import net.shibboleth.idp.session.impl.StorageBackedSessionManager;
+import net.shibboleth.shared.annotation.constraint.NotEmpty;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.net.CookieManager;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
+import net.shibboleth.shared.security.IdentifierGenerationStrategy;
+import net.shibboleth.shared.security.IdentifierGenerationStrategy.ProviderType;
+import net.shibboleth.shared.servlet.impl.HttpServletRequestResponseContext;
+import net.shibboleth.shared.servlet.impl.ThreadLocalHttpServletRequestSupplier;
+import net.shibboleth.shared.servlet.impl.ThreadLocalHttpServletResponseSupplier;
 
 /** Base class for tests requiring a SessionManager component to be set up. */
 @SuppressWarnings({"javadoc", "null"})
@@ -85,8 +87,8 @@ public class SessionManagerBaseTestCase extends OpenSAMLInitBaseTestCase {
     }
     
     @AfterClass public void tearDown() {
-        sessionManager.destroy();
-        storageService.destroy();
+        AnnotationsSupport.callOnTeardownAnnotations(sessionManager);
+        AnnotationsSupport.callOnTeardownAnnotations(storageService);
     }
     
     /**

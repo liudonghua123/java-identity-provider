@@ -23,7 +23,6 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import org.testng.Assert;
-import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -76,11 +75,6 @@ public class CASDateTimeAttributeTranscoderTest {
         registry.initialize();
     }
     
-    @AfterClass public void tearDown() {
-        registry.destroy();
-        registry = null;
-    }
-
     @Test public void emptyEncode() throws Exception {
         final IdPAttribute inputAttribute = new IdPAttribute(ATTR_ID);
 

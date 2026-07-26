@@ -41,6 +41,7 @@ import net.shibboleth.idp.profile.testing.ActionTestingSupport;
 import net.shibboleth.idp.profile.testing.RequestContextBuilder;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.primitive.AnnotationsSupport;
 import net.shibboleth.shared.testing.ConstantSupplier;
 
 /**
@@ -104,8 +105,8 @@ public class DoStorageOperationTest {
      */
     @AfterMethod
     public void tearDown() {
-        action.destroy();
-        storageService.destroy();
+        AnnotationsSupport.callOnTeardownAnnotations(action);
+        AnnotationsSupport.callOnTeardownAnnotations(storageService);
     }
 
     /**

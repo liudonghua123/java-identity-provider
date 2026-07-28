@@ -95,15 +95,18 @@
     <!--
     The beans below are primarily used by trust engines in relying-party-system.xml, but also in the
     resolver for encryption parameters above.
+    
+    We suppress auto-wiring in the interest of eventually wanting to auto-wire "local" CredentialResolvers
+    in the future. These are special cases that would not be of interest for that. 
     -->
 
-    <bean id="shibboleth.MetadataCredentialResolver"
+    <bean id="shibboleth.MetadataCredentialResolver" autowire-candidate=”false”
         class="org.opensaml.saml.security.impl.MetadataCredentialResolver"
          p:roleDescriptorResolver-ref="shibboleth.RoleDescriptorResolver"
          p:keyInfoCredentialResolver-ref="shibboleth.KeyInfoCredentialResolver">
     </bean>
 
-    <bean id="shibboleth.KeyInfoCredentialResolver"
+    <bean id="shibboleth.KeyInfoCredentialResolver" autowire-candidate=”false”
         class="org.opensaml.xmlsec.config.impl.DefaultSecurityConfigurationBootstrap"
         factory-method="buildBasicInlineKeyInfoCredentialResolver" />
 

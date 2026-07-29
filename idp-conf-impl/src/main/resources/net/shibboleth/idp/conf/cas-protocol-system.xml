@@ -7,8 +7,7 @@
 	   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd"
 
-	   default-init-method="initialize"
-       default-destroy-method="destroy">
+	   default-init-method="initialize">
 
 
     <bean id="simpleTicketService" class="net.shibboleth.idp.cas.ticket.impl.SimpleTicketService" lazy-init="true"

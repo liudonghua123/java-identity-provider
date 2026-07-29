@@ -84,13 +84,19 @@ public class DataSealerArguments extends AbstractIdPHomeAwareCommandLineArgument
     public void validate() throws IllegalArgumentException {
         super.validate();
         
-        if (getOtherArgs().size() < 3) {
+        final int opIndex;
+        
+        if (getOtherArgs().size() == 2) {
+            opIndex = 0;
+        } else if (getOtherArgs().size() == 3) {
+            opIndex = 1;
+        } else {
             throw new IllegalArgumentException("Missing one or more required arguments");
         }
         
-        if ("enc".equals(getOtherArgs().get(1))) {
+        if ("enc".equals(getOtherArgs().get(opIndex))) {
             operation = OperationType.WRAP;
-        } else if ("dec".equals(getOtherArgs().get(1))) {
+        } else if ("dec".equals(getOtherArgs().get(opIndex))) {
             operation = OperationType.UNWRAP;
         } else {
             throw new IllegalArgumentException("Invalid operation requested, must be one of enc|dec");
@@ -102,7 +108,7 @@ public class DataSealerArguments extends AbstractIdPHomeAwareCommandLineArgument
         out.println("DataSealerCLI");
         out.println("Provides a command line interface for DataSealer wrap/unwrap operations.");
         out.println();
-        out.println("   DataSealerCLI [options] springConfiguration enc|dec string");
+        out.println("   DataSealerCLI [options] [springConfiguration] enc|dec string");
         out.println();
         out.println("      springConfiguration      name of Spring configuration resource to use");
         out.println("      enc|dec                  encrypt or decrypt operation");

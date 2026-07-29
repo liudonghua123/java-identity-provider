@@ -14,14 +14,19 @@
 
 package net.shibboleth.idp.cli;
 
+import java.util.List;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 
 import net.shibboleth.idp.Version;
 import net.shibboleth.idp.cli.DataSealerArguments.OperationType;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
+import net.shibboleth.shared.collection.CollectionSupport;
 import net.shibboleth.shared.primitive.LoggerFactory;
 import net.shibboleth.shared.security.DataSealer;
 
@@ -32,6 +37,10 @@ import net.shibboleth.shared.security.DataSealer;
  */
 public class DataSealerCLI extends AbstractIdPHomeAwareCommandLine<DataSealerArguments> {
 
+    /** Path to internal resource defining the  beans. */
+    @Nonnull @NotEmpty private static final String SEALER_SPRING_RESOURCE =
+            "classpath:/net/shibboleth/idp/conf/sealer.xml";
+    
     /** Class logger. */
     @Nullable private Logger log;
     
@@ -58,10 +67,28 @@ public class DataSealerCLI extends AbstractIdPHomeAwareCommandLine<DataSealerArg
         assert result!=null;
         return result;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    @Nonnull protected List<Resource> getAdditionalSpringResources() {
+        return CollectionSupport.singletonList(new ClassPathResource(SEALER_SPRING_RESOURCE));
+    }
     
     /** {@inheritDoc} */
     @Override
     protected int doRun(@Nonnull final DataSealerArguments args) {
+
+        final int dataIndex;
+        
+        // With 2 args on the end, don't treat the first as a Spring resource.
+        if (args.getOtherArgs().size() == 2) {
+            setConsumeFirstOtherArgument(false);
+            dataIndex = 1;
+        } else {
+            // We know from validation that the count of args is 3.
+            dataIndex = 2;
+        }
+        
         final int ret = super.doRun(args);
         if (ret != RC_OK) {
             return ret;
@@ -77,7 +104,7 @@ public class DataSealerCLI extends AbstractIdPHomeAwareCommandLine<DataSealerArg
             }
 
             final OperationType op = args.getOperation();
-            final String arg2 = args.getOtherArgs().get(2);
+            final String arg2 = args.getOtherArgs().get(dataIndex);
             assert arg2 != null && op != null;
             switch (op) {
                 case WRAP:

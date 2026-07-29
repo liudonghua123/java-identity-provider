@@ -100,13 +100,13 @@
     in the future. These are special cases that would not be of interest for that. 
     -->
 
-    <bean id="shibboleth.MetadataCredentialResolver" autowire-candidate=”false”
+    <bean id="shibboleth.MetadataCredentialResolver" autowire-candidate="false"
         class="org.opensaml.saml.security.impl.MetadataCredentialResolver"
          p:roleDescriptorResolver-ref="shibboleth.RoleDescriptorResolver"
          p:keyInfoCredentialResolver-ref="shibboleth.KeyInfoCredentialResolver">
     </bean>
 
-    <bean id="shibboleth.KeyInfoCredentialResolver" autowire-candidate=”false”
+    <bean id="shibboleth.KeyInfoCredentialResolver" autowire-candidate="false"
         class="org.opensaml.xmlsec.config.impl.DefaultSecurityConfigurationBootstrap"
         factory-method="buildBasicInlineKeyInfoCredentialResolver" />
 

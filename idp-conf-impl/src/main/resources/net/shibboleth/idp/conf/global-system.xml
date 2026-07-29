@@ -612,4 +612,8 @@
         depends-on="shibboleth.LoggingService"
         p:cacheLife="%{idp.updateCheck.cacheInterval:PT24H}" />
 
+    <!-- This bean just hangs around waiting for the associated ApplicationContext to go away and will
+         then tear down any top level beans we need to get torn down (ReloadableServices,
+         CachingHttpClients StorageServices and the like) -->
+    <bean id="shibboleth.beanTeardownProcessor" class="net.shibboleth.shared.spring.config.BeanTearDownProcessor"/>
 </beans>

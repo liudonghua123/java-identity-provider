@@ -24,7 +24,7 @@
         class="net.shibboleth.spring.http.HTTPResourceFactoryBean" />
 
     <bean id="shibboleth.BasicAuthCredentials" abstract="true"
-        class="net.shibboleth.shared.spring.httpclient.factory.UsernamePasswoordCredentialsFactoryBean" />
+        class="net.shibboleth.shared.spring.httpclient.factory.UsernamePasswordCredentialsFactoryBean" />
 
     <bean id="shibboleth.HttpHost" abstract="true"
         class="net.shibboleth.shared.spring.httpclient.factory.HttpHostFactoryBean" />

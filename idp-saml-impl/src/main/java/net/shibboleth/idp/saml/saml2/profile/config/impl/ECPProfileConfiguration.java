@@ -81,7 +81,7 @@ public class ECPProfileConfiguration extends BrowserSSOProfileConfiguration
 
         if (events != null && !events.isEmpty()) {
             localEventsLookupStrategy = FunctionSupport.constant(
-                    Set.copyOf(StringSupport.normalizeStringCollection(events)));
+                    CollectionSupport.copyToSet(StringSupport.normalizeStringCollection(events)));
         } else {
             localEventsLookupStrategy = FunctionSupport.constant(null);
         }

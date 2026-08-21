@@ -236,7 +236,7 @@ public class UpdateIdPArguments extends AbstractIdPHomeAwareCommandLineArguments
         out.println();
         super.printHelp(out);
         out.println();
-        out.println("With no options displays the update status of the IdP");
+        out.println("With no other options displays the update status of the IdP");
         out.println();
         out.println(String.format("  %-22s %s", "-d, --downloadDir <directory>",
                 "Download the distribution for an available update"));

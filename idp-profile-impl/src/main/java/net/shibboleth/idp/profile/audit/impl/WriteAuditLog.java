@@ -290,10 +290,9 @@ public class WriteAuditLog extends AbstractProfileAction {
                         if (IdPAuditFields.EVENT_TIME.equals(field)) {
                             record.append(dateTimeFormatter.format(Instant.now()));
                         } else if (IdPAuditFields.EVENT_TYPE.equals(field)) {
-                            assert requestContext != null;
-                            final Event event = requestContext.getCurrentEvent();
-                            if (event != null && !event.getId().equals(EventIds.PROCEED_EVENT_ID)) {
-                                record.append(event.getId());
+                            final String event = getEvent(profileRequestContext);
+                            if (event != null && !event.equals(EventIds.PROCEED_EVENT_ID)) {
+                                record.append(event);
                             }
                         } else if (IdPAuditFields.PROFILE.equals(field)) {
                             record.append(profileRequestContext.getProfileId());
@@ -342,6 +341,25 @@ public class WriteAuditLog extends AbstractProfileAction {
      */
     protected void filter(@Nonnull final StringBuilder entry) {
         
+    }
+
+    /**
+     * Gets the Web Flow event value to log, if any.
+     * 
+     * @param profileRequestContext profile request context
+     * 
+     * @return event to log
+     * 
+     * @since 5.3.0
+     */
+    @Nullable protected String getEvent(@Nonnull final ProfileRequestContext profileRequestContext) {
+        assert requestContext != null;
+        final Event event = requestContext.getCurrentEvent();
+        if (event != null) {
+            return event.getId();
+        }
+        
+        return null;
     }
     
 }

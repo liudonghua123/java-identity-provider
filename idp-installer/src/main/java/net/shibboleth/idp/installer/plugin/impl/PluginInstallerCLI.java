@@ -23,7 +23,6 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.security.Security;
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -466,16 +465,11 @@ public final class PluginInstallerCLI extends AbstractIdPHomeAwareCommandLine<Pl
         }
 
         final Map<String, InstallableComponentInfo> plugins = new HashMap<>();
-        final Enumeration<Object> en = props.keys();
-        while (en.hasMoreElements()) {
-            final String key = (String)en.nextElement();
-            if (key.endsWith(InstallableComponentSupport.AVAILABLE_VERSIONS_PROPERTY_SUFFIX)) {
-                final String pluginId = key.substring(0, key.length()-9);
-                assert pluginId != null;
-                final InstallableComponentInfo info = new PluginInfo(pluginId, props);
-                if (info.isInfoComplete()) {
-                    plugins.put(pluginId, info);
-                }
+        for (final String pluginId: InstallableComponentSupport.getAllComponents(props)) {
+            assert pluginId != null;
+            final InstallableComponentInfo info = new PluginInfo(pluginId, props);
+            if (info.isInfoComplete()) {
+                plugins.put(pluginId, info);
             }
         }
 

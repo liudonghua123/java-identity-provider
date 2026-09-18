@@ -469,7 +469,7 @@ public final class PluginInstallerCLI extends AbstractIdPHomeAwareCommandLine<Pl
         final Enumeration<Object> en = props.keys();
         while (en.hasMoreElements()) {
             final String key = (String)en.nextElement();
-            if (key.endsWith(".versions")) {
+            if (key.endsWith(InstallableComponentSupport.AVAILABLE_VERSIONS_PROPERTY_SUFFIX)) {
                 final String pluginId = key.substring(0, key.length()-9);
                 assert pluginId != null;
                 final InstallableComponentInfo info = new PluginInfo(pluginId, props);

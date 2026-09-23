@@ -101,10 +101,14 @@ public final class PrincipalEvalPredicateFactoryRegistry {
      * @return a corresponding predicate factory, or null
      */
     @Nullable public PrincipalEvalPredicateFactory lookup(@Nonnull final Class<? extends Principal> principalType,
-            @Nonnull @NotEmpty final String operator) {
+            @Nullable final String operator) {
         Constraint.isNotNull(principalType, "Principal subtype cannot be null");
-        final String trimmed =
-                Constraint.isNotNull(StringSupport.trimOrNull(operator), "Operator cannot be null or empty");
+        
+        final String trimmed = StringSupport.trimOrNull(operator);
+        if (trimmed == null) {
+            log.warn("Operator was null/empty, no predicate returned");
+            return null;
+        }
         
         final Pair<?,?> key = new Pair<>(principalType, trimmed);
         final PrincipalEvalPredicateFactory factory = registry.get(key);
@@ -113,7 +117,7 @@ public final class PrincipalEvalPredicateFactoryRegistry {
                     factory.getClass().getName(), principalType, trimmed);
             return factory;
         }
-        log.debug("Registry failed to locate predicate factory for principal type '{}' and operator '{}'",
+        log.info("Registry failed to locate predicate factory for principal type '{}' and operator '{}'",
                 principalType, trimmed);
         return null;
     }

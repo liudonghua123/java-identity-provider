@@ -337,29 +337,31 @@ public abstract class AbstractValidationAction extends AbstractAuthenticationAct
         final RequestedPrincipalContext rpCtx = authenticationContext.getSubcontext(RequestedPrincipalContext.class);
         if (rpCtx != null && !getSubject().getPrincipals().isEmpty()) {
             final String operator = rpCtx.getOperator();
-            log.debug("{} Request contains principal requirements, evaluating for compatibility", getLogPrefix());
-            for (final Principal p : rpCtx.getRequestedPrincipals()) {
-                final PrincipalEvalPredicateFactory factory =
-                        rpCtx.getPrincipalEvalPredicateFactoryRegistry().lookup(p.getClass(), operator);
-                if (factory != null) {
-                    final PrincipalEvalPredicate predicate = factory.getPredicate(p);
-                    if (predicate.test(this)) {
-                        log.debug("{} Compatible with principal type '{}' and operator '{}'", getLogPrefix(),
+            if (operator != null) {
+                log.debug("{} Request contains principal requirements, evaluating for compatibility", getLogPrefix());
+                for (final Principal p : rpCtx.getRequestedPrincipals()) {
+                    final PrincipalEvalPredicateFactory factory =
+                            rpCtx.getPrincipalEvalPredicateFactoryRegistry().lookup(p.getClass(), operator);
+                    if (factory != null) {
+                        final PrincipalEvalPredicate predicate = factory.getPredicate(p);
+                        if (predicate.test(this)) {
+                            log.debug("{} Compatible with principal type '{}' and operator '{}'", getLogPrefix(),
+                                    p.getClass(), operator);
+                            rpCtx.setMatchingPrincipal(predicate.getMatchingPrincipal());
+                            return true;
+                        }
+                        log.debug("{} Not compatible with principal type '{}' and operator '{}'", getLogPrefix(),
                                 p.getClass(), operator);
-                        rpCtx.setMatchingPrincipal(predicate.getMatchingPrincipal());
-                        return true;
+                    } else {
+                        log.debug("{} No comparison logic registered for principal type '{}' and operator '{}'",
+                                getLogPrefix(), p.getClass(), operator);
                     }
-                    log.debug("{} Not compatible with principal type '{}' and operator '{}'", getLogPrefix(),
-                            p.getClass(), operator);
-                } else {
-                    log.debug("{} No comparison logic registered for principal type '{}' and operator '{}'",
-                            getLogPrefix(), p.getClass(), operator);
                 }
+                
+                log.info("{} Skipping validator, not compatible with request's principal requirements", getLogPrefix());
+                ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.REQUEST_UNSUPPORTED);
+                return false;
             }
-            
-            log.info("{} Skipping validator, not compatible with request's principal requirements", getLogPrefix());
-            ActionSupport.buildEvent(profileRequestContext, AuthnEventIds.REQUEST_UNSUPPORTED);
-            return false;
         }
         
         final Function<ProfileRequestContext,String> strategy = authenticationContext.getFixedEventLookupStrategy(); 

@@ -209,8 +209,12 @@ public final class RequestedPrincipalContext extends BaseContext {
      */
     @Nullable public PrincipalEvalPredicate getPredicate(@Nonnull final Principal principal) {
         
-        final PrincipalEvalPredicateFactory factory = evalRegistry.lookup(principal.getClass(), getOperator());
-        return factory != null ? factory.getPredicate(principal) : null;
+        final String op = getOperator();
+        if (op != null) {
+            final PrincipalEvalPredicateFactory factory = evalRegistry.lookup(principal.getClass(), op);
+            return factory != null ? factory.getPredicate(principal) : null;
+        }
+        return null;
     }
     
     /**

@@ -199,11 +199,7 @@ public class FinalizeAuthenticationTest extends OpenSAMLInitBaseTestCase {
         
         event = action.execute(src);
         
-        ActionTestingSupport.assertProceedEvent(event);
-        sc = prc.getSubcontext(SubjectContext.class);
-        assert sc!= null;
-        Assert.assertEquals(sc.getPrincipalName(), "foo");
-        Assert.assertEquals(sc.getAuthenticationResults().size(), 1);
+        ActionTestingSupport.assertEvent(event, AuthnEventIds.REQUEST_UNSUPPORTED);
     }
 
     @Test public void testMultipleActive() {

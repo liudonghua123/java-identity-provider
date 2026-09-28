@@ -58,11 +58,18 @@ import org.opensaml.messaging.context.BaseContext;
  */
 public final class RequestedPrincipalContext extends BaseContext {
 
+    /**
+     * Default operator, matching SAML's default for expedience.
+     * 
+     * @since 5.3.0
+     */
+    @Nonnull public static final String DEFAULT_OPERATOR = "exact";
+    
     /** The registry of predicate factories for custom principal evaluation. */
     @Nonnull private PrincipalEvalPredicateFactoryRegistry evalRegistry;
     
     /** Comparison operator specific to request protocol. */
-    @Nullable private String operatorString;
+    @Nonnull private String operatorString;
 
     /** The principals reflecting the request requirements. */
     @Nonnull private List<Principal> requestedPrincipals;
@@ -76,6 +83,7 @@ public final class RequestedPrincipalContext extends BaseContext {
     /** Constructor. */
     public RequestedPrincipalContext() {
         evalRegistry = new PrincipalEvalPredicateFactoryRegistry();
+        operatorString = DEFAULT_OPERATOR;
         requestedPrincipals = CollectionSupport.emptyList();
     }
 
@@ -111,7 +119,7 @@ public final class RequestedPrincipalContext extends BaseContext {
      * 
      * @return comparison operator
      */
-    @Nullable @NotEmpty public String getOperator() {
+    @Nonnull @NotEmpty public String getOperator() {
         return operatorString;
     }
     
@@ -124,7 +132,12 @@ public final class RequestedPrincipalContext extends BaseContext {
      */
     @Nonnull public RequestedPrincipalContext setOperator(@Nullable @NotEmpty final String operator) {
         
-        operatorString = StringSupport.trimOrNull(operator);
+        final String trimmed = StringSupport.trimOrNull(operator);
+        if (trimmed != null) {
+            operatorString = trimmed;
+        } else {
+            operatorString = DEFAULT_OPERATOR;
+        }
         return this;
     }
 
@@ -209,12 +222,8 @@ public final class RequestedPrincipalContext extends BaseContext {
      */
     @Nullable public PrincipalEvalPredicate getPredicate(@Nonnull final Principal principal) {
         
-        final String op = getOperator();
-        if (op != null) {
-            final PrincipalEvalPredicateFactory factory = evalRegistry.lookup(principal.getClass(), op);
-            return factory != null ? factory.getPredicate(principal) : null;
-        }
-        return null;
+        final PrincipalEvalPredicateFactory factory = evalRegistry.lookup(principal.getClass(), getOperator());
+        return factory != null ? factory.getPredicate(principal) : null;
     }
     
     /**

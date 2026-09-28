@@ -199,35 +199,33 @@ public abstract class AbstractCredentialValidator extends AbstractIdentifiedInit
         
         if (subject != null && requestedPrincipalCtx != null) {
             final String operator = requestedPrincipalCtx.getOperator();
-            if (operator != null) {
-                log.debug("{} Request contains principal requirements, checking validator '{}' for compatibility",
-                        getLogPrefix(), configName);
-                for (final Principal p : requestedPrincipalCtx.getRequestedPrincipals()) {
-                    final PrincipalEvalPredicateFactory factory =
-                            requestedPrincipalCtx.getPrincipalEvalPredicateFactoryRegistry().lookup(
-                                    p.getClass(), operator);
-                    if (factory != null) {
-                        final PrincipalEvalPredicate predicate = factory.getPredicate(p);
-                        final PrincipalSupportingComponent wrapper = new PrincipalSupportingComponent() {
-                            @Nonnull
-                            public <T extends Principal> Set<T> getSupportedPrincipals(@Nonnull final Class<T> c) {
-                                Set<T> principals = subject.getPrincipals(c);
-                                assert principals!=null;
-                                return principals;
-                            }
-                        };
-                        if (predicate.test(wrapper)) {
-                            log.debug("{} Validator '{}' compatible with principal type '{}' and operator '{}'",
-                                    getLogPrefix(), configName, p.getClass(), requestedPrincipalCtx.getOperator());
-                            requestedPrincipalCtx.setMatchingPrincipal(predicate.getMatchingPrincipal());
-                            return true;
+            log.debug("{} Request contains principal requirements, checking validator '{}' for compatibility",
+                    getLogPrefix(), configName);
+            for (final Principal p : requestedPrincipalCtx.getRequestedPrincipals()) {
+                final PrincipalEvalPredicateFactory factory =
+                        requestedPrincipalCtx.getPrincipalEvalPredicateFactoryRegistry().lookup(
+                                p.getClass(), operator);
+                if (factory != null) {
+                    final PrincipalEvalPredicate predicate = factory.getPredicate(p);
+                    final PrincipalSupportingComponent wrapper = new PrincipalSupportingComponent() {
+                        @Nonnull
+                        public <T extends Principal> Set<T> getSupportedPrincipals(@Nonnull final Class<T> c) {
+                            Set<T> principals = subject.getPrincipals(c);
+                            assert principals!=null;
+                            return principals;
                         }
-                        log.debug("{} Validator '{}' not compatible with principal type '{}' and operator '{}'",
+                    };
+                    if (predicate.test(wrapper)) {
+                        log.debug("{} Validator '{}' compatible with principal type '{}' and operator '{}'",
                                 getLogPrefix(), configName, p.getClass(), requestedPrincipalCtx.getOperator());
-                    } else {
-                        log.debug("{} No comparison logic registered for principal type '{}' and operator '{}'",
-                                getLogPrefix(), p.getClass(), requestedPrincipalCtx.getOperator());
+                        requestedPrincipalCtx.setMatchingPrincipal(predicate.getMatchingPrincipal());
+                        return true;
                     }
+                    log.debug("{} Validator '{}' not compatible with principal type '{}' and operator '{}'",
+                            getLogPrefix(), configName, p.getClass(), requestedPrincipalCtx.getOperator());
+                } else {
+                    log.debug("{} No comparison logic registered for principal type '{}' and operator '{}'",
+                            getLogPrefix(), p.getClass(), requestedPrincipalCtx.getOperator());
                 }
             }
             

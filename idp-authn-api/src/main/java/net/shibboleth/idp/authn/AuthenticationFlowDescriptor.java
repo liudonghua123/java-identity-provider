@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
@@ -776,7 +777,13 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
     
     /** {@inheritDoc} */
     @Override public int hashCode() {
-        return getId().hashCode();
+        // Random value to offset hashes vs. other components with IDs, and a null guard.
+        final String id = getId();
+        if (id != null) {
+            return 30725 + id.hashCode();
+        } else {
+            return 30725;
+        }
     }
 
     /** {@inheritDoc} */
@@ -789,8 +796,8 @@ public class AuthenticationFlowDescriptor extends AbstractIdentifiableInitializa
             return true;
         }
 
-        if (obj instanceof AuthenticationFlowDescriptor) {
-            return getId().equals(((AuthenticationFlowDescriptor) obj).getId());
+        if (obj instanceof AuthenticationFlowDescriptor afd) {
+            return Objects.equals(getId(), afd.getId());
         }
 
         return false;

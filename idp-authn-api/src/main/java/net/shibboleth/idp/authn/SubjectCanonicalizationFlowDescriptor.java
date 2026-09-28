@@ -14,6 +14,7 @@
 
 package net.shibboleth.idp.authn;
 
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -124,7 +125,13 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
     /** {@inheritDoc} */
     @Override
     public int hashCode() {
-        return getId().hashCode();
+        // Random value to offset hashes vs. other components with IDs, and a null guard.
+        final String id = getId();
+        if (id != null) {
+            return 5544 + id.hashCode();
+        } else {
+            return 5544;
+        }
     }
 
     /** {@inheritDoc} */
@@ -139,7 +146,7 @@ public class SubjectCanonicalizationFlowDescriptor extends AbstractIdentifiableI
         }
 
         if (obj instanceof SubjectCanonicalizationFlowDescriptor scfd) {
-            return getId().equals(scfd.getId());
+            return Objects.equals(getId(), scfd.getId());
         }
 
         return false;

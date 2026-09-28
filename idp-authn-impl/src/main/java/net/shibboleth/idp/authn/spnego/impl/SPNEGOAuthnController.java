@@ -419,8 +419,12 @@ public class SPNEGOAuthnController {
         modelAndView.addObject("request", httpRequest);
         modelAndView.addObject("response", httpResponse);
         modelAndView.addObject("encoder", HTMLEncoder.class);
-        modelAndView.addObject("cspDigester", cspDigester);
-        modelAndView.addObject("cspNonce", cspNonceGenerator);
+        if (cspDigester != null) {
+            modelAndView.addObject("cspDigester", cspDigester);
+        }
+        if (cspNonceGenerator != null) {
+            modelAndView.addObject("cspNonce", cspNonceGenerator);
+        }
         final StringBuffer errorUrl = httpRequest.getRequestURL();
         errorUrl.append("/error");
         final String queryString = httpRequest.getQueryString();

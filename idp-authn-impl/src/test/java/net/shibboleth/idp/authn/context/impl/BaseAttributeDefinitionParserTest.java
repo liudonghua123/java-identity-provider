@@ -36,6 +36,7 @@ import net.shibboleth.idp.attribute.resolver.impl.AttributeResolverImpl;
 import net.shibboleth.idp.attribute.resolver.spring.ad.BaseAttributeDefinitionParser;
 import net.shibboleth.idp.attribute.resolver.spring.ad.impl.SimpleAttributeDefinitionParser;
 import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.spring.config.IdentifiableBeanPostProcessor;
 import net.shibboleth.shared.spring.config.StringToDurationConverter;
 import net.shibboleth.shared.spring.config.StringToIPRangeConverter;
@@ -102,7 +103,7 @@ public abstract class BaseAttributeDefinitionParserTest extends OpenSAMLInitBase
                 new StringToDurationConverter())));
         service.afterPropertiesSet();
 
-        context.getBeanFactory().setConversionService(service.getObject());
+        context.getBeanFactory().setConversionService(Constraint.isNotNull(service.getObject(), "Cannot be null"));
 
         loadFile(fileName, context, supressValid);
 
@@ -152,7 +153,7 @@ public abstract class BaseAttributeDefinitionParserTest extends OpenSAMLInitBase
                 new StringToDurationConverter())));
         service.afterPropertiesSet();
 
-        context.getBeanFactory().setConversionService(service.getObject());
+        context.getBeanFactory().setConversionService(Constraint.isNotNull(service.getObject(), "Cannot be null"));
 
         configReader.loadBeanDefinitions(BEAN_FILE_PATH + beanFileName);
 

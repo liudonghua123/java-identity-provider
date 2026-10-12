@@ -23,6 +23,7 @@
     <!-- Logging level shortcuts. -->
     <variable name="idp.loglevel.idp" value="${idp.loglevel.idp:-INFO}" />
     <variable name="idp.loglevel.ldap" value="${idp.loglevel.ldap:-WARN}" />
+    <variable name="idp.loglevel.profile" value="${idp.loglevel.profile:-INFO}" />
     <variable name="idp.loglevel.messages" value="${idp.loglevel.messages:-INFO}" />
     <variable name="idp.loglevel.encryption" value="${idp.loglevel.encryption:-INFO}" />
     <variable name="idp.loglevel.opensaml" value="${idp.loglevel.opensaml:-INFO}" />
@@ -39,8 +40,11 @@
     <!-- ============== Logging Categories and Levels ============== -->
     <!-- =========================================================== -->
 
-    <!-- Logs IdP, but not OpenSAML, messages -->
+    <!-- Logs IdP, but not lower level, messages -->
     <logger name="net.shibboleth.idp" level="${idp.loglevel.idp}"/>
+
+    <!-- Logs Profile Library, but not OpenSAML, messages -->
+    <logger name="net.shibboleth.profile" level="${idp.loglevel.profile}"/>
 
     <!-- Logs OpenSAML, but not IdP, messages -->
     <logger name="org.opensaml.saml" level="${idp.loglevel.opensaml}"/>

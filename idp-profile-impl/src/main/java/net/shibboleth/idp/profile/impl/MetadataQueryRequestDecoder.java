@@ -16,7 +16,9 @@ package net.shibboleth.idp.profile.impl;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import javax.xml.namespace.QName;
 
+import org.opensaml.core.xml.schema.XSBooleanValue;
 import org.opensaml.messaging.context.MessageContext;
 import org.opensaml.messaging.decoder.MessageDecodingException;
 import org.opensaml.messaging.decoder.servlet.AbstractHttpServletRequestMessageDecoder;
@@ -25,6 +27,7 @@ import org.opensaml.saml.common.messaging.context.SAMLPeerEntityContext;
 import org.opensaml.saml.common.messaging.context.SAMLProtocolContext;
 import org.opensaml.saml.common.xml.SAMLConstants;
 import org.opensaml.saml.metadata.resolver.DetectDuplicateEntityIDs;
+import org.opensaml.saml.saml2.metadata.IDPSSODescriptor;
 import org.opensaml.saml.saml2.metadata.SPSSODescriptor;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,6 +42,20 @@ public class MetadataQueryRequestDecoder extends AbstractHttpServletRequestMessa
     /** Name of the query parameter carrying the entityID: {@value} . */
     @Nonnull @NotEmpty public static final String ENTITY_ID_PARAM = "entityID";
 
+    /**
+     * Name of the query parameter indicating the IdP role: {@value} .
+     * 
+     * @since 5.3.0
+     */
+    @Nonnull @NotEmpty public static final String IDP_PARAM = "idp";
+
+    /**
+     * Name of the query parameter indicating the SP role: {@value} .
+     * 
+     * @since 5.3.0
+     */
+    @Nonnull @NotEmpty public static final String SP_PARAM = "sp";
+    
     /** Name of the query parameter carrying the protocol: {@value} . */
     @Nonnull @NotEmpty public static final String PROTOCOL_PARAM = "protocol";
 
@@ -78,7 +95,7 @@ public class MetadataQueryRequestDecoder extends AbstractHttpServletRequestMessa
         setMessageContext(messageContext);
         
         final SAMLPeerEntityContext peerCtx = new SAMLPeerEntityContext();
-        peerCtx.setRole(SPSSODescriptor.DEFAULT_ELEMENT_NAME);
+        peerCtx.setRole(getRole(request));
         peerCtx.setEntityId(message.getEntityID());
         messageContext.addSubcontext(peerCtx, true);
         
@@ -109,6 +126,39 @@ public class MetadataQueryRequestDecoder extends AbstractHttpServletRequestMessa
                     + " query parameter.");
         }
         return name;
+    }
+    
+    /**
+     * Get the role.
+     * 
+     * @param request current HTTP request
+     * 
+     * @return role identifier
+     * 
+     * @throws MessageDecodingException
+     * 
+     * @since 5.3.0
+     */
+    @Nonnull protected QName getRole(@Nonnull final HttpServletRequest request) throws MessageDecodingException {
+        final String idp = StringSupport.trimOrNull(request.getParameter(IDP_PARAM));
+        final String sp = StringSupport.trimOrNull(request.getParameter(SP_PARAM));
+        
+        final XSBooleanValue idpflag = XSBooleanValue.valueOf(idp != null ? idp : "0");
+        final XSBooleanValue spflag = XSBooleanValue.valueOf(sp != null ? sp : "0");
+        
+        final Boolean idpfinal = idpflag.getValue();
+        final Boolean spfinal = spflag.getValue();
+        
+        if (idpfinal != null && idpfinal && spfinal != null && spfinal) {
+            throw new MessageDecodingException("Both IdP and SP roles specified.");
+        }
+        
+        if (idpfinal != null && idpfinal) {
+            return IDPSSODescriptor.DEFAULT_ELEMENT_NAME;
+        } else {
+            // Default or if set explicitly.
+            return SPSSODescriptor.DEFAULT_ELEMENT_NAME;
+        }
     }
 
     /**

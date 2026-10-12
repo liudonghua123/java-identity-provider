@@ -16,6 +16,7 @@ package net.shibboleth.idp.profile.impl;
 
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.ThreadSafe;
+import javax.xml.namespace.QName;
 
 import org.opensaml.saml.metadata.resolver.DetectDuplicateEntityIDs;
 
@@ -37,6 +38,9 @@ public class MetadataQueryRequest {
     
     /** Protocol identifier for query. */
     @Nullable private String protocol;
+    
+    /** Metadata role for query. */
+    @Nullable private QName role;
     
     /** The strategy for duplicate entityID detection. */
     @Nullable private DetectDuplicateEntityIDs detectDuplicateEntityIDs;
@@ -66,6 +70,28 @@ public class MetadataQueryRequest {
         entityID = StringSupport.trimOrNull(id);
     }
 
+    /**
+     * Get the role to query on.
+     * 
+     * @return role to query
+     * 
+     * @since 5.3.0
+     */
+    @Nullable public QName getRole() {
+        return role;
+    }
+    
+    /**
+     * Set the role to query on.
+     * 
+     * @param qname role for query
+     * 
+     * @since 5.3.0
+     */
+    public void setRole(@Nullable final QName qname) {
+        role = qname;
+    }
+    
     /**
      * Get the protocol to query on.
      * 
@@ -107,6 +133,7 @@ public class MetadataQueryRequest {
     public String toString() {
         return MoreObjects.toStringHelper(this)
             .add("entityID", entityID)
+            .add("role", role)
             .add("protocol", protocol)
             .add("detectDuplicateEntityIDs", detectDuplicateEntityIDs)
             .toString();

@@ -29,7 +29,15 @@ public class MetadataQueryArguments extends AbstractCommandLineArguments {
     @Parameter(names = {"-e", "--entityID"}, required = true, description = "EntityID to find metadata for")
     @Nullable private String entityID;
 
-    /** Role protocol.  */
+    /** IdP role. */
+    @Parameter(names = {"--idp"}, description = "Query for Identity Provider role")
+    private boolean idp;
+
+    /** SP role. */
+    @Parameter(names = {"--sp"}, description = "Query for Service Provider role")
+    private boolean sp;
+    
+    /** Protocol.  */
     @Parameter(names = {"--protocol"}, description = "Optional protocol to find metadata role for")
     @Nullable private String protocol;
 
@@ -49,6 +57,11 @@ public class MetadataQueryArguments extends AbstractCommandLineArguments {
     /** {@inheritDoc} */
     @Override
     public void validate() {
+        
+        if (idp && sp) {
+            throw new IllegalArgumentException("The idp and sp role options are mutually exclusive");
+        }
+
         try {
             if (saml1) {
                 if (saml2 || cas || protocol != null) {
@@ -85,6 +98,15 @@ public class MetadataQueryArguments extends AbstractCommandLineArguments {
         
         try {
             builder.append("entityID=").append(URLEncoder.encode(entityID, "UTF-8"));
+            
+            // Role.
+            if (idp) {
+                builder.append("&idp=1");
+            } else if (sp) {
+                builder.append("&sp=1");
+            }
+            
+            // Protocol
             if (saml1) {
                 builder.append("&saml1");
             } else if (saml2) {
@@ -94,6 +116,7 @@ public class MetadataQueryArguments extends AbstractCommandLineArguments {
             } else if (protocol != null) {
                 builder.append("&protocol=").append(URLEncoder.encode(protocol, "UTF-8"));
             }
+            
         } catch (final UnsupportedEncodingException e) {
             // UTF-8 is a required encoding. 
         }

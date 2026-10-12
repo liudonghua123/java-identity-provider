@@ -140,25 +140,15 @@ public class MetadataQueryRequestDecoder extends AbstractHttpServletRequestMessa
      * @since 5.3.0
      */
     @Nonnull protected QName getRole(@Nonnull final HttpServletRequest request) throws MessageDecodingException {
-        final String idp = StringSupport.trimOrNull(request.getParameter(IDP_PARAM));
-        final String sp = StringSupport.trimOrNull(request.getParameter(SP_PARAM));
         
-        final XSBooleanValue idpflag = XSBooleanValue.valueOf(idp != null ? idp : "0");
-        final XSBooleanValue spflag = XSBooleanValue.valueOf(sp != null ? sp : "0");
+        final boolean idp = request.getParameter(IDP_PARAM) != null;
+        final boolean sp = request.getParameter(SP_PARAM) != null;
         
-        final Boolean idpfinal = idpflag.getValue();
-        final Boolean spfinal = spflag.getValue();
-        
-        if (idpfinal != null && idpfinal && spfinal != null && spfinal) {
+        if (idp && sp) {
             throw new MessageDecodingException("Both IdP and SP roles specified.");
         }
         
-        if (idpfinal != null && idpfinal) {
-            return IDPSSODescriptor.DEFAULT_ELEMENT_NAME;
-        } else {
-            // Default or if set explicitly.
-            return SPSSODescriptor.DEFAULT_ELEMENT_NAME;
-        }
+        return idp ? IDPSSODescriptor.DEFAULT_ELEMENT_NAME : SPSSODescriptor.DEFAULT_ELEMENT_NAME;
     }
 
     /**

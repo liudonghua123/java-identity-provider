@@ -95,12 +95,9 @@
 
         <!-- Ignore Velocity status page error. -->
         <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
-            <evaluator>
-                <matcher>
-                    <Name>VelocityStatusMatcher</Name>
-                    <regex>ResourceManager\s*: unable to find resource 'status\.vm' in any resource loader\.</regex>
-                </matcher>
-                <expression>VelocityStatusMatcher.matches(formattedMessage)</expression>
+            <evaluator class="net.shibboleth.idp.logging.LogbackEvaluator">
+                <loggerPattern>^org\.apache\.velocity\.loader$</loggerPattern>
+                <messagePattern>status\.vm</messagePattern>
             </evaluator>
             <OnMatch>DENY</OnMatch>
         </filter>
@@ -131,12 +128,9 @@
         
         <!-- Ignore Velocity status page error. -->
         <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
-            <evaluator>
-                <matcher>
-                    <Name>VelocityStatusMatcher</Name>
-                    <regex>ResourceManager\s*: unable to find resource 'status\.vm' in any resource loader\.</regex>
-                </matcher>
-                <expression>VelocityStatusMatcher.matches(formattedMessage)</expression>
+            <evaluator class="net.shibboleth.idp.logging.LogbackEvaluator">
+                <loggerPattern>^org\.apache\.velocity\.loader$</loggerPattern>
+                <messagePattern>status\.vm</messagePattern>
             </evaluator>
             <OnMatch>DENY</OnMatch>
         </filter>

@@ -12,13 +12,30 @@
        default-init-method="initialize">
 
     <!-- These are parent beans for custom HTTP clients and resources. -->
-        
+    
+    <!-- This bean will accumulate auto-wired portions of the String to include. -->
+    <bean id="shibboleth.HttpClientUserAgent" class="net.shibboleth.shared.spring.httpclient.factory.HttpClientUserAgentFactoryBean" />
+    
+    <bean id="shibboleth.HttpClientUserAgentComponent"
+        class="net.shibboleth.shared.spring.httpclient.factory.HttpClientUserAgentComponent" abstract="true" />
+    
+    <bean parent="shibboleth.HttpClientUserAgentComponent"
+        c:_0="#{ 'Shibboleth/' + (T(net.shibboleth.saml.metadata.Version).getVersion() ?: 'Unknown') }"
+        c:_1="#{ T(org.springframework.core.Ordered).HIGHEST_PRECEDENCE }" />
+
+    <bean parent="shibboleth.HttpClientUserAgentComponent"
+        c:_0="#{ 'OpenSAML/' + (T(org.opensaml.core.Version).getVersion() ?: 'Unknown') }"
+        c:_1="#{ T(org.springframework.core.Ordered).HIGHEST_PRECEDENCE - 1 }" />
+    
     <bean id="shibboleth.HttpClientFactory" abstract="true"
-        class="net.shibboleth.spring.http.HttpClientFactoryBean" />
+        class="net.shibboleth.shared.spring.httpclient.factory.HttpClientFactoryBean"
+        p:userAgent-ref="shibboleth.HttpClientUserAgent" />
     <bean id="shibboleth.FileCachingHttpClientFactory" abstract="true"
-        class="net.shibboleth.spring.http.FileCachingHttpClientFactoryBean" />
+        class="net.shibboleth.shared.spring.httpclient.factory.FileCachingHttpClientFactoryBean"
+        p:userAgent-ref="shibboleth.HttpClientUserAgent" />
     <bean id="shibboleth.MemoryCachingHttpClientFactory" abstract="true"
-        class="net.shibboleth.spring.http.InMemoryCachingHttpClientFactoryBean" />
+        class="net.shibboleth.shared.spring.httpclient.factory.InMemoryCachingHttpClientFactoryBean"
+        p:userAgent-ref="shibboleth.HttpClientUserAgent" />
 
     <bean id="shibboleth.HTTPResource" abstract="true"
         class="net.shibboleth.spring.http.HTTPResourceFactoryBean" />

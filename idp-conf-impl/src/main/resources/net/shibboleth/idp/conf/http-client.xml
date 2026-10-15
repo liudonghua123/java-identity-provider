@@ -11,6 +11,9 @@
                            
        default-init-method="initialize">
 
+    <!-- Needed to allow for auto-wiring of User-Agent for CLI and tests. -->
+    <context:annotation-config />
+
     <!-- These are parent beans for custom HTTP clients and resources. -->
     
     <!-- This bean will accumulate auto-wired portions of the String to include. -->

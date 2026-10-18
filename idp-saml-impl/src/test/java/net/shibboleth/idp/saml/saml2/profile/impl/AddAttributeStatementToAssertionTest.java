@@ -240,7 +240,7 @@ public class AddAttributeStatementToAssertionTest extends OpenSAMLInitBaseTestCa
         attribute.setValues(CollectionSupport.singletonList(new StringAttributeValue(MY_VALUE_1)));
 
         final AttributeContext attribCtx = new AttributeContext();
-        attribCtx.setIdPAttributes(CollectionSupport.singletonList(attribute));
+        attribCtx.setIdPAttributes(CollectionSupport.singletonMap(attribute.getId(), attribute));
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.addSubcontext(attribCtx);
@@ -283,7 +283,7 @@ public class AddAttributeStatementToAssertionTest extends OpenSAMLInitBaseTestCa
         attribute.setValues(CollectionSupport.singletonList(new StringAttributeValue(MY_VALUE_1)));
 
         final AttributeContext attribCtx = new AttributeContext();
-        attribCtx.setIdPAttributes(CollectionSupport.singletonList(attribute));
+        attribCtx.setIdPAttributes(CollectionSupport.singletonMap(attribute.getId(), attribute));
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.addSubcontext(attribCtx);
@@ -413,7 +413,10 @@ public class AddAttributeStatementToAssertionTest extends OpenSAMLInitBaseTestCa
         final IdPAttribute attribute3 = new IdPAttribute(MY_NAME_3);
 
         final AttributeContext attribCtx = new AttributeContext();
-        attribCtx.setIdPAttributes(CollectionSupport.listOf(attribute1, attribute2, attribute3));
+        attribCtx.setIdPAttributes(Map.of(
+                MY_NAME_1, attribute1,
+                MY_NAME_2, attribute2,
+                MY_NAME_3, attribute3));
 
         return attribCtx;
     }

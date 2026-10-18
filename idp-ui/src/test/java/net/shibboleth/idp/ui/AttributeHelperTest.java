@@ -6,6 +6,7 @@ import org.opensaml.profile.context.ProfileRequestContext;
 import org.testng.annotations.Test;
 
 import net.shibboleth.idp.attribute.IdPAttribute;
+import net.shibboleth.idp.attribute.IdPAttributeSupport;
 import net.shibboleth.idp.attribute.context.AttributeContext;
 import net.shibboleth.idp.attribute.resolver.testing.ResolverTestSupport;
 import net.shibboleth.idp.ui.helper.AttributeHelper;
@@ -24,8 +25,8 @@ public class AttributeHelperTest {
         ah.setId("AttributeHelper");
         ah.initialize();
 
-        ac.setUnfilteredIdPAttributes(CollectionSupport.arrayAsList(a1, a2));
-        ac.setIdPAttributes(CollectionSupport.singleton(a1));
+        ac.setUnfilteredIdPAttributes(IdPAttributeSupport.toMapNoDuplicates(CollectionSupport.arrayAsList(a1, a2)));
+        ac.setIdPAttributes(CollectionSupport.singletonMap(a1.getId(), a1));
 
         assertEquals(ah.getFirstAttributeDisplayValue(prc, "A1"), "A1Value1");
         assertEquals(ah.getFirstAttributeDisplayValue(prc, "A2"), "");

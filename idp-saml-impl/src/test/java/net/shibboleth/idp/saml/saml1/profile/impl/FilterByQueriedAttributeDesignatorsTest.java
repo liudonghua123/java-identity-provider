@@ -19,6 +19,7 @@ import static org.testng.Assert.assertEquals;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Nonnull;
 
@@ -120,11 +121,11 @@ public class FilterByQueriedAttributeDesignatorsTest extends XMLObjectBaseTestCa
     @Test public void noValues() {
         final RelyingPartyContext rpc = prc.ensureSubcontext(RelyingPartyContext.class);
         final AttributeContext ac = rpc.ensureSubcontext(AttributeContext.class);
-        final List<IdPAttribute> attributes = List.of(
-                new IdPAttribute("eduPersonAssurance"),
-                new IdPAttribute("flooby"),
-                new IdPAttribute("eduPersonScopedAffiliation"), 
-                new IdPAttribute("eduPersonTargetedID"));
+        final Map<String, IdPAttribute> attributes = Map.of(
+                "eduPersonAssurance", new IdPAttribute("eduPersonAssurance"),
+                "flooby", new IdPAttribute("flooby"),
+                "eduPersonScopedAffiliation", new IdPAttribute("eduPersonScopedAffiliation"), 
+                "eduPersonTargetedID", new IdPAttribute("eduPersonTargetedID"));
         ac.setIdPAttributes(attributes);
         final Event event = action.execute(rc);
         ActionTestingSupport.assertProceedEvent(event);
@@ -142,7 +143,11 @@ public class FilterByQueriedAttributeDesignatorsTest extends XMLObjectBaseTestCa
         eduPersonScopedAffiliation.setValues(List.of(new ScopedStringAttributeValue("blue", "yellow")));
         final IdPAttribute eduPersonTargetedID = new IdPAttribute("eduPersonTargetedID");
         eduPersonTargetedID.setValues(List.of(new StringAttributeValue("green-blue")));
-        final List<IdPAttribute> attributes = List.of(eduPersonAssurance, flooby,eduPersonScopedAffiliation, eduPersonTargetedID);
+        final Map<String, IdPAttribute> attributes = Map.of(
+                "eduPersonAssurance", eduPersonAssurance,
+                "flooby", flooby,
+                "eduPersonScopedAffiliation", eduPersonScopedAffiliation,
+                "eduPersonTargetedID", eduPersonTargetedID);
         ac.setIdPAttributes(attributes);
         final Event event = action.execute(rc);
         ActionTestingSupport.assertProceedEvent(event);

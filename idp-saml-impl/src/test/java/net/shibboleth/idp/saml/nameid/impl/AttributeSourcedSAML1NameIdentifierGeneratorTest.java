@@ -126,7 +126,7 @@ public class AttributeSourcedSAML1NameIdentifierGeneratorTest extends OpenSAMLIn
         final IdPAttribute inputAttribute = new IdPAttribute(ATTR_NAME);
         inputAttribute.setValues(values);
         prc.ensureSubcontext(RelyingPartyContext.class).ensureSubcontext(AttributeContext.class).setIdPAttributes(
-                CollectionSupport.singleton(inputAttribute));
+                CollectionSupport.singletonMap(inputAttribute.getId(),inputAttribute));
 
         generator.setAttributeSourceIds(CollectionSupport.singletonList(ATTR_NAME));
         generator.initialize();
@@ -142,7 +142,7 @@ public class AttributeSourcedSAML1NameIdentifierGeneratorTest extends OpenSAMLIn
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.ensureSubcontext(AttributeContext.class).setIdPAttributes(
-                CollectionSupport.singleton(inputAttribute));
+                CollectionSupport.singletonMap(inputAttribute.getId(),inputAttribute));
 
         generator.setFormat(NameIdentifier.EMAIL);
         generator.setAttributeSourceIds(CollectionSupport.singletonList(ATTR_NAME));
@@ -158,7 +158,7 @@ public class AttributeSourcedSAML1NameIdentifierGeneratorTest extends OpenSAMLIn
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.ensureSubcontext(AttributeContext.class).setIdPAttributes(
-                CollectionSupport.singleton(inputAttribute));
+                CollectionSupport.singletonMap(inputAttribute.getId(),inputAttribute));
 
         generator.setAttributeSourceIds(CollectionSupport.singletonList(ATTR_NAME));
         generator.initialize();
@@ -178,7 +178,7 @@ public class AttributeSourcedSAML1NameIdentifierGeneratorTest extends OpenSAMLIn
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.ensureSubcontext(AttributeContext.class).setIdPAttributes(
-                CollectionSupport.singleton(inputAttribute));
+                CollectionSupport.singletonMap(inputAttribute.getId(),inputAttribute));
 
         generator.setAttributeSourceIds(CollectionSupport.singletonList(ATTR_NAME));
         generator.initialize();
@@ -198,7 +198,7 @@ public class AttributeSourcedSAML1NameIdentifierGeneratorTest extends OpenSAMLIn
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.ensureSubcontext(AttributeContext.class).setIdPAttributes(
-                CollectionSupport.singleton(inputAttribute));
+                CollectionSupport.singletonMap(inputAttribute.getId(),inputAttribute));
 
         generator.setAttributeSourceIds(CollectionSupport.singletonList(ATTR_NAME));
         generator.initialize();
@@ -223,7 +223,7 @@ public class AttributeSourcedSAML1NameIdentifierGeneratorTest extends OpenSAMLIn
         final RelyingPartyContext rpCtx = prc.getSubcontext(RelyingPartyContext.class);
         assert rpCtx!=null;
         rpCtx.ensureSubcontext(AttributeContext.class).setIdPAttributes(
-                CollectionSupport.singleton(inputAttribute));
+                CollectionSupport.singletonMap(inputAttribute.getId(),inputAttribute));
 
         generator.setAttributeSourceIds(CollectionSupport.singletonList(ATTR_NAME));
         generator.initialize();

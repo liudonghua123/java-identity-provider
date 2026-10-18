@@ -120,7 +120,7 @@ public class StoredPersistentIdDecoderTest extends OpenSAMLInitBaseTestCase {
         final RelyingPartyContext rpc = prc.getSubcontext(RelyingPartyContext.class);
         assert rpc!=null;
         rpc.ensureSubcontext(AttributeContext.class).setUnfilteredIdPAttributes(
-                CollectionSupport.singleton(source));
+                CollectionSupport.singletonMap(source.getId(), source));
         final NameID id = generator.generate(prc, NameID.PERSISTENT);
         assert id!=null;
         Assert.assertNotNull(id.getValue());
@@ -148,7 +148,7 @@ public class StoredPersistentIdDecoderTest extends OpenSAMLInitBaseTestCase {
         final RelyingPartyContext rpc = prc.getSubcontext(RelyingPartyContext.class);
         assert rpc!=null;
         rpc.ensureSubcontext(AttributeContext.class).setUnfilteredIdPAttributes(
-                CollectionSupport.singleton(source));
+                CollectionSupport.singletonMap(source.getId(), source));
         final NameID id = generator.generate(prc, NameID.PERSISTENT);
         assert id != null;
         Assert.assertNotNull(id.getValue());
@@ -177,7 +177,7 @@ public class StoredPersistentIdDecoderTest extends OpenSAMLInitBaseTestCase {
         final RelyingPartyContext rpc = prc.getSubcontext(RelyingPartyContext.class);
         assert rpc!=null;
         rpc.ensureSubcontext(AttributeContext.class).setUnfilteredIdPAttributes(
-                CollectionSupport.singleton(source));
+                CollectionSupport.singletonMap(source.getId(), source));
         final NameID id = generator.generate(prc, NameID.PERSISTENT);
         assert id!=null;
         Assert.assertNotNull(id.getValue());

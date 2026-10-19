@@ -84,17 +84,6 @@
             <artifactId>ant-launcher</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- Logging dependencies, per JPAR-57. -->
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-core</artifactId>
-            <scope>runtime</scope>
-        </dependency>
         
         <!-- Test Dependencies -->
     </dependencies>

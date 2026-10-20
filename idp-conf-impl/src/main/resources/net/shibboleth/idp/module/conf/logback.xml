@@ -147,7 +147,7 @@
 
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <charset>UTF-8</charset>
-            <Pattern>%msg%n</Pattern>
+            <Pattern>%date{"YYYY-MM-dd'T'HH:mm:ss.SSSXXX"}|%logger|%msg%n</Pattern>
         </encoder>
     </appender>
     
@@ -162,7 +162,7 @@
 
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <charset>UTF-8</charset>
-            <Pattern>%msg%n</Pattern>
+            <Pattern>%date{"YYYY-MM-dd'T'HH:mm:ss.SSSXXX"}|%logger|%msg%n</Pattern>
         </encoder>
     </appender>
 

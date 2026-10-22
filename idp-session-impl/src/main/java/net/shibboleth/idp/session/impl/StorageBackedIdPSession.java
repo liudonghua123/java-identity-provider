@@ -15,6 +15,7 @@
 package net.shibboleth.idp.session.impl;
 
 import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Iterator;
@@ -35,10 +36,11 @@ import net.shibboleth.shared.annotation.constraint.Live;
 import net.shibboleth.shared.annotation.constraint.NotEmpty;
 import net.shibboleth.shared.annotation.constraint.NotLive;
 import net.shibboleth.shared.annotation.constraint.Unmodifiable;
+import net.shibboleth.shared.codec.StringDigester;
+import net.shibboleth.shared.codec.StringDigester.OutputFormat;
 import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.primitive.StringSupport;
 
-import org.apache.commons.codec.digest.DigestUtils;
 import org.opensaml.storage.StorageRecord;
 import org.opensaml.storage.StorageSerializer;
 import org.opensaml.storage.VersionMismatchException;
@@ -729,12 +731,18 @@ public class StorageBackedIdPSession extends AbstractIdPSession {
      * @param serviceId the service identifier
      * = 
      * @return  an appropriately sized storage key
+     * 
+     * @throws IOException if unable to obtain digest algorithm to shrink service ID 
      */
-    @Nonnull @NotEmpty private String getSPSessionStorageKey(@Nonnull @NotEmpty final String serviceId) {
+    @Nonnull @NotEmpty private String getSPSessionStorageKey(@Nonnull @NotEmpty final String serviceId)
+            throws IOException {
         if (serviceId.length() > sessionManager.getStorageService().getCapabilities().getKeySize()) {
-            final String result = DigestUtils.sha256Hex(serviceId);
-            assert result != null;
-            return result;
+            try {
+                final String result = new StringDigester("SHA256", OutputFormat.HEX_LOWER).apply(serviceId);
+                return Constraint.isNotNull(result, "Digested service ID was null");
+            } catch (final NoSuchAlgorithmException e) {
+                throw new IOException("SHA256 algorithm missing from runtime?");
+            }
         }
         return serviceId;
     }

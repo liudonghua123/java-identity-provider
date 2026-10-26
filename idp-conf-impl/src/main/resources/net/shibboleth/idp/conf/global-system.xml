@@ -430,7 +430,7 @@
     <bean id="shibboleth.StorageAwarePersistentCookieManager" class="net.shibboleth.idp.profile.support.StorageAwareCookieManager" lazy-init="true"
             p:httpServletRequestSupplier-ref="shibboleth.HttpServletRequestSupplier"
             p:httpServletResponseSupplier-ref="shibboleth.HttpServletResponseSupplier"
-            p:storageService="#{getObject('%{idp.cookie.storageService:}'.trim())}"
+            p:storageService="#{getObject('%{idp.cookie.StorageService:%{idp.cookie.storageService:}}'.trim())}"
             p:secure="%{idp.cookie.secure:true}"
             p:httpOnly="%{idp.cookie.httpOnly:true}"
             p:cookieDomain="%{idp.cookie.domain:}"

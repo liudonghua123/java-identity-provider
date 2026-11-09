@@ -348,13 +348,15 @@ public class PopulateBindingAndEndpointContexts extends AbstractProfileAction {
             if (rpContext.getProfileConfig() instanceof SAMLArtifactAwareProfileConfiguration artpc) {
                 artifactConfiguration = artpc.getArtifactConfiguration(profileRequestContext);
             }
-            if (rpContext.getProfileConfig() instanceof BrowserSSOProfileConfiguration ssoConfig) {
+            if (rpContext.getRelyingPartyIdContextTree() instanceof SAMLPeerEntityContext peer &&
+                    rpContext.getProfileConfig() instanceof BrowserSSOProfileConfiguration ssoConfig) {
                 skipValidationSinceSigned =
                         inboundMessage instanceof AuthnRequest
                         && ssoConfig.isSkipEndpointValidationWhenSigned(profileRequestContext)
                         && !ssoConfig.isIgnoreRequestSignatures(profileRequestContext)
                         && SAMLBindingSupport.isMessageSigned(
-                                Constraint.isNotNull(imc, "No Inboud Message Context")); 
+                                Constraint.isNotNull(imc, "No Inboud Message Context"))
+                        && peer.isAuthenticated(); 
             }
         }
         

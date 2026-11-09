@@ -206,6 +206,7 @@ public class PopulateBindingAndEndpointContextsTest extends XMLObjectBaseTestCas
         MessageContext omc = prc.getOutboundMessageContext();
         assert omc!=null;
         omc.ensureSubcontext(SAMLPeerEntityContext.class).addSubcontext(mdCtx);
+        omc.ensureSubcontext(SAMLPeerEntityContext.class).setAuthenticated(true);
         
         Event event = action.execute(rc);
         ActionTestingSupport.assertEvent(event, SAMLEventIds.ENDPOINT_RESOLUTION_FAILED);
@@ -232,6 +233,7 @@ public class PopulateBindingAndEndpointContextsTest extends XMLObjectBaseTestCas
         sbc = imc.getSubcontext(SAMLBindingContext.class);
         assert sbc != null;
         sbc.setHasBindingSignature(true);
+        
         event = action.execute(rc);
         ActionTestingSupport.assertProceedEvent(event);
         omc = prc.getOutboundMessageContext();

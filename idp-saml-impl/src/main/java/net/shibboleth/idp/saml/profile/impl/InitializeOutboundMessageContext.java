@@ -38,7 +38,7 @@ import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.primitive.LoggerFactory;
 
 /**
- * Action that adds an outbound {@link MessageContext} and related SAML contexts to the {@link ProfileRequestContext}
+ * Action that adds an outbound {@link MessageContext} and SAML entity contexts to the {@link ProfileRequestContext}
  * based on the identity of a relying party accessed via a lookup strategy, by default an immediate child of the profile
  * request context.
  * 
@@ -47,6 +47,8 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * {@link SAMLPeerEntityContext} and {@link SAMLMetadataContext} are created based on the {@link SAMLPeerEntityContext}
  * that underlies the {@link RelyingPartyContext}.
  * </p>
+ * 
+ * <p>The requirement for a peer context may be relaxed with a flag.</p>
  * 
  * @event {@link org.opensaml.profile.action.EventIds#PROCEED_EVENT_ID}
  * @event {@link IdPEventIds#INVALID_RELYING_PARTY_CTX}
@@ -62,6 +64,9 @@ public class InitializeOutboundMessageContext extends AbstractProfileAction {
     /** Strategy used to obtain the self identity value. */
     @Nonnull private Function<ProfileRequestContext, String> selfIdentityLookupStrategy;
 
+    /** Flag controlling behavior if a {@link SAMLPeerEntityContext} is absent. */
+    private boolean requirePeerContext;
+    
     /** The {@link SAMLPeerEntityContext} to base the outbound context on. */
     @NonnullBeforeExec private SAMLPeerEntityContext peerEntityCtx;
 
@@ -69,6 +74,8 @@ public class InitializeOutboundMessageContext extends AbstractProfileAction {
     public InitializeOutboundMessageContext() {
         relyingPartyContextLookupStrategy = new ChildContextLookup<>(RelyingPartyContext.class);
         selfIdentityLookupStrategy = new IssuerLookupFunction();
+        
+        requirePeerContext = true;
     }
 
     /**
@@ -92,35 +99,45 @@ public class InitializeOutboundMessageContext extends AbstractProfileAction {
         checkSetterPreconditions();
         selfIdentityLookupStrategy = Constraint.isNotNull(strategy, "Self identity lookup strategy cannot be null");
     }
+    
+    /**
+     * Sets whether to require the existence of a {@link SAMLPeerEntityContext}.
+     * 
+     * <p>Defaults to true.</p>
+     * 
+     * @since 5.3.0
+     * 
+     * @param flag flag to set
+     */
+    public void setRequirePeerContext(final boolean flag) {
+        checkSetterPreconditions();
+        requirePeerContext = flag;
+    }
 
     /** {@inheritDoc} */
-    @Override protected boolean doPreExecute(@Nonnull final ProfileRequestContext profileRequestContext) {
+    @Override
+    protected boolean doPreExecute(@Nonnull final ProfileRequestContext profileRequestContext) {
 
         if (!super.doPreExecute(profileRequestContext)) {
             return false;
         }
         
         final RelyingPartyContext relyingPartyCtx = relyingPartyContextLookupStrategy.apply(profileRequestContext);
-        if (relyingPartyCtx == null) {
-            log.debug("{} No relying party context", getLogPrefix());
-            ActionSupport.buildEvent(profileRequestContext, IdPEventIds.INVALID_RELYING_PARTY_CTX);
-            return false;
-        }
-
-        final BaseContext identifyingCtx = relyingPartyCtx.getRelyingPartyIdContextTree();
-        if (identifyingCtx == null || !(identifyingCtx instanceof SAMLPeerEntityContext)) {
+        final BaseContext identifyingCtx = relyingPartyCtx != null ? relyingPartyCtx.getRelyingPartyIdContextTree() : null;
+        if (identifyingCtx instanceof SAMLPeerEntityContext peer) {
+            peerEntityCtx = peer;
+        } else if (requirePeerContext) {
             log.debug("{} No SAML peer entity context found via relying party context", getLogPrefix());
             ActionSupport.buildEvent(profileRequestContext, IdPEventIds.INVALID_RELYING_PARTY_CTX);
             return false;
         }
-
-        peerEntityCtx = (SAMLPeerEntityContext) identifyingCtx;
-
+        
         return true;
     }
 
     /** {@inheritDoc} */
-    @Override protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext) {
+    @Override
+    protected void doExecute(@Nonnull final ProfileRequestContext profileRequestContext) {
 
         final MessageContext msgCtx = new MessageContext();
         profileRequestContext.setOutboundMessageContext(msgCtx);
@@ -128,22 +145,24 @@ public class InitializeOutboundMessageContext extends AbstractProfileAction {
         final SAMLSelfEntityContext selfContext = msgCtx.ensureSubcontext(SAMLSelfEntityContext.class);
         selfContext.setEntityId(selfIdentityLookupStrategy.apply(profileRequestContext));
 
-        final SAMLPeerEntityContext peerContext = msgCtx.ensureSubcontext(SAMLPeerEntityContext.class);
-        peerContext.setEntityId(peerEntityCtx.getEntityId());
-
-        final SAMLMetadataContext inboundMetadataCtx = peerEntityCtx.getSubcontext(SAMLMetadataContext.class);
-        if (inboundMetadataCtx != null) {
-            final SAMLMetadataContext outboundMetadataCtx = peerContext.ensureSubcontext(SAMLMetadataContext.class);
-            outboundMetadataCtx.setEntityDescriptor(inboundMetadataCtx.getEntityDescriptor());
-            outboundMetadataCtx.setRoleDescriptor(inboundMetadataCtx.getRoleDescriptor());
-            final AttributeConsumingServiceContext acsCtx =
-                    inboundMetadataCtx.getSubcontext(AttributeConsumingServiceContext.class);
-            if (null != acsCtx) {
-                outboundMetadataCtx.ensureSubcontext(AttributeConsumingServiceContext.class)
-                        .setAttributeConsumingService(acsCtx.getAttributeConsumingService());
+        if (peerEntityCtx != null) {
+            final SAMLPeerEntityContext peerContext = msgCtx.ensureSubcontext(SAMLPeerEntityContext.class);
+            peerContext.setEntityId(peerEntityCtx.getEntityId());
+    
+            final SAMLMetadataContext inboundMetadataCtx = peerEntityCtx.getSubcontext(SAMLMetadataContext.class);
+            if (inboundMetadataCtx != null) {
+                final SAMLMetadataContext outboundMetadataCtx = peerContext.ensureSubcontext(SAMLMetadataContext.class);
+                outboundMetadataCtx.setEntityDescriptor(inboundMetadataCtx.getEntityDescriptor());
+                outboundMetadataCtx.setRoleDescriptor(inboundMetadataCtx.getRoleDescriptor());
+                final AttributeConsumingServiceContext acsCtx =
+                        inboundMetadataCtx.getSubcontext(AttributeConsumingServiceContext.class);
+                if (null != acsCtx) {
+                    outboundMetadataCtx.ensureSubcontext(AttributeConsumingServiceContext.class)
+                            .setAttributeConsumingService(acsCtx.getAttributeConsumingService());
+                }
             }
         }
-
+        
         log.debug("{} Initialized outbound message context", getLogPrefix());
     }
 }

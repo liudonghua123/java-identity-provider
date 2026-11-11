@@ -56,18 +56,42 @@ public class InitializeOutboundMessageContextTest extends OpenSAMLInitBaseTestCa
         action.initialize();
     }
 
-    @Test public void testNoRelyingPartyContext() {
+    @Test public void testNoRelyingPartyContext() throws ComponentInitializationException {
         prc.removeSubcontext(RelyingPartyContext.class);
 
-        final Event event = action.execute(src);
+        Event event = action.execute(src);
         ActionTestingSupport.assertEvent(event, IdPEventIds.INVALID_RELYING_PARTY_CTX);
         Assert.assertNull(prc.getOutboundMessageContext());
+        
+        // Now with flag turned off.
+        
+        action = new InitializeOutboundMessageContext();
+        action.setRequirePeerContext(false);
+        action.initialize();
+
+        event = action.execute(src);
+        ActionTestingSupport.assertProceedEvent(event);
+        final MessageContext omc = prc.getOutboundMessageContext();
+        assert omc!=null;
+        Assert.assertNull(omc.getSubcontext(SAMLPeerEntityContext.class));
     }
 
-    @Test public void testNoPeerEntityContext() {
-        final Event event = action.execute(src);
+    @Test public void testNoPeerEntityContext() throws ComponentInitializationException {
+        Event event = action.execute(src);
         ActionTestingSupport.assertEvent(event, IdPEventIds.INVALID_RELYING_PARTY_CTX);
         Assert.assertNull(prc.getOutboundMessageContext());
+        
+        // Now with flag turned off.
+        
+        action = new InitializeOutboundMessageContext();
+        action.setRequirePeerContext(false);
+        action.initialize();
+
+        event = action.execute(src);
+        ActionTestingSupport.assertProceedEvent(event);
+        final MessageContext omc = prc.getOutboundMessageContext();
+        assert omc!=null;
+        Assert.assertNull(omc.getSubcontext(SAMLPeerEntityContext.class));
     }
 
     @Test public void testPeerEntityContextNoIssuer() {

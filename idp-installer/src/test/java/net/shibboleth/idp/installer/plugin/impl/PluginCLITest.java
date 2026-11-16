@@ -15,15 +15,19 @@
 package net.shibboleth.idp.installer.plugin.impl;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.fail;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.tools.ant.BuildException;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.testng.annotations.BeforeSuite;
@@ -31,8 +35,10 @@ import org.testng.annotations.Test;
 
 import net.shibboleth.idp.installer.InstallerSupport;
 import net.shibboleth.idp.installer.ProgressReportingOutputStream;
+import net.shibboleth.profile.installablecomponent.InstallableComponentVersion;
 import net.shibboleth.shared.cli.AbstractCommandLine;
 import net.shibboleth.shared.httpclient.HttpClientBuilder;
+import net.shibboleth.shared.logic.Constraint;
 import net.shibboleth.shared.spring.httpclient.resource.HTTPResource;
 
 @SuppressWarnings("javadoc")
@@ -116,6 +122,22 @@ public class PluginCLITest extends BasePluginTest {
                 "-u", PLUGIN_ID,
                 "-fu", "0.0.2" }),
                 AbstractCommandLine.RC_OK);
+    }
+
+    @Test(enabled = RunInstallTests, dependsOnMethods = {"testWeb"})
+    public void testWrongVersion() throws Exception {
+        final HttpClient client = new HttpClientBuilder().buildClient();
+        try (PluginInstaller installer = new PluginInstaller(client)){
+            installer.setIdpHome(getIdpHome());
+            installer.initialize();
+            installer.installPlugin(new URL("http://shibboleth.net/downloads/identity-provider/plugins/oidc-common/3.1.0/oidc-common-dist-3.1.0.tar.gz"),
+                                    "oidc-common-dist-3.1.0.tar.gz",
+                                    false,
+                                    new InstallableComponentVersion("4.1.0"));
+            fail("test should have thrown an exception");
+        } catch (final BuildException e) {
+            assertEquals(e.getMessage(), "Corrupt distribution");
+        }
     }
 
     @Test(enabled = RunInstallTests, dependsOnMethods = {"testForceUpdate"})

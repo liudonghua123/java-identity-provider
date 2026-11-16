@@ -177,7 +177,7 @@ public final class PluginInstallerCLI extends AbstractIdPHomeAwareCommandLine<Pl
                         assert pluginId != null;
                         return autoPluginFromId(pluginId, !args.isNoCheck());
                     }
-                    inst.installPlugin(args.getInputURL(), args.getInputFileName(), !args.isNoCheck());
+                    inst.installPlugin(args.getInputURL(), args.getInputFileName(), !args.isNoCheck(), null);
                     doList = true;
                     break;
 
@@ -540,7 +540,8 @@ public final class PluginInstallerCLI extends AbstractIdPHomeAwareCommandLine<Pl
         assert updateURL != null;
         inst.installPlugin(updateURL,
                 info.getUpdateBaseName(versionToInstall) + ".tar.gz",
-                checkVersion);
+                checkVersion,
+                versionToInstall);
         return RC_OK;
     }
 
@@ -616,7 +617,8 @@ public final class PluginInstallerCLI extends AbstractIdPHomeAwareCommandLine<Pl
         assert updateURL != null;
         inst.installPlugin(updateURL,
                 state.getPluginInfo().getUpdateBaseName(installVersion) + ".tar.gz",
-                checkVersion);
+                checkVersion,
+                installVersion);
         return true;
     }
 

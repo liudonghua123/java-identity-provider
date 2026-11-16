@@ -511,6 +511,7 @@ public final class PluginInstaller extends AbstractInitializableComponent implem
     /** If we have the information, get the Plugin Id and version which supplies the module id.
      * @param moduleId The module ID
      * @return a Pair of string the first being the plugin ID and the second its version
+     * @throws BuildException If the work fails
      */
     private Pair<String, String> getModulePluginInfo(final String moduleId) throws BuildException {
         try {

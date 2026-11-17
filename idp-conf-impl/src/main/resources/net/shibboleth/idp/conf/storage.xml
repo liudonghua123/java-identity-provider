@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd"
+
+       default-init-method="initialize">
+
+    <!-- StorageService beans -->
+
+    <bean id="shibboleth.StorageService" lazy-init="true"
+        class="%{idp.storage.StorageService:org.opensaml.storage.impl.MemoryStorageService}"
+        p:cleanupInterval="%{idp.storage.cleanupInterval:PT10M}" />
+
+    <bean id="shibboleth.ClientSessionStorageService" lazy-init="true"
+        class="org.opensaml.storage.impl.client.ClientStorageService"
+        p:httpServletRequestSupplier-ref="shibboleth.HttpServletRequestSupplier"
+        p:cookieManager-ref="shibboleth.CookieManager"
+        p:storageName="%{idp.storage.clientSessionStorageName:shib_idp_session_ss}"
+        p:dataSealer-ref="shibboleth.DataSealer" />
+
+    <bean id="shibboleth.ClientPersistentStorageService" lazy-init="true"
+        class="org.opensaml.storage.impl.client.ClientStorageService"
+        p:httpServletRequestSupplier-ref="shibboleth.HttpServletRequestSupplier"
+        p:cookieManager-ref="shibboleth.PersistentCookieManager"
+        p:storageName="%{idp.storage.clientPersistentStorageName:shib_idp_persistent_ss}"
+        p:dataSealer-ref="shibboleth.DataSealer"
+        p:keyStrategy-ref="#{ '%{idp.sealer.keyStrategy:shibboleth.DataSealerKeyStrategy}'.trim() }" />
+
+    <!--
+    Default list of ClientStorageService plugins needed for injection into storage read/write flows.
+    -->
+    <bean id="shibboleth.DefaultClientStorageServices" lazy-init="true"
+            class="org.springframework.beans.factory.config.ListFactoryBean">
+        <property name="sourceList">
+            <list>
+                <ref bean="shibboleth.ClientSessionStorageService" />
+                <ref bean="shibboleth.ClientPersistentStorageService" />
+            </list>
+        </property>
+    </bean>
+
+    <!-- Parent beans for eventual use. -->
+    
+    <bean id="shibboleth.FilesystemStorageService.ReadOnly"
+        class="org.opensaml.storage.impl.FilesystemStorageService" abstract="true" />
+    <bean id="shibboleth.FilesystemStorageService.ReadWrite"
+        class="org.opensaml.storage.impl.FilesystemStorageService" abstract="true"
+        p:readOnly="false" />
+    <bean id="shibboleth.FilesystemStorageService.ReadOnly.Binary"
+        class="org.opensaml.storage.impl.FilesystemStorageService" abstract="true"
+        p:encodeData="true" />
+    <bean id="shibboleth.FilesystemStorageService.ReadWrite.Binary"
+        class="org.opensaml.storage.impl.FilesystemStorageService" abstract="true"
+        p:readOnly="false"
+        p:encodeData="true" />
+    <bean id="shibboleth.ResourceBackedStorageService"
+        class="org.opensaml.storage.impl.ResourceBackedMemoryStorageService" abstract="true" />
+
+    <!-- Persistence-related. -->
+
+    <bean id="shibboleth.ReplayCache" class="org.opensaml.storage.impl.StorageServiceReplayCache"
+        p:storage-ref="#{'%{idp.replayCache.StorageService:shibboleth.StorageService}'.trim()}"
+        p:strict="%{idp.replayCache.strict:true}" />
+
+    <bean id="shibboleth.SAMLArtifactMap" depends-on="shibboleth.StorageService"
+        class="org.opensaml.saml.common.binding.artifact.impl.StorageServiceSAMLArtifactMap"
+        p:storageService-ref="#{'%{idp.artifact.StorageService:shibboleth.StorageService}'.trim()}" />
+
+    <bean id="shibboleth.StorageBackedAccountLockoutManager" abstract="true"
+            class="net.shibboleth.idp.authn.impl.StorageBackedAccountLockoutManager"
+            p:storageService-ref="shibboleth.StorageService">
+        <property name="lockoutKeyStrategy">
+            <bean class="net.shibboleth.idp.authn.impl.StorageBackedAccountLockoutManager.UsernameIPLockoutKeyStrategy"
+                p:httpServletRequestSupplier-ref="shibboleth.HttpServletRequestSupplier" />
+        </property>
+    </bean>
+
+</beans>

@@ -43,7 +43,7 @@ import net.shibboleth.shared.primitive.LoggerFactory;
  * request context.
  * 
  * <p>
- * A {@link SAMLSelfEntityContext} is created based on the identity of the IdP, as derived by a lookup strategy. A
+ * A {@link SAMLSelfEntityContext} is created based on the identity of the peer, as derived by a lookup strategy. A
  * {@link SAMLPeerEntityContext} and {@link SAMLMetadataContext} are created based on the {@link SAMLPeerEntityContext}
  * that underlies the {@link RelyingPartyContext}.
  * </p>

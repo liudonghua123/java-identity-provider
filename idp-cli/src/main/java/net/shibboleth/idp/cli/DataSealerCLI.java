@@ -39,7 +39,7 @@ public class DataSealerCLI extends AbstractIdPHomeAwareCommandLine<DataSealerArg
 
     /** Path to internal resource defining the  beans. */
     @Nonnull @NotEmpty private static final String SEALER_SPRING_RESOURCE =
-            "classpath:/net/shibboleth/idp/conf/sealer.xml";
+            "/net/shibboleth/idp/conf/sealer.xml";
     
     /** Class logger. */
     @Nullable private Logger log;

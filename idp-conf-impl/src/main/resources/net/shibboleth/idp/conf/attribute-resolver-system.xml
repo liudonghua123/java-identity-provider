@@ -40,8 +40,16 @@
         </constructor-arg>
         <!-- Statement validators. -->
         <constructor-arg index="2" value="#{getObject('%{idp.attribute-resolver.dc.SAML.statementValidators:}'.trim())}" />
-        <!-- Generic AssertionValidator -->
-        <constructor-arg index="3" value="#{getObject('%{idp.attribute-resolver.dc.SAML.assertionValidator:}'.trim())}" />
+        <!-- Generic AssertionValidators -->
+        <constructor-arg index="3">
+            <util:list>
+                <bean class="org.opensaml.saml.saml2.assertion.impl.AssertionReplayValidator">
+                    <constructor-arg ref="shibboleth.ReplayCache" />
+                    <constructor-arg value="#{null}" />
+                </bean>
+                <value>#{getObject('%{idp.attribute-resolver.dc.SAML.assertionValidator:}'.trim())}</value>
+            </util:list>
+        </constructor-arg>
         <!-- SignatureTrustEngine  -->
         <!-- This is null b/c in this case we use a dynamically-resolved engine in the ValidationContext -->
         <constructor-arg index="4" value="#{null}" />

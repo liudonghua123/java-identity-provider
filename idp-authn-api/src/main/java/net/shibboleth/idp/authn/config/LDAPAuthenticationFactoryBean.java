@@ -300,37 +300,37 @@ public class LDAPAuthenticationFactoryBean extends AbstractFactoryBean<Authentic
   
 
     /** Type of authenticator to configure. */
-    private AuthenticatorType authenticatorType;
+    private AuthenticatorType authenticatorType = AuthenticatorType.ANON_SEARCH;
 
     /** Type of trust model to configure. */
-    private TrustType trustType;
+    private TrustType trustType = TrustType.CERTIFICATE;
 
     /** Type of connection strategy to configure. */
-    private ConnectionStrategyType connectionStrategyType;
+    private ConnectionStrategyType connectionStrategyType = ConnectionStrategyType.ACTIVE_PASSIVE;
 
     /** LDAP URL. */
-    private String ldapUrl;
+    private String ldapUrl = "ldap://localhost:10389";
 
     /** Whether to use startTLS for connections. */
-    private boolean useStartTLS;
+    private boolean useStartTLS = true;
 
     /** Wait time for startTLS responses. */
-    private Duration startTLSTimeout;
+    private Duration startTLSTimeout = Duration.ofSeconds(3);
 
     /** Whether to use the allow-all hostname verifier. */
     private boolean disableHostnameVerification;
 
     /** Wait time for connects. */
-    private Duration connectTimeout;
+    private Duration connectTimeout = Duration.ofSeconds(3);
 
     /** Wait time for operation responses. */
-    private Duration responseTimeout;
+    private Duration responseTimeout = Duration.ofSeconds(3);
 
     /** Whether to automatically reconnect to the server when a connection is lost. */
-    private boolean autoReconnect;
+    private boolean autoReconnect = true;
 
     /** Wait time for reconnects. */
-    private Duration reconnectTimeout;
+    private Duration reconnectTimeout = Duration.ofSeconds(10);
 
     /** Trust configuration when using certificate based trust. */
     private CredentialConfig trustCertificatesCredentialConfig;
@@ -342,39 +342,39 @@ public class LDAPAuthenticationFactoryBean extends AbstractFactoryBean<Authentic
     private boolean disablePooling;
 
     /** Wait time for getting a connection from the pool. */
-    private Duration blockWaitTime;
+    private Duration blockWaitTime = Duration.ofSeconds(3);
 
     /** Minimum pool size. */
-    private int minPoolSize;
+    private int minPoolSize = 3;
 
     /** Maximum pool size. */
-    private int maxPoolSize;
+    private int maxPoolSize = 10;
 
     /** Whether to validate connections when checked out from the pool. */
     private boolean validateOnCheckout;
 
     /** Whether to validate connections periodically on a background thread. */
-    private boolean validatePeriodically;
+    private boolean validatePeriodically = true;
 
     /** Period at which to validate periodically. */
-    private Duration validatePeriod;
+    private Duration validatePeriod = Duration.ofMinutes(5);
 
     /** DN to perform connection pool validation against. */
     private String validateDn;
 
     /** Filter to execute against {@link #validateDn}. */
-    private String validateFilter;
+    private String validateFilter = "(objectClass=*)";
 
     /** Type of passivator to configure for the bind pool. */
-    private PassivatorType bindPoolPassivatorType;
+    private PassivatorType bindPoolPassivatorType = PassivatorType.NONE;
 
     /** Period at which to check and enforce the idle time. */
-    private Duration prunePeriod;
+    private Duration prunePeriod = Duration.ofMinutes(5);
 
     /**
      * Time at which a connection has been idle and should be removed from the pool.
      */
-    private Duration idleTime;
+    private Duration idleTime = Duration.ofMinutes(10);
 
     /**
      * Java format string used to construct an LDAP DN. See
@@ -817,11 +817,19 @@ public class LDAPAuthenticationFactoryBean extends AbstractFactoryBean<Authentic
         final ConnectionConfig config = new ConnectionConfig();
         config.setLdapUrl(ldapUrl);
         config.setUseStartTLS(useStartTLS);
-        config.setStartTLSTimeout(startTLSTimeout);
-        config.setConnectTimeout(connectTimeout);
-        config.setResponseTimeout(responseTimeout);
+        if (startTLSTimeout != null) {
+            config.setStartTLSTimeout(startTLSTimeout);
+        }
+        if (connectTimeout != null) {
+            config.setConnectTimeout(connectTimeout);
+        }
+        if (responseTimeout != null) {
+            config.setResponseTimeout(responseTimeout);
+        }
         config.setAutoReconnect(autoReconnect);
-        config.setReconnectTimeout(reconnectTimeout);
+        if (reconnectTimeout != null) {
+            config.setReconnectTimeout(reconnectTimeout);
+        }
         switch (connectionStrategyType) {
         case ROUND_ROBIN:
             config.setConnectionStrategy(new RoundRobinConnectionStrategy());
@@ -898,10 +906,22 @@ public class LDAPAuthenticationFactoryBean extends AbstractFactoryBean<Authentic
         factory.setMaxPoolSize(maxPoolSize);
         factory.setValidateOnCheckOut(validateOnCheckout);
         factory.setValidatePeriodically(validatePeriodically);
-        factory.setName(name);
-        factory.setBlockWaitTime(blockWaitTime);
-        factory.setPruneStrategy(new IdlePruneStrategy(prunePeriod, idleTime));
-        factory.setValidator(validator);
+        if (name != null) {
+            factory.setName(name);
+        }
+        if (blockWaitTime != null) {
+            factory.setBlockWaitTime(blockWaitTime);
+        }
+        if (idleTime != null) {
+            if (prunePeriod != null) {
+                factory.setPruneStrategy(new IdlePruneStrategy(prunePeriod, idleTime));
+            } else {
+                factory.setPruneStrategy(new IdlePruneStrategy(idleTime));
+            }
+        }
+        if (validator != null) {
+            factory.setValidator(validator);
+        }
         if (passivator != null) {
             factory.setPassivator(passivator);
         }
@@ -936,7 +956,11 @@ public class LDAPAuthenticationFactoryBean extends AbstractFactoryBean<Authentic
             searchFilter.setFilter("(objectClass=*)");
         }
         searchRequest.setFilter(searchFilter);
-        return SearchConnectionValidator.builder().request(searchRequest).period(validatePeriod).build();
+        final SearchConnectionValidator validator = new SearchConnectionValidator(searchRequest);
+        if (validatePeriod != null) {
+            validator.setValidatePeriod(validatePeriod);
+        }
+        return validator;
     }
 
     /**

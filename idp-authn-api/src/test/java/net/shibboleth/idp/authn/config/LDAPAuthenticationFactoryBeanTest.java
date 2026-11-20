@@ -17,6 +17,7 @@ package net.shibboleth.idp.authn.config;
 import java.time.Duration;
 import java.util.Map;
 
+import net.shibboleth.shared.logic.ConstraintViolationException;
 import org.apache.velocity.VelocityContext;
 import org.ldaptive.Credential;
 import org.ldaptive.auth.AuthenticationRequest;
@@ -134,6 +135,87 @@ public class LDAPAuthenticationFactoryBeanTest {
         } catch (Exception e) {
             Assert.assertEquals(e.getClass(), IllegalStateException.class);
         }
+    }
+
+    @Test public void testNullPropertiesIllegalArgument() throws Exception {
+        final LDAPAuthenticationFactoryBean bean = new LDAPAuthenticationFactoryBean();
+        // these properties map to enums and will produce illegal argument exception
+        try {
+            bean.setAuthenticatorType(null);
+            Assert.fail("Should have thrown exception");
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), IllegalArgumentException.class);
+        }
+        try {
+            bean.setTrustType(null);
+            Assert.fail("Should have thrown exception");
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), IllegalArgumentException.class);
+        }
+        try {
+            bean.setConnectionStrategyType(null);
+            Assert.fail("Should have thrown exception");
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), IllegalArgumentException.class);
+        }
+        try {
+            bean.setBindPoolPassivatorType(null);
+            Assert.fail("Should have thrown exception");
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), IllegalArgumentException.class);
+        }
+    }
+
+    @Test public void testNullPropertiesConstraintViolation() throws Exception {
+        final LDAPAuthenticationFactoryBean bean = new LDAPAuthenticationFactoryBean();
+        bean.setVelocityEngine(VelocityEngine.newVelocityEngine());
+        // these properties won't produce an NPE, but will produce a constraint violation when the instance is created
+        bean.setLdapUrl(null);
+        try {
+            bean.createInstance();
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), ConstraintViolationException.class);
+        }
+        bean.setLdapUrl("ldap://localhost:389");
+
+        bean.setBaseDn(null);
+        try {
+            bean.createInstance();
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), ConstraintViolationException.class);
+        }
+        bean.setLdapUrl("dc=shibboleth,dc=net");
+
+        bean.setUserFilter(null);
+        try {
+            bean.createInstance();
+        } catch (Exception e) {
+            Assert.assertEquals(e.getClass(), ConstraintViolationException.class);
+        }
+        bean.setUserFilter("(uid={user})");
+
+        Assert.assertNotNull(bean.createInstance());
+    }
+
+    @Test public void testNullProperties() throws Exception {
+        final LDAPAuthenticationFactoryBean bean = new LDAPAuthenticationFactoryBean();
+        bean.setVelocityEngine(VelocityEngine.newVelocityEngine());
+        bean.setUserFilter("(uid={user})");
+        // setting durations to null are ignored in favor of the library defaults
+        bean.setStartTLSTimeout(null);
+        bean.setConnectTimeout(null);
+        bean.setResponseTimeout(null);
+        bean.setReconnectTimeout(null);
+        bean.setBlockWaitTime(null);
+        bean.setPrunePeriod(null);
+        bean.setIdleTime(null);
+        bean.setValidatePeriod(null);
+        // rootDSE is used if null is provided
+        bean.setValidateDn(null);
+        // objectclass=* is used if null is provided
+        bean.setValidateFilter(null);
+
+        Assert.assertNotNull(bean.createInstance());
     }
 
     private AuthenticationRequest createAuthenticationRequest(final String username, final String password) {

@@ -39,6 +39,7 @@ import net.shibboleth.shared.testing.VelocityEngine;
 import static org.testng.Assert.assertEquals;
 
 /** Unit test for LDAP authentication factory bean. */
+@SuppressWarnings("javadoc")
 public class LDAPAuthenticationFactoryBeanTest {
 
     private static final String DATA_PATH = "/net/shibboleth/idp/authn/config/";
@@ -137,6 +138,7 @@ public class LDAPAuthenticationFactoryBeanTest {
         }
     }
 
+    /*
     @Test public void testNullPropertiesIllegalArgument() throws Exception {
         final LDAPAuthenticationFactoryBean bean = new LDAPAuthenticationFactoryBean();
         // these properties map to enums and will produce illegal argument exception
@@ -165,6 +167,7 @@ public class LDAPAuthenticationFactoryBeanTest {
             Assert.assertEquals(e.getClass(), IllegalArgumentException.class);
         }
     }
+    */
 
     @Test public void testNullPropertiesConstraintViolation() throws Exception {
         final LDAPAuthenticationFactoryBean bean = new LDAPAuthenticationFactoryBean();

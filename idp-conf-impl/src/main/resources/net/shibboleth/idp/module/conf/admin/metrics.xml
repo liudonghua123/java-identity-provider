@@ -78,7 +78,8 @@
     -->
     
     <!-- If you don't specify an alternate access policy, this named policy will be enforced. -->
-    <bean id="shibboleth.metrics.DefaultAccessPolicy" class="java.lang.String" c:_0="AccessByIPAddress" />
+    <bean id="shibboleth.metrics.DefaultAccessPolicy" class="java.lang.String"
+        c:_0="%{idp.metrics.accessPolicy:AccessByIPAddress}" />
     
     <!--
     To override the default access policy, map a metric name or

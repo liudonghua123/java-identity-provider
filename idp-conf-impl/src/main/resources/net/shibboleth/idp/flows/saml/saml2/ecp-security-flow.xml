@@ -10,10 +10,10 @@
         <evaluate expression="ReceivedEndpointSecurityHandler" />
         <evaluate expression="MessageReplaySecurityHandler" />
         <evaluate expression="MessageLifetimeSecurityHandler" />
-        <evaluate expression="SAML2AuthnRequestsSignedSecurityHandler" />
         <evaluate expression="SAMLProtocolMessageXMLSignatureSecurityHandler" />
         <evaluate expression="SAML2HTTPRedirectDeflateSignatureSecurityHandler" />
         <evaluate expression="SAML2HTTPPostSimpleSignSecurityHandler" />
+        <evaluate expression="SAML2AuthnRequestsSignedSecurityHandler" />
         <evaluate expression="CheckMandatoryIssuer" />
         <evaluate expression="ExtractChannelBindingsHeadersHandler" />
         <evaluate expression="ExtractChannelBindingsExtensionsHandler" />

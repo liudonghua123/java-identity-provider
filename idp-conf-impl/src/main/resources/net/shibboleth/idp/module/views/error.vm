@@ -41,7 +41,7 @@
     #set ($eventId = $exception.getClass().getSimpleName())
     #set ($eventKey = $springMacroRequestContext.getMessage("$eventId", "error"))
     #set ($titleSuffix = $springMacroRequestContext.getMessage("${eventKey}.title", "$defaultTitleSuffix"))
-    #set ($message = $springMacroRequestContext.getMessage("${eventKey}.message", "$defaultTitleSuffix: $eventId"))
+    #set ($message = $springMacroRequestContext.getMessage("${eventKey}.message", "$defaultTitleSuffix: $encoder.encodeForHTML($eventId)"))
     $response.setStatus(500)
 #else
 	## This is a catch-all that theoretically shouldn't happen?

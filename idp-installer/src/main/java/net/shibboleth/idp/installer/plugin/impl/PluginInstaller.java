@@ -1019,7 +1019,7 @@ public final class PluginInstaller extends AbstractInitializableComponent implem
                 } else {
                     if (output.exists()) {
                         if (bootstrapOnly || !inBootstrap) {
-                            LOG.debug("Plugin Installer overwrote {}", output);
+                            LOG.warn("Plugin Installer overwrote {}", output);
                         }
                     }
                     final File parent = output.getParentFile();

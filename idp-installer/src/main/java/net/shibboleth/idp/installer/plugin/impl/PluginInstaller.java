@@ -998,7 +998,7 @@ public final class PluginInstaller extends AbstractInitializableComponent implem
                 Path fromPath;
                 final boolean inBootstrap = entryName.endsWith("bootstrap/keys.txt") ||
                                             entryName.endsWith("bootstrap/plugin.properties");
-                if (bootstrapOnly & !inBootstrap) {
+                if (bootstrapOnly && !inBootstrap) {
                     continue;
                 }
                 if (stripFirst) {

@@ -913,7 +913,7 @@ public final class PluginInstaller extends AbstractInitializableComponent implem
         try {
             final Path upDir = unpackDirectory = Files.createTempDirectory("plugin-installer-unpack");
             assert upDir != null;
-            unpack(upDir, fullName, isZip, false, false);
+            unpack(upDir, fullName, isZip, false, true);
             try (final DirectoryStream<Path> unpackDirStream = Files.newDirectoryStream(upDir)) {
                 final Iterator<Path> contents = unpackDirStream.iterator();
                 if (!contents.hasNext()) {
@@ -996,9 +996,8 @@ public final class PluginInstaller extends AbstractInitializableComponent implem
                     throw new BuildException("Corrupt installation package");
                 }
                 Path fromPath;
-                final boolean inBootstrap = (entryName.startsWith("bootstrap") && entry.isDirectory()) ||
-                                             entryName.equals("bootstrap/keys.txt") ||
-                                             entryName.equals("bootstrap/plugin.properties");
+                final boolean inBootstrap = entryName.endsWith("bootstrap/keys.txt") ||
+                                            entryName.endsWith("bootstrap/plugin.properties");
                 if (bootstrapOnly & !inBootstrap) {
                     continue;
                 }
@@ -1020,7 +1019,7 @@ public final class PluginInstaller extends AbstractInitializableComponent implem
                 } else {
                     if (output.exists()) {
                         if (bootstrapOnly || !inBootstrap) {
-                            LOG.warn("Plugin Installer overwrote {}", output);
+                            LOG.debug("Plugin Installer overwrote {}", output);
                         }
                     }
                     final File parent = output.getParentFile();

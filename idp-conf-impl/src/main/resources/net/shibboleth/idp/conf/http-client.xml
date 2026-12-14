@@ -32,13 +32,13 @@
     
     <bean id="shibboleth.HttpClientFactory" abstract="true"
         class="net.shibboleth.shared.spring.httpclient.factory.HttpClientFactoryBean"
-        p:userAgent="#{%{idp.httpclient.decorateUserAgent:true} ?: getObject('shibboleth.HttpClientUserAgent')}" />
+        p:userAgent="#{%{idp.httpclient.decorateUserAgent:true} ? getObject('shibboleth.HttpClientUserAgent') : null}" />
     <bean id="shibboleth.FileCachingHttpClientFactory" abstract="true"
         class="net.shibboleth.shared.spring.httpclient.factory.FileCachingHttpClientFactoryBean"
-        p:userAgent="#{%{idp.httpclient.decorateUserAgent:true} ?: getObject('shibboleth.HttpClientUserAgent')}" />
+        p:userAgent="#{%{idp.httpclient.decorateUserAgent:true} ? getObject('shibboleth.HttpClientUserAgent') : null}" />
     <bean id="shibboleth.MemoryCachingHttpClientFactory" abstract="true"
         class="net.shibboleth.shared.spring.httpclient.factory.InMemoryCachingHttpClientFactoryBean"
-        p:userAgent="#{%{idp.httpclient.decorateUserAgent:true} ?: getObject('shibboleth.HttpClientUserAgent')}" />
+        p:userAgent="#{%{idp.httpclient.decorateUserAgent:true} ? getObject('shibboleth.HttpClientUserAgent') : null}" />
 
     <bean id="shibboleth.HTTPResource" abstract="true"
         class="net.shibboleth.spring.http.HTTPResourceFactoryBean" />

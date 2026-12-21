@@ -265,6 +265,8 @@
         <entry key="resource.loader.file.path" value="#{'%{idp.views:%{idp.home}/views}'.trim()}" />
         <entry key="resource.loader.file.cache" value="%{idp.velocity.file.cache:false}" />
         <entry key="runtime.strict_mode.enable" value="%{idp.velocity.runtime.strictmode:false}" />
+        <entry key="runtime.strict_math" value="%{idp.velocity.runtime.strict_math:true}" />
+        <entry key="runtime.deprecation.warn" value="%{idp.velocity.runtime.deprecation.warn:false}" />
     </util:map>
 
     <bean id="shibboleth.VelocityEngine" class="net.shibboleth.shared.spring.velocity.VelocityEngineFactoryBean"

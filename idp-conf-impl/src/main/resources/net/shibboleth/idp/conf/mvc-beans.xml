@@ -115,6 +115,13 @@
     <bean class="net.shibboleth.shared.spring.velocity.VelocityConfigurer">
         <property name="resourceLoaderPath"
             value="#{'%{idp.views:%{idp.home}/views}'.trim()},classpath:/net/shibboleth/idp/views,classpath:/META-INF/net/shibboleth/idp/views" />
+        <property name="velocityPropertiesMap">
+            <map>
+                <entry key="runtime.strict_mode.enable" value="%{idp.velocity.runtime.strictmode:false}" />
+                <entry key="runtime.strict_math" value="%{idp.velocity.runtime.strict_math:true}" />
+                <entry key="runtime.deprecation.warn" value="%{idp.velocity.runtime.deprecation.warn:false}" />
+            </map>
+        </property>
     </bean>
     
     <!-- Import any user defined beans or overrides for the MVC config. -->
